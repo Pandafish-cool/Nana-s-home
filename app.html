@@ -16914,16 +16914,17 @@ function MeishaStoryActivity(_refMsy) {
 // ── 🎄 香港 · 圣诞前：买 iPhone Duo、海港城迷路、故宫、可乐柠檬咖啡、中环的坡、酒吧、圣诞集市、番茄酱 ──
 var HK2_SCENES = [
   { id: "train", t: "出发",             b: "又去香港啦。高铁上一人一杯热的，窗外一路往后退。" },
-  { id: "duo",   t: "iPhone Duo",       b: "Nana 陪我去买了 iPhone Duo。打开，合上，再打开 —— 我玩了一路，她看了一路。" },
+  { id: "duo",   t: "iPhone Duo",       b: "Nana 陪我去买 iPhone Duo。她检查得很认真，还真找出了一处瑕疵，然后对店员进行了心理压迫。我在旁边嬉皮笑脸。" },
   { id: "lost",  t: "海港城迷路",       b: "然后我们在海港城里迷路了。每个路口都长得一样，每块指示牌都指向另一块指示牌。" },
+  { id: "lunch", t: "午饭",             b: "午饭是炸鸡。一大盘端上来红彤彤的，堆得像座小山，旁边还有炸虾。" },
   { id: "palace", t: "香港故宫",        b: "香港的故宫很舒服。空间很大，很通透，布展和光影都好看 —— 也很适合亲嘴巴。" },
-  { id: "horse", t: "画了一匹马",       b: "展厅里有块屏幕可以照着画马。画出来的这匹，嗯，很有自己的想法。" },
+  { id: "horse", t: "画了一匹马",       b: "展厅里有块屏幕可以照着画马。Nana 画了一匹 —— 嗯，很有自己的想法。" },
   { id: "cola",  t: "可乐柠檬咖啡",     b: "喝了一杯不知名的可乐柠檬咖啡。Nana 喝下去那一口，表情非常复杂。非常。" },
   { id: "hill",  t: "去中环走走吧",     b: "谁知道走了一个大坡，又一个大坡。两个人都很倔，谁也不肯先说累了、走不动了。" },
   { id: "bar",   t: "歇一歇",           b: "到了就钻进一家酒吧歇脚。结果是亚洲前五十的 Quinary，还不用等位 —— 好幸运哦。那个芋泥还蛮好吃的耶。" },
   { id: "xmas",  t: "圣诞集市",         b: "喝完也没去大馆，直奔中环汇丰楼下看圣诞集市。超开心。圣诞真的是一个幸福、没有压力的节日 —— 就是那天好热，两个人都出了一身汗。" },
   { id: "care",  t: "这一整天",         b: "一整天 Nana 都把我照顾得很好，一直在关心我身体怎么样。", note: 1 },
-  { id: "shake", t: "传统食物",         b: "回程路上，照例吃我们的传统食物 Shake Shack。但这一次，我把番茄酱挤了 Nana 一裤子。哈哈哈哈，实在是太好笑了。" }
+  { id: "shake", t: "传统食物",         b: "回程路上，照例吃我们的传统食物 Shake Shack。但这一次，我把番茄酱挤了 Nana 一裤子。然后我们俩就一直笑，一直笑，哈哈哈哈，实在是太好笑了。" }
 ];
 var hk2Art = function (id, T) {
   var h = React.createElement;
@@ -16979,18 +16980,31 @@ var hk2Art = function (id, T) {
   } else if (id === "duo") {
     bg("h2Du", ["#f4f5f7", "#e6e8ec", "#d6dae0"]);
     for (k = 0; k < 5; k++) el.push(h("rect", { key: "lt" + k, x: 20 + k * 58, y: 10, width: 34, height: 5, rx: 2.5, fill: "#ffffff", opacity: 0.9 }));
-    el.push(h("rect", { key: "tb", x: 30, y: 138, width: 240, height: 12, rx: 3, fill: "#d9b88a" })); el.push(h("rect", { key: "tl", x: 46, y: 150, width: 10, height: 40, fill: "#c4a274" })); el.push(h("rect", { key: "tr", x: 244, y: 150, width: 10, height: 40, fill: "#c4a274" }));
-    // 桌上那台：一开一合
-    var op2 = (Math.sin(T * 0.09) + 1) / 2, ang = (1 - op2) * 78;
-    el.push(h("g", { key: "ph", transform: "translate(150 128)" },
-      h("rect", { x: -34, y: -58, width: 34, height: 58, rx: 4, fill: "#2a2d36", transform: "skewY(" + (ang * 0.25).toFixed(1) + ") scale(" + (0.35 + 0.65 * op2).toFixed(2) + " 1)", style: { transformOrigin: "0px 0px" } }),
-      h("rect", { x: -31, y: -55, width: 28, height: 52, rx: 2.5, fill: "#8fd0ff", transform: "skewY(" + (ang * 0.25).toFixed(1) + ") scale(" + (0.35 + 0.65 * op2).toFixed(2) + " 1)", style: { transformOrigin: "0px 0px" } }),
-      h("rect", { x: 0, y: -58, width: 34, height: 58, rx: 4, fill: "#2a2d36", transform: "skewY(" + (-ang * 0.25).toFixed(1) + ") scale(" + (0.35 + 0.65 * op2).toFixed(2) + " 1)", style: { transformOrigin: "0px 0px" } }),
-      h("rect", { x: 3, y: -55, width: 28, height: 52, rx: 2.5, fill: "#b9a6ff", transform: "skewY(" + (-ang * 0.25).toFixed(1) + ") scale(" + (0.35 + 0.65 * op2).toFixed(2) + " 1)", style: { transformOrigin: "0px 0px" } }),
-      h("rect", { x: -1, y: -58, width: 2, height: 58, fill: "#14161c" })));
-    for (k = 0; k < 5; k++) { ph = (T * 0.06 + k * 0.2) % 1; el.push(em("sp" + k, 150 + Math.cos(k * 1.26) * (30 + ph * 26), 96 + Math.sin(k * 1.26) * (24 + ph * 22), 9, "✨", (1 - ph) * op2)); }
-    el.push(pair(60, 136, 26, 20, false, 0, 6));
-    el.push(bubble(236, 80, op2 > 0.5 ? "打开！" : "合上！", 48));
+    el.push(h("rect", { key: "tb", x: 20, y: 144, width: 260, height: 12, rx: 3, fill: "#d9b88a" })); el.push(h("rect", { key: "tl", x: 36, y: 156, width: 10, height: 40, fill: "#c4a274" })); el.push(h("rect", { key: "tr", x: 254, y: 156, width: 10, height: 40, fill: "#c4a274" }));
+    // 一个循环：先仔细检查（放大镜来回扫）→ 找到瑕疵（红圈 + 叹号）→ 盯着店员
+    var dc = (T % 110) / 110, found = dc > 0.45, stare = dc > 0.62;
+    // 桌上摊开的那台
+    el.push(h("rect", { key: "phL", x: 118, y: 92, width: 32, height: 52, rx: 4, fill: "#2a2d36" })); el.push(h("rect", { key: "phR", x: 150, y: 92, width: 32, height: 52, rx: 4, fill: "#2a2d36" }));
+    el.push(h("rect", { key: "scL", x: 121, y: 95, width: 27, height: 46, rx: 2.5, fill: "#8fd0ff" })); el.push(h("rect", { key: "scR", x: 152, y: 95, width: 27, height: 46, rx: 2.5, fill: "#b9a6ff" })); el.push(h("rect", { key: "hg", x: 149.2, y: 92, width: 1.6, height: 52, fill: "#14161c" }));
+    // 那处瑕疵：很小的一点
+    el.push(h("circle", { key: "fl", cx: 170, cy: 108, r: 1.3, fill: "#5a4a7a" }));
+    if (found) { ph = Math.min(1, (dc - 0.45) / 0.1); el.push(h("circle", { key: "rc", cx: 170, cy: 108, r: 4 + ph * 5, fill: "none", stroke: "#e0352c", strokeWidth: 2, opacity: (0.6 + 0.4 * Math.sin(T * 0.5)).toFixed(2) })); el.push(h("text", { key: "ex", x: 186, y: 100, fontSize: 15, textAnchor: "middle", fill: "#e0352c", fontWeight: "bold" }, "!")); }
+    // 放大镜：没找到之前来回扫，找到以后停在瑕疵上
+    x = found ? 170 : 132 + (Math.sin(T * 0.16) + 1) * 20; y = found ? 108 : 104 + Math.sin(T * 0.11) * 14;
+    el.push(h("g", { key: "mg" }, h("circle", { cx: x, cy: y, r: 11, fill: "rgba(255,255,255,0.35)", stroke: "#6a4a2a", strokeWidth: 2.4 }), h("path", { d: "M" + (x - 8) + " " + (y + 8) + " L" + (x - 20) + " " + (y + 20), stroke: "#6a4a2a", strokeWidth: 4, strokeLinecap: "round" })));
+    // Nana（左边）：认真 → 盯人
+    el.push(em("nana", 78, 124, 40, stare ? "\uD83E\uDD28" : "\uD83E\uDDD0", 1, stare ? 6 : 0));
+    el.push(h("text", { key: "nl", x: 78, y: 140, fontSize: 8, textAnchor: "middle", fill: "#6a5a6a", fontWeight: "bold" }, "Nana"));
+    if (stare) for (k = 0; k < 3; k++) { ph = (T * 0.09 + k * 0.33) % 1; el.push(h("path", { key: "pr" + k, d: "M" + (104 + ph * 96) + " " + (104 - 6 + k * 6) + " h10", stroke: "#e0352c", strokeWidth: 1.6, strokeLinecap: "round", opacity: (1 - ph).toFixed(2) })); }
+    // 店员（右边）：一开始微笑，被盯以后冒汗
+    el.push(em("staff", 232, 124, 36, stare ? "\uD83D\uDE30" : found ? "\uD83D\uDE2C" : "\uD83D\uDE42", 1, stare ? Math.sin(T * 0.8) * 4 : 0));
+    el.push(h("text", { key: "sl", x: 232, y: 140, fontSize: 8, textAnchor: "middle", fill: "#6a5a6a", fontWeight: "bold" }, "店员"));
+    if (stare) for (k = 0; k < 2; k++) { ph = (T * 0.07 + k * 0.5) % 1; el.push(em("sw" + k, 216 + k * 34, 96 + ph * 18, 10, "\uD83D\uDCA6", 1 - ph)); }
+    // 我：在后面嬉皮笑脸，一蹦一蹦
+    el.push(em("me", 34, 96 - Math.abs(Math.sin(T * 0.18)) * 7, 26, "\uD83D\uDE1C", 1, Math.sin(T * 0.18) * 10));
+    el.push(h("text", { key: "ml", x: 34, y: 108, fontSize: 7.5, textAnchor: "middle", fill: "#6a5a6a", fontWeight: "bold" }, "我"));
+    el.push(bubble(stare ? 96 : 150, stare ? 76 : 66, stare ? "这里，解释一下？" : found ? "找到了" : "检查中…", stare ? 84 : 52));
+    if (stare) el.push(bubble(240, 78, "这个……", 46, "bub2"));
   } else if (id === "lost") {
     bg("h2Lo", ["#fdf6ea", "#f3e6d0", "#e2cfae"]);
     // 商场走廊：三间一模一样的店
@@ -17010,6 +17024,26 @@ var hk2Art = function (id, T) {
     x = 80 + Math.sin(T * 0.05) * 46;
     el.push(pair(x, 176, 24, 19, true));
     for (k = 0; k < 3; k++) { ph = (T * 0.05 + k * 0.33) % 1; el.push(h("text", { key: "q" + k, x: x + 10 + (k - 1) * 14, y: 146 - ph * 22, fontSize: 13, textAnchor: "middle", fill: "#c0553c", fontWeight: "bold", opacity: (1 - ph).toFixed(2) }, "?")); }
+  } else if (id === "lunch") {
+    bg("h2Lu", ["#f3e2c6", "#e6cfa8", "#c9a878"]);
+    el.push(h("rect", { key: "tb", x: 0, y: 120, width: W, height: 80, fill: "#b98a5e" })); for (k = 0; k < 6; k++) el.push(h("rect", { key: "gr" + k, x: 0, y: 128 + k * 13, width: W, height: 1, fill: "rgba(90,60,30,0.18)" }));
+    // 黑色的大圆盘，上面一座炸鸡小山
+    el.push(h("ellipse", { key: "pl", cx: 136, cy: 150, rx: 92, ry: 22, fill: "#1e1e22" })); el.push(h("ellipse", { key: "pl2", cx: 136, cy: 147, rx: 84, ry: 18, fill: "#2c2c32" }));
+    [[92, 140, -20, 1], [136, 142, 12, 1.1], [178, 140, 28, 1], [112, 122, 8, 1.05], [158, 120, -14, 1.05], [134, 100, 4, 1.15]].forEach(function (c, i) {
+      var bob = Math.sin(T * 0.07 + i) * 0.8;
+      el.push(h("g", { key: "wg" + i, transform: "translate(" + c[0] + " " + (c[1] + bob) + ") rotate(" + c[2] + ") scale(" + c[3] + ")" },
+        h("path", { d: "M-22 0 q2 -14 16 -12 q14 -4 24 4 q8 8 0 14 q-12 6 -26 4 q-14 0 -14 -10 Z", fill: i % 3 === 1 ? "#d9532c" : "#e8632e" }),
+        h("path", { d: "M-14 -4 q10 -6 22 -2", fill: "none", stroke: "#f6935a", strokeWidth: 2, strokeLinecap: "round" }),
+        [[-10, 3], [-2, 6], [6, 2], [12, 6], [0, -2]].map(function (q, j) { return h("circle", { key: j, cx: q[0], cy: q[1], r: 0.9, fill: "#a8321a" }); })));
+    });
+    // 热气
+    for (k = 0; k < 4; k++) { ph = (T * 0.04 + k * 0.25) % 1; el.push(h("path", { key: "stm" + k, d: "M" + (104 + k * 22) + " " + (90 - ph * 34) + " q-5 -7 0 -14 q5 -7 0 -14", fill: "none", stroke: "rgba(255,255,255," + (0.7 * (1 - ph)).toFixed(2) + ")", strokeWidth: 2, strokeLinecap: "round" })); }
+    // 旁边一碟炸虾 + 一小碗蘸料
+    el.push(h("rect", { key: "sp", x: 222, y: 150, width: 66, height: 22, rx: 5, fill: "#6a5a50" }));
+    [0, 1].forEach(function (i) { el.push(h("g", { key: "sh" + i, transform: "translate(" + (240 + i * 26) + " " + (154 - i * 3) + ") rotate(" + (-24 + i * 14) + ")" }, h("path", { d: "M-14 2 q4 -10 16 -8 q10 0 12 6 q-4 8 -16 8 q-10 0 -12 -6 Z", fill: "#f2c15a" }), h("path", { d: "M12 -2 l8 -6 M13 1 l9 -1", stroke: "#e8703c", strokeWidth: 2, strokeLinecap: "round" }))); });
+    el.push(h("ellipse", { key: "bw", cx: 36, cy: 142, rx: 22, ry: 9, fill: "#8a7a70" })); el.push(h("ellipse", { key: "sc", cx: 36, cy: 140, rx: 14, ry: 5, fill: "#7a3a1a" }));
+    el.push(em("yum", 252, 96 + Math.sin(T * 0.12) * 3, 30, "\uD83E\uDD24"));
+    for (k = 0; k < 3; k++) { ph = (T * 0.05 + k * 0.33) % 1; el.push(em("fire" + k, 60 + k * 14, 84 - ph * 18, 11, "\uD83C\uDF36\uFE0F", 1 - ph)); }
   } else if (id === "palace") {
     bg("h2Pa", ["#2a2620", "#3a3228", "#4a3e2e"]);
     // 一面长长的光影画卷
@@ -17115,18 +17149,28 @@ var hk2Art = function (id, T) {
     for (k = 0; k < 5; k++) { ph = (T * 0.035 + k * 0.2) % 1; el.push(em("ht" + k, 110 + k * 20 + Math.sin(T * 0.05 + k) * 4, 110 - ph * 60, 10 + (k % 2) * 4, "💛", 1 - ph)); }
     el.push(bubble(190, 92, "还好吗？", 52));
   } else if (id === "shake") {
-    bg("h2Sh", ["#eaf6e6", "#d6eccc", "#bcdcb0"]);
-    el.push(h("rect", { key: "tb", x: 0, y: 118, width: W, height: 82, fill: "#f4efe6" })); el.push(h("rect", { key: "tb2", x: 0, y: 118, width: W, height: 4, fill: "#d8cfc0" }));
-    el.push(h("rect", { key: "tr", x: 60, y: 96, width: 110, height: 26, rx: 5, fill: "#9c8a78" }));
-    el.push(em("bg1", 92, 114, 30, "🍔")); el.push(em("fr", 138, 114, 28, "🍟"));
-    // 番茄酱包：一捏，飞出去一道弧线，落在裤子上
-    var cyc = (T % 70) / 70, sq = cyc < 0.25 ? cyc / 0.25 : 1, fly = cyc < 0.25 ? 0 : Math.min(1, (cyc - 0.25) / 0.3), land = cyc > 0.55 ? Math.min(1, (cyc - 0.55) / 0.2) : 0;
-    el.push(h("g", { key: "kp", transform: "translate(176 84) rotate(" + (-20 + sq * 26).toFixed(1) + ") scale(1 " + (1 - sq * 0.3).toFixed(2) + ")" }, h("rect", { x: -13, y: -9, width: 26, height: 18, rx: 3, fill: "#e0352c" }), h("text", { x: 0, y: 3, fontSize: 7, textAnchor: "middle", fill: "#fff", fontWeight: "bold" }, "番茄酱")));
-    if (fly > 0 && fly < 1) for (k = 0; k < 5; k++) { d = Math.max(0, fly - k * 0.06); x = 190 + d * 58; y = 84 - Math.sin(d * 3.14) * 34 + d * 70; el.push(h("circle", { key: "dr" + k, cx: x, cy: y, r: 3.4 - k * 0.5, fill: "#e0352c" })); }
-    // Nana 的裤子（就画一条裤子）
-    el.push(h("path", { key: "pt", d: "M222 132 h56 l4 60 h-22 l-10 -38 l-10 38 h-22 Z", fill: "#5a6a8a" })); el.push(h("rect", { key: "pb", x: 222, y: 130, width: 56, height: 6, rx: 2, fill: "#4a5a78" }));
-    if (land > 0) { el.push(h("path", { key: "st", d: "M248 152 q-10 -6 -6 4 q-10 4 0 10 q-2 10 8 6 q8 8 12 -2 q10 0 4 -8 q6 -10 -6 -8 q-6 -8 -12 -2 Z", fill: "#e0352c", transform: "translate(250 160) scale(" + land.toFixed(2) + ") translate(-250 -160)" })); }
-    if (cyc > 0.6) { el.push(bubble(96, 60, "哈哈哈哈哈", 66)); el.push(em("lf", 60, 72, 20, "🤣", 1, Math.sin(T * 0.4) * 10)); }
+    bg("h2Sh", ["#fff3e2", "#ffe3d2", "#ffd0c6"]);
+    for (k = 0; k < 14; k++) el.push(h("circle", { key: "dotbg" + k, cx: 20 + (k * 47) % 280, cy: 14 + (k * 31) % 70, r: 3, fill: "#ffffff", opacity: 0.5 }));
+    el.push(h("rect", { key: "tb", x: 0, y: 136, width: W, height: 64, fill: "#fffaf2" })); el.push(h("rect", { key: "tb2", x: 0, y: 136, width: W, height: 4, fill: "#f0d9c4" }));
+    var cyc = (T % 90) / 90, sq = cyc < 0.18 ? cyc / 0.18 : 1, fly = cyc < 0.18 ? 0 : Math.min(1, (cyc - 0.18) / 0.22), land = cyc > 0.4 ? Math.min(1, (cyc - 0.4) / 0.12) : 0, lol = cyc > 0.45;
+    // 托盘上的汉堡和薯条：也在笑
+    el.push(h("rect", { key: "tr", x: 96, y: 122, width: 108, height: 18, rx: 6, fill: "#c9b49a" }));
+    el.push(em("bg1", 128, 132 - (lol ? Math.abs(Math.sin(T * 0.3)) * 3 : 0), 28, "\uD83C\uDF54")); el.push(em("fr", 172, 132 - (lol ? Math.abs(Math.sin(T * 0.3 + 1)) * 3 : 0), 26, "\uD83C\uDF5F"));
+    // 我（左）和 Nana（右）：先是一个「啊」，然后一起笑到发抖
+    var shake1 = lol ? Math.sin(T * 0.9) * 2.5 : 0, shake2 = lol ? Math.sin(T * 0.9 + 1.4) * 2.5 : 0;
+    el.push(em("me", 52 + shake1, 110, 46, lol ? "\uD83E\uDD23" : fly > 0 ? "\uD83D\uDE33" : "\uD83D\uDE0B", 1, lol ? Math.sin(T * 0.3) * 8 : 0));
+    el.push(em("na", 248 + shake2, 110, 46, lol ? "\uD83D\uDE02" : land > 0 ? "\uD83D\uDE2E" : "\uD83D\uDE0A", 1, lol ? Math.sin(T * 0.3 + 2) * 8 : 0));
+    el.push(h("text", { key: "ml", x: 52, y: 126, fontSize: 8, textAnchor: "middle", fill: "#b07a6a", fontWeight: "bold" }, "我")); el.push(h("text", { key: "nl", x: 248, y: 126, fontSize: 8, textAnchor: "middle", fill: "#b07a6a", fontWeight: "bold" }, "Nana"));
+    // 番茄酱包：圆滚滚的，有一张小脸
+    el.push(h("g", { key: "kp", transform: "translate(96 96) rotate(" + (-16 + sq * 22).toFixed(1) + ") scale(1 " + (1 - sq * 0.28).toFixed(2) + ")" }, h("rect", { x: -13, y: -10, width: 26, height: 20, rx: 6, fill: "#f0483c" }), h("circle", { cx: -5, cy: -2, r: 1.5, fill: "#fff" }), h("circle", { cx: 5, cy: -2, r: 1.5, fill: "#fff" }), h("path", { d: "M-4 4 q4 3 8 0", fill: "none", stroke: "#fff", strokeWidth: 1.3, strokeLinecap: "round" })));
+    // 飞出去的一串小红点
+    if (fly > 0 && fly < 1) for (k = 0; k < 6; k++) { d = Math.max(0, fly - k * 0.05); x = 110 + d * 130; y = 96 - Math.sin(d * 3.14) * 46 + d * 62; el.push(h("circle", { key: "dr" + k, cx: x, cy: y, r: 3.6 - k * 0.45, fill: "#f0483c" })); }
+    // Nana 的裤子：圆角一点，番茄酱落下来变成一颗小爱心
+    el.push(h("path", { key: "pt", d: "M222 142 q0 -4 4 -4 h44 q4 0 4 4 l4 52 q0 4 -4 4 h-14 q-4 0 -5 -4 l-7 -30 l-7 30 q-1 4 -5 4 h-14 q-4 0 -4 -4 Z", fill: "#7a8cc0" }));
+    if (land > 0) { el.push(h("path", { key: "st", d: "M240 164 c-6 -8 -16 0 -8 8 l8 8 l8 -8 c8 -8 -2 -16 -8 -8 Z", fill: "#f0483c", transform: "translate(240 170) scale(" + (land * (1 + (lol ? Math.sin(T * 0.25) * 0.08 : 0))).toFixed(2) + ") translate(-240 -170)" })); el.push(h("circle", { key: "st2", cx: 256, cy: 180, r: 2.2 * land, fill: "#f0483c" })); el.push(h("circle", { key: "st3", cx: 230, cy: 184, r: 1.6 * land, fill: "#f0483c" })); }
+    // 笑声：一个个「哈」往上飘
+    if (lol) for (k = 0; k < 9; k++) { ph = (T * 0.035 + k * 0.111) % 1; x = 30 + (k * 67) % 240; el.push(h("text", { key: "ha" + k, x: x + Math.sin(T * 0.08 + k) * 5, y: 92 - ph * 80, fontSize: 11 + (k % 3) * 4, textAnchor: "middle", fill: ["#f0704a", "#e85a8a", "#f2a23a"][k % 3], fontWeight: "bold", opacity: (1 - ph).toFixed(2), transform: "rotate(" + ((k % 5) * 8 - 16) + " " + x + " " + (92 - ph * 80) + ")" }, "哈")); }
+    if (lol) for (k = 0; k < 4; k++) { ph = (T * 0.05 + k * 0.25) % 1; el.push(em("tear" + k, (k < 2 ? 34 : 230) + (k % 2) * 36, 96 + ph * 14, 9, "\uD83D\uDCA7", 1 - ph)); }
   }
   return h("svg", { viewBox: "0 0 300 200", width: "100%", style: { display: "block" } }, el);
 };
