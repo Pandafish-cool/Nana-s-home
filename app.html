@@ -17203,8 +17203,23 @@ var hk2Art = function (id, T) {
     for (k = 0; k < 3; k++) { x = ((T * (0.5 + k * 0.2) + k * 110) % 340) - 20; y = 40 + k * 14 + Math.sin(T * 0.08 + k) * 3; el.push(h("path", { key: "gu" + k, d: "M" + x + " " + y + " q4 -4 8 0 M" + (x + 8) + " " + y + " q4 -4 8 0", fill: "none", stroke: "rgba(255,255,255,0.8)", strokeWidth: 1.2, strokeLinecap: "round" })); }
     // 栏杆边看海的两个人
     el.push(h("rect", { key: "dk", x: 0, y: 184, width: W, height: 16, fill: "#5a4a40" })); el.push(h("rect", { key: "rl", x: 0, y: 166, width: W, height: 2.4, fill: "#e9e2d2" })); for (k = 0; k < 11; k++) el.push(h("rect", { key: "rp" + k, x: 6 + k * 29, y: 166, width: 2, height: 18, fill: "#e9e2d2" }));
-    el.push(pair(72, 186, 28, 16, false, 4, -4));
-    ph = (T * 0.04) % 1; el.push(em("ht", 80, 150 - ph * 16, 11, "\uD83D\uDC9B", 1 - ph));
+    // 两个 Q 版小人的背影：左边短发、深色上衣，右边长发、蓝衬衫；头轻轻靠在一起
+    var sw = Math.sin(T * 0.06) * 2.2, bob = Math.sin(T * 0.09) * 0.8;
+    el.push(h("ellipse", { key: "shd", cx: 84, cy: 187, rx: 30, ry: 3, fill: "rgba(0,0,0,0.22)" }));
+    el.push(h("g", { key: "kid1", transform: "translate(70 " + (186 + bob) + ") rotate(" + (4 + sw).toFixed(1) + ")" },
+      h("rect", { x: -6.5, y: -9, width: 5, height: 9, rx: 2.5, fill: "#3a3a48" }), h("rect", { x: 1.5, y: -9, width: 5, height: 9, rx: 2.5, fill: "#3a3a48" }),
+      h("path", { d: "M-10 -8 q0 -17 10 -17 q10 0 10 17 Z", fill: "#2a2a34" }),
+      h("path", { d: "M-9 -20 l-5 9", stroke: "#2a2a34", strokeWidth: 4.4, strokeLinecap: "round" }), h("path", { d: "M9 -20 l7 5", stroke: "#2a2a34", strokeWidth: 4.4, strokeLinecap: "round" }),
+      h("circle", { cx: 0, cy: -34, r: 12, fill: "#f6d9c2" }),
+      h("path", { d: "M-12.4 -33 q-1 -14 12.4 -14 q13.4 0 12.4 14 q-2 6 -5 8 q-7 2 -14.8 0 q-3 -2 -5 -8 Z", fill: "#b5532e" }),
+      h("path", { d: "M-6 -45 q4 -3 8 0", fill: "none", stroke: "#cf6a3e", strokeWidth: 1.6, strokeLinecap: "round" })));
+    el.push(h("g", { key: "kid2", transform: "translate(97 " + (186 - bob) + ") rotate(" + (-6 + sw).toFixed(1) + ")" },
+      h("rect", { x: -6.5, y: -9, width: 5, height: 9, rx: 2.5, fill: "#5a6a8a" }), h("rect", { x: 1.5, y: -9, width: 5, height: 9, rx: 2.5, fill: "#5a6a8a" }),
+      h("path", { d: "M-10 -8 q0 -17 10 -17 q10 0 10 17 Z", fill: "#5a9ae0" }),
+      h("path", { d: "M-9 -20 l-7 5", stroke: "#5a9ae0", strokeWidth: 4.4, strokeLinecap: "round" }), h("path", { d: "M9 -20 l5 9", stroke: "#5a9ae0", strokeWidth: 4.4, strokeLinecap: "round" }),
+      h("circle", { cx: 0, cy: -34, r: 12, fill: "#f6d9c2" }),
+      h("path", { d: "M-12.6 -34 q-1 -13.6 12.6 -13.6 q13.6 0 12.6 13.6 q1 12 -1 19 q-11.6 4 -23.2 0 q-2 -7 -1 -19 Z", fill: "#2b2228" }),
+      h("path", { d: "M-6 -45.4 q4 -3 8 0", fill: "none", stroke: "#4a3a44", strokeWidth: 1.6, strokeLinecap: "round" })));
   }
   return h("svg", { viewBox: "0 0 300 200", width: "100%", style: { display: "block" } }, el);
 };
