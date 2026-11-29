@@ -8161,7 +8161,7 @@ function NanaLightbox(_refLB) {
 }
 
 // ── 💕 我们的小本本（Supabase 共享存储，双人互看）──────────────
-var NANA_VER = "v2026.8.2-355";
+var NANA_VER = "v2026.8.2-356";
 // 🌴 小屋皮肤：baker = 贝克街 221B（原来的样子）；sunset = 日落海滨霓虹（原创的配色和图案）。存在本机，「更多」里能切。
 // 预览：网址加 ?skin=sunset / ?skin=baker
 var NANA_SKIN = function () {
@@ -17174,10 +17174,10 @@ var hk2Art = function (id, T) {
     // 番茄酱包：圆滚滚的，有一张小脸
     el.push(h("g", { key: "kp", transform: "translate(96 96) rotate(" + (-16 + sq * 22).toFixed(1) + ") scale(1 " + (1 - sq * 0.28).toFixed(2) + ")" }, h("rect", { x: -13, y: -10, width: 26, height: 20, rx: 6, fill: "#f0483c" }), h("circle", { cx: -5, cy: -2, r: 1.5, fill: "#fff" }), h("circle", { cx: 5, cy: -2, r: 1.5, fill: "#fff" }), h("path", { d: "M-4 4 q4 3 8 0", fill: "none", stroke: "#fff", strokeWidth: 1.3, strokeLinecap: "round" })));
     // 飞出去的一串小红点
-    if (fly > 0 && fly < 1) for (k = 0; k < 6; k++) { d = Math.max(0, fly - k * 0.05); x = 110 + d * 140; y = 96 - Math.sin(d * 3.14) * 46 + d * 58; el.push(h("circle", { key: "dr" + k, cx: x, cy: y, r: 3.6 - k * 0.45, fill: "#f0483c" })); }
+    if (fly > 0 && fly < 1) for (k = 0; k < 6; k++) { d = Math.max(0, fly - k * 0.05); x = 110 + d * 140; y = 96 - Math.sin(d * 3.14) * 46 + d * 66; el.push(h("circle", { key: "dr" + k, cx: x, cy: y, r: 3.6 - k * 0.45, fill: "#f0483c" })); }
     // Nana 的裤子：圆角一点，番茄酱落下来变成一颗小爱心
     el.push(h("path", { key: "pt", d: "M222 142 q0 -4 4 -4 h44 q4 0 4 4 l4 52 q0 4 -4 4 h-14 q-4 0 -5 -4 l-7 -30 l-7 30 q-1 4 -5 4 h-14 q-4 0 -4 -4 Z", fill: "#7a8cc0" }));
-    if (land > 0) { el.push(h("path", { key: "st", d: "M250 150 c-6 -8 -16 0 -8 8 l8 8 l8 -8 c8 -8 -2 -16 -8 -8 Z", fill: "#f0483c", transform: "translate(250 156) scale(" + (land * (1 + (lol ? Math.sin(T * 0.25) * 0.08 : 0))).toFixed(2) + ") translate(-250 -156)" })); el.push(h("circle", { key: "st2", cx: 262, cy: 162, r: 2.2 * land, fill: "#f0483c" })); el.push(h("circle", { key: "st3", cx: 239, cy: 164, r: 1.6 * land, fill: "#f0483c" })); }
+    if (land > 0) { el.push(h("path", { key: "st", d: "M250 157 c-6 -8 -16 0 -8 8 l8 8 l8 -8 c8 -8 -2 -16 -8 -8 Z", fill: "#f0483c", transform: "translate(250 164) scale(1.25) scale(" + (land * (1 + (lol ? Math.sin(T * 0.25) * 0.08 : 0))).toFixed(2) + ") translate(-250 -164)" })); el.push(h("circle", { key: "st2", cx: 264, cy: 170, r: 2.2 * land, fill: "#f0483c" })); el.push(h("circle", { key: "st3", cx: 237, cy: 172, r: 1.6 * land, fill: "#f0483c" })); }
     // 笑声：一个个「哈」往上飘
     if (lol) for (k = 0; k < 9; k++) { ph = (T * 0.035 + k * 0.111) % 1; x = 30 + (k * 67) % 240; el.push(h("text", { key: "ha" + k, x: x + Math.sin(T * 0.08 + k) * 5, y: 92 - ph * 80, fontSize: 11 + (k % 3) * 4, textAnchor: "middle", fill: ["#f0704a", "#e85a8a", "#f2a23a"][k % 3], fontWeight: "bold", opacity: (1 - ph).toFixed(2), transform: "rotate(" + ((k % 5) * 8 - 16) + " " + x + " " + (92 - ph * 80) + ")" }, "哈")); }
     if (lol) for (k = 0; k < 4; k++) { ph = (T * 0.05 + k * 0.25) % 1; el.push(em("tear" + k, (k < 2 ? 34 : 230) + (k % 2) * 36, 96 + ph * 14, 9, "\uD83D\uDCA7", 1 - ph)); }
