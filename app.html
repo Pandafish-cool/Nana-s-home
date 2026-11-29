@@ -8161,7 +8161,7 @@ function NanaLightbox(_refLB) {
 }
 
 // ── 💕 我们的小本本（Supabase 共享存储，双人互看）──────────────
-var NANA_VER = "v2026.8.2-354";
+var NANA_VER = "v2026.8.2-355";
 // 🌴 小屋皮肤：baker = 贝克街 221B（原来的样子）；sunset = 日落海滨霓虹（原创的配色和图案）。存在本机，「更多」里能切。
 // 预览：网址加 ?skin=sunset / ?skin=baker
 var NANA_SKIN = function () {
@@ -28242,7 +28242,7 @@ function BakerFacade(_refBF) {
           h("span", { style: { fontFamily: CUTE, fontSize: "0.7rem" } }, "《帕丁顿 221B 日记》"),
           h("span", { style: { fontFamily: CUTE, fontSize: "0.52rem", color: "#7a6244" } }, "第 " + issueNo + " 篇")),
         h("div", { style: { marginTop: 3, fontFamily: CUTE, fontSize: "0.62rem", lineHeight: 1.7, color: "#4a3420" } }, nwAt(NEWS_DIARY, issueNo - 1))));
-    topCard = h("div", { onClick: function () { setScrollOpen(!scrollOpen); }, style: { position: "relative", marginTop: 18, padding: "0 8px", cursor: "pointer", WebkitTapHighlightColor: "transparent" } },
+    topCard = h("div", { onClick: function () { setScrollOpen(!scrollOpen); }, style: { position: "relative", marginTop: 18, padding: "0 8px", cursor: "pointer", WebkitTapHighlightColor: "transparent", transform: "translateZ(0)", WebkitTransform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden", isolation: "isolate" } },
       roller("rt"),
       h("div", { style: { position: "relative", margin: "-7px 4px", filter: "drop-shadow(0 4px 6px rgba(60,35,10,0.28))" } },
       h("div", { style: { position: "relative", padding: "18px 20px 14px", clipPath: PARCH_EDGE, WebkitClipPath: PARCH_EDGE,
@@ -28278,7 +28278,7 @@ function BakerFacade(_refBF) {
           h("div", { style: { fontFamily: CUTE, fontSize: "0.72rem", color: "#5a4128", border: "1px solid rgba(107,78,46,0.35)", background: "rgba(255,250,235,0.4)", borderRadius: 999, padding: "1px 10px", marginRight: 2 } }, "🔥 " + cozy + "%")),
         // 卷着时：问候 + 那句俏皮话 + 火漆印
         h("div", { style: { position: "relative", paddingRight: 54 } },
-          h("div", { style: { fontFamily: CUTE, fontWeight: 400, fontSize: "1.08rem", letterSpacing: "0.02em", minHeight: 26, opacity: fade ? 1 : 0, transition: "opacity 0.35s" } }, greetNow),
+          h("div", { style: { fontFamily: CUTE, fontWeight: 400, fontSize: "1.08rem", letterSpacing: "0.02em", minHeight: 26, opacity: fade ? 1 : 0, transition: "opacity 0.35s", willChange: "opacity", transform: "translateZ(0)", WebkitTransform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" } }, greetNow),
           h("div", { style: { marginTop: 4, fontFamily: CUTE, fontSize: "0.74rem", lineHeight: 1.65, color: "#5a4128" } }, subLine),
           h("div", { style: { position: "absolute", right: 0, top: 2, width: 42, height: 42, borderRadius: "50%", background: "radial-gradient(circle at 38% 32%,#d0453f,#9a2420 70%,#7a1a17)", boxShadow: "0 2px 4px rgba(0,0,0,0.35), inset 0 0 0 4px rgba(0,0,0,0.12)", display: "flex", alignItems: "center", justifyContent: "center", color: "#f3cdb8", fontFamily: "'Texturina',Georgia,serif", fontWeight: 800, fontSize: "1.35rem", transform: scrollOpen ? "rotate(-20deg) scale(0.9)" : "rotate(-8deg)", transition: "transform .5s" } }, "N")),
         // 展开后：今天的报纸
@@ -29061,7 +29061,7 @@ h("g", null,
             h("div", null, o.e + " " + o.t), h("div", { style: { fontSize: "0.56rem", fontWeight: 600, opacity: 0.8, marginTop: 2 } }, o.d));
         })) : null,
       newStory ? h("div", { "data-k": "newstory", onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); try { localStorage.setItem("nana-story-seen", "hk2"); } catch (_) {} setNewStory(false); if (onEnter) onEnter({ id: "hk2", emoji: "\uD83C\uDF84", name: "香港 · 圣诞前", color: "#7a2430", desc: "买 Duo、迷路、故宫、圣诞集市" }); },
-        style: { position: "absolute", right: "4%", top: "24%", zIndex: 5, cursor: "pointer", transformOrigin: "50% 0", animation: "bfSwing 3.2s ease-in-out infinite" } },
+        style: { position: "absolute", right: "4%", top: "24%", zIndex: 5, cursor: "pointer", transformOrigin: "50% 0", animation: "bfSwing 4.4s ease-in-out infinite", willChange: "transform", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" } },
         h("div", { style: { width: 2, height: 12, background: "#b8905a", margin: "0 auto" } }),
         h("div", { style: { background: "#fffaf0", border: "1.5px solid #d0605a", borderRadius: 10, padding: "6px 10px 7px", boxShadow: "0 6px 14px rgba(0,0,0,0.25)", textAlign: "center", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif" } },
           h("div", { style: { fontSize: 18, lineHeight: 1 } }, "🎄"),
