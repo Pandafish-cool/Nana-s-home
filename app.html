@@ -10559,6 +10559,12 @@ var ROOMS = [{
   color: "#0C6780",
   desc: "昨天的香港回忆"
 }, {
+  id: "hk2",
+  emoji: "🎄",
+  name: "香港 · 圣诞前",
+  color: "#7a2430",
+  desc: "买 Duo、迷路、故宫、圣诞集市"
+}, {
   id: "meisha",
   emoji: "🏖️",
   name: "大梅沙",
@@ -10674,6 +10680,11 @@ var ACTIVITIES = {
     id: "disney",
     icon: "🏰",
     name: "迪士尼回忆 🎆"
+  }],
+  hk2: [{
+    id: "hk2",
+    icon: "🎄",
+    name: "香港 · 圣诞前 🎄"
   }],
   meisha: [{
     id: "meisha",
@@ -16900,6 +16911,261 @@ function MeishaStoryActivity(_refMsy) {
       h("button", { onClick: function () { go(-1); }, disabled: i === 0, style: { flex: 1, border: "1.5px solid rgba(63,155,142,0.4)", background: "transparent", color: "#2b7d72", borderRadius: 999, padding: "10px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.78rem", opacity: i === 0 ? 0.35 : 1, cursor: i === 0 ? "default" : "pointer" } }, "\u2190 上一段"),
       h("button", { onClick: function () { go(1); }, style: { flex: 1, border: "none", background: "linear-gradient(135deg,#4fb3a4,#2b7d72)", color: "#fff", borderRadius: 999, padding: "10px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.78rem", cursor: "pointer" } }, last ? "\u21ba 再看一遍" : "下一段 \u2192")));
 }
+// ── 🎄 香港 · 圣诞前：买 iPhone Duo、海港城迷路、故宫、可乐柠檬咖啡、中环的坡、酒吧、圣诞集市、番茄酱 ──
+var HK2_SCENES = [
+  { id: "train", t: "出发",             b: "又去香港啦。高铁上一人一杯热的，窗外一路往后退。" },
+  { id: "duo",   t: "iPhone Duo",       b: "Nana 陪我去买了 iPhone Duo。打开，合上，再打开 —— 我玩了一路，她看了一路。" },
+  { id: "lost",  t: "海港城迷路",       b: "然后我们在海港城里迷路了。每个路口都长得一样，每块指示牌都指向另一块指示牌。" },
+  { id: "palace", t: "香港故宫",        b: "香港的故宫很舒服。空间很大，很通透，布展和光影都好看 —— 也很适合亲嘴巴。" },
+  { id: "horse", t: "画了一匹马",       b: "展厅里有块屏幕可以照着画马。画出来的这匹，嗯，很有自己的想法。" },
+  { id: "cola",  t: "可乐柠檬咖啡",     b: "喝了一杯不知名的可乐柠檬咖啡。Nana 喝下去那一口，表情非常复杂。非常。" },
+  { id: "hill",  t: "去中环走走吧",     b: "谁知道走了一个大坡，又一个大坡。两个人都很倔，谁也不肯先说累了、走不动了。" },
+  { id: "bar",   t: "歇一歇",           b: "到了就钻进一家酒吧歇脚。结果是亚洲前五十的 Quinary，还不用等位 —— 好幸运哦。那个芋泥还蛮好吃的耶。" },
+  { id: "xmas",  t: "圣诞集市",         b: "喝完也没去大馆，直奔中环汇丰楼下看圣诞集市。超开心。圣诞真的是一个幸福、没有压力的节日 —— 就是那天好热，两个人都出了一身汗。" },
+  { id: "care",  t: "这一整天",         b: "一整天 Nana 都把我照顾得很好，一直在关心我身体怎么样。", note: 1 },
+  { id: "shake", t: "传统食物",         b: "回程路上，照例吃我们的传统食物 Shake Shack。但这一次，我把番茄酱挤了 Nana 一裤子。哈哈哈哈，实在是太好笑了。" }
+];
+var hk2Art = function (id, T) {
+  var h = React.createElement;
+  var W = 300, H = 200;
+  var el = [], k, x, y, ph, d;
+  var P1 = "🧍‍♀️", PW = "🚶‍♀️";
+  var g = function (gid, cols) {
+    return h("linearGradient", { key: gid, id: gid, x1: "0", y1: "0", x2: "0", y2: "1" },
+      cols.map(function (c, i) { return h("stop", { key: "s" + i, offset: (i / (cols.length - 1) * 100) + "%", stopColor: c }); }));
+  };
+  var bg = function (gid, cols) { el.push(h("defs", { key: "d" }, g(gid, cols))); el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: H, fill: "url(#" + gid + ")" })); };
+  var pair = function (px, py, size, gap, moving, t1, t2, key) {
+    var sp = size || 22, gp = gap === undefined ? 18 : gap, em = moving ? PW : P1;
+    return h("g", { key: key || "pair" },
+      h("ellipse", { cx: px, cy: py + 3, rx: sp * 0.42, ry: sp * 0.14, fill: "rgba(0,0,0,0.2)" }),
+      h("ellipse", { cx: px + gp, cy: py + 3, rx: sp * 0.42, ry: sp * 0.14, fill: "rgba(0,0,0,0.2)" }),
+      h("text", { x: px, y: py, fontSize: sp, textAnchor: "middle", transform: t1 ? "rotate(" + t1 + " " + px + " " + py + ")" : null }, em),
+      h("text", { x: px + gp, y: py, fontSize: sp, textAnchor: "middle", transform: t2 ? "rotate(" + t2 + " " + (px + gp) + " " + py + ")" : null }, em));
+  };
+  var bubble = function (bx, by, txt, w, key) {
+    var bw = w || 52;
+    return h("g", { key: key || "bub" },
+      h("rect", { x: bx - bw / 2, y: by - 13, width: bw, height: 17, rx: 8.5, fill: "rgba(255,255,255,0.96)" }),
+      h("path", { d: "M" + (bx - 4) + " " + (by + 4) + " L" + bx + " " + (by + 9) + " L" + (bx + 4) + " " + (by + 4) + " Z", fill: "rgba(255,255,255,0.96)" }),
+      h("text", { x: bx, y: by - 1, fontSize: 9, textAnchor: "middle", fill: "#2a2430", fontWeight: "bold" }, txt));
+  };
+  var em = function (key, x2, y2, size, ch, op, rot) { return h("text", { key: key, x: x2, y: y2, fontSize: size, textAnchor: "middle", opacity: op === undefined ? 1 : op, transform: rot ? "rotate(" + rot + " " + x2 + " " + y2 + ")" : null }, ch); };
+
+  if (id === "train") {
+    bg("h2Tr", ["#9fd0ee", "#d8eefa", "#f6ead2"]);
+    // 窗外：往后退的远山和电线杆
+    for (k = 0; k < 4; k++) { x = ((k * 110 - T * 2.2) % 440 + 440) % 440 - 70; el.push(h("path", { key: "mt" + k, d: "M" + x + " 96 q30 -34 60 0 Z", fill: k % 2 ? "#8fc09a" : "#7ab088" })); }
+    for (k = 0; k < 5; k++) { x = ((k * 80 - T * 7) % 400 + 400) % 400 - 50; el.push(h("rect", { key: "pl" + k, x: x, y: 60, width: 2.2, height: 40, fill: "#6a7a84" })); }
+    el.push(h("rect", { key: "gr", x: 0, y: 96, width: W, height: 14, fill: "#a8d49a" }));
+    // 车厢内壁 + 大车窗
+    el.push(h("path", { key: "wall", fillRule: "evenodd", d: "M0 0 H300 V200 H0 Z M40 34 Q40 22 52 22 H248 Q260 22 260 34 V100 Q260 112 248 112 H52 Q40 112 40 100 Z", fill: "#efe7da" }));
+    el.push(h("path", { key: "wf", d: "M40 34 Q40 22 52 22 H248 Q260 22 260 34 V100 Q260 112 248 112 H52 Q40 112 40 100 Z", fill: "none", stroke: "#d6cab6", strokeWidth: 3 }));
+    el.push(h("rect", { key: "sh", x: 0, y: 0, width: W, height: 12, fill: "#5a4638" }));
+    // 两张大座椅 + 小桌
+    [70, 190].forEach(function (sx, i) {
+      el.push(h("path", { key: "st" + i, d: "M" + sx + " 190 V128 Q" + sx + " 116 " + (sx + 12) + " 116 H" + (sx + 34) + " Q" + (sx + 46) + " 116 " + (sx + 46) + " 128 V190 Z", fill: "#c9b79c" }));
+      el.push(h("rect", { key: "sa" + i, x: sx - 6, y: 156, width: 58, height: 12, rx: 6, fill: "#b8a488" }));
+    });
+    el.push(em("p1", 93, 158, 26, "🧍‍♀️"));
+    el.push(em("p2", 213, 158, 26, "🧍‍♀️"));
+    el.push(h("rect", { key: "tb", x: 128, y: 150, width: 46, height: 5, rx: 2, fill: "#8a6e52" }));
+    [140, 160].forEach(function (cx, i) {
+      el.push(h("path", { key: "cup" + i, d: "M" + (cx - 5) + " 136 h10 l-1.4 14 h-7.2 Z", fill: "#d94a3c" }));
+      el.push(h("rect", { key: "lid" + i, x: cx - 5.6, y: 134, width: 11.2, height: 2.6, rx: 1, fill: "#ffffff" }));
+      for (k = 0; k < 2; k++) { ph = (T * 0.08 + k * 0.5 + i * 0.3) % 1; el.push(h("path", { key: "stm" + i + k, d: "M" + (cx - 1 + k * 2) + " " + (132 - ph * 14) + " q-2 -3 0 -6", fill: "none", stroke: "rgba(255,255,255," + (0.8 * (1 - ph)).toFixed(2) + ")", strokeWidth: 1.2, strokeLinecap: "round" })); }
+    });
+    el.push(bubble(150, 60, "去香港 →", 60));
+  } else if (id === "duo") {
+    bg("h2Du", ["#f4f5f7", "#e6e8ec", "#d6dae0"]);
+    for (k = 0; k < 5; k++) el.push(h("rect", { key: "lt" + k, x: 20 + k * 58, y: 10, width: 34, height: 5, rx: 2.5, fill: "#ffffff", opacity: 0.9 }));
+    el.push(h("rect", { key: "tb", x: 30, y: 138, width: 240, height: 12, rx: 3, fill: "#d9b88a" })); el.push(h("rect", { key: "tl", x: 46, y: 150, width: 10, height: 40, fill: "#c4a274" })); el.push(h("rect", { key: "tr", x: 244, y: 150, width: 10, height: 40, fill: "#c4a274" }));
+    // 桌上那台：一开一合
+    var op2 = (Math.sin(T * 0.09) + 1) / 2, ang = (1 - op2) * 78;
+    el.push(h("g", { key: "ph", transform: "translate(150 128)" },
+      h("rect", { x: -34, y: -58, width: 34, height: 58, rx: 4, fill: "#2a2d36", transform: "skewY(" + (ang * 0.25).toFixed(1) + ") scale(" + (0.35 + 0.65 * op2).toFixed(2) + " 1)", style: { transformOrigin: "0px 0px" } }),
+      h("rect", { x: -31, y: -55, width: 28, height: 52, rx: 2.5, fill: "#8fd0ff", transform: "skewY(" + (ang * 0.25).toFixed(1) + ") scale(" + (0.35 + 0.65 * op2).toFixed(2) + " 1)", style: { transformOrigin: "0px 0px" } }),
+      h("rect", { x: 0, y: -58, width: 34, height: 58, rx: 4, fill: "#2a2d36", transform: "skewY(" + (-ang * 0.25).toFixed(1) + ") scale(" + (0.35 + 0.65 * op2).toFixed(2) + " 1)", style: { transformOrigin: "0px 0px" } }),
+      h("rect", { x: 3, y: -55, width: 28, height: 52, rx: 2.5, fill: "#b9a6ff", transform: "skewY(" + (-ang * 0.25).toFixed(1) + ") scale(" + (0.35 + 0.65 * op2).toFixed(2) + " 1)", style: { transformOrigin: "0px 0px" } }),
+      h("rect", { x: -1, y: -58, width: 2, height: 58, fill: "#14161c" })));
+    for (k = 0; k < 5; k++) { ph = (T * 0.06 + k * 0.2) % 1; el.push(em("sp" + k, 150 + Math.cos(k * 1.26) * (30 + ph * 26), 96 + Math.sin(k * 1.26) * (24 + ph * 22), 9, "✨", (1 - ph) * op2)); }
+    el.push(pair(60, 136, 26, 20, false, 0, 6));
+    el.push(bubble(236, 80, op2 > 0.5 ? "打开！" : "合上！", 48));
+  } else if (id === "lost") {
+    bg("h2Lo", ["#fdf6ea", "#f3e6d0", "#e2cfae"]);
+    // 商场走廊：三间一模一样的店
+    for (k = 0; k < 3; k++) {
+      x = 14 + k * 96;
+      el.push(h("rect", { key: "sp" + k, x: x, y: 40, width: 80, height: 86, rx: 3, fill: ["#f7d9d0", "#d6e6f2", "#e3efd2"][k] }));
+      el.push(h("rect", { key: "sw" + k, x: x + 8, y: 62, width: 64, height: 50, fill: "rgba(255,255,255,0.6)" }));
+      el.push(h("rect", { key: "sg" + k, x: x, y: 40, width: 80, height: 14, rx: 3, fill: ["#c9705e", "#5e8fb8", "#7a9c52"][k] }));
+      el.push(h("text", { key: "sn" + k, x: x + 40, y: 50.5, fontSize: 7.5, textAnchor: "middle", fill: "#fff", fontWeight: "bold", letterSpacing: 1 }, "SHOP"));
+    }
+    el.push(h("rect", { key: "fl", x: 0, y: 126, width: W, height: 74, fill: "#e9dcc4" }));
+    for (k = 0; k < 7; k++) el.push(h("line", { key: "fl" + k, x1: k * 50, y1: 126, x2: k * 50 - 30, y2: 200, stroke: "rgba(150,120,80,0.2)", strokeWidth: 1 }));
+    // 一根指示牌：四个箭头各转各的
+    el.push(h("rect", { key: "po", x: 148.5, y: 60, width: 3, height: 104, fill: "#6a5a48" }));
+    for (k = 0; k < 4; k++) { d = (k % 2 ? 1 : -1); el.push(h("g", { key: "ar" + k, transform: "translate(150 " + (70 + k * 15) + ") scale(" + (d * Math.cos(T * 0.07 + k * 1.3) > 0 ? 1 : -1) + " 1)" }, h("path", { d: "M0 -5 H26 L32 0 L26 5 H0 Z", fill: ["#3f8fd0", "#e0703c", "#4fa870", "#b86ac8"][k] }), h("text", { x: 13, y: 2.6, fontSize: 5.6, textAnchor: "middle", fill: "#fff", fontWeight: "bold" }, ["出口", "出口", "出口", "出口"][k]))); }
+    // 两个人来回找
+    x = 80 + Math.sin(T * 0.05) * 46;
+    el.push(pair(x, 176, 24, 19, true));
+    for (k = 0; k < 3; k++) { ph = (T * 0.05 + k * 0.33) % 1; el.push(h("text", { key: "q" + k, x: x + 10 + (k - 1) * 14, y: 146 - ph * 22, fontSize: 13, textAnchor: "middle", fill: "#c0553c", fontWeight: "bold", opacity: (1 - ph).toFixed(2) }, "?")); }
+  } else if (id === "palace") {
+    bg("h2Pa", ["#2a2620", "#3a3228", "#4a3e2e"]);
+    // 一面长长的光影画卷
+    el.push(h("defs", { key: "d2" }, g("h2Scroll", ["#efe2c4", "#e2d0a8"])));
+    el.push(h("path", { key: "scr", d: "M0 52 Q150 40 300 60 V132 Q150 116 0 128 Z", fill: "url(#h2Scroll)" }));
+    for (k = 0; k < 9; k++) { x = ((k * 44 + T * 0.5) % 380) - 40; el.push(h("path", { key: "tr" + k, d: "M" + x + " " + (118 + (k % 3) * 2) + " q4 -" + (26 + (k % 3) * 8) + " 10 -" + (30 + (k % 2) * 6) + " q8 6 6 " + (30 + (k % 2) * 6) + " Z", fill: ["#6f8f5a", "#a8553c", "#5a7a8a"][k % 3], opacity: 0.75 })); }
+    for (k = 0; k < 4; k++) { x = ((k * 90 + T * 0.8) % 380) - 40; el.push(em("hs" + k, x, 104 + (k % 2) * 8, 13, "🐎", 0.85)); }
+    // 顶上的射灯，一束束慢慢扫
+    for (k = 0; k < 4; k++) { ph = 0.16 + 0.1 * Math.sin(T * 0.05 + k * 1.4); el.push(h("path", { key: "bm" + k, d: "M" + (40 + k * 74) + " 0 L" + (16 + k * 74) + " 200 L" + (72 + k * 74) + " 200 Z", fill: "#ffe9b8", opacity: ph.toFixed(2) })); el.push(h("circle", { key: "sl" + k, cx: 40 + k * 74, cy: 4, r: 3, fill: "#fff3d0" })); }
+    el.push(h("rect", { key: "fl", x: 0, y: 160, width: W, height: 40, fill: "#2a2218" }));
+    // 两个人越靠越近，然后冒一颗心
+    var cl = (Math.sin(T * 0.06) + 1) / 2;
+    el.push(pair(140 + (1 - cl) * 6, 178, 26, 20 - cl * 9, false, cl * 8, -cl * 8));
+    if (cl > 0.7) { ph = (cl - 0.7) / 0.3; el.push(em("ht", 156, 146 - ph * 12, 13 + ph * 4, "❤️", ph)); }
+  } else if (id === "horse") {
+    bg("h2Ho", ["#c9a26a", "#b88a52", "#9a7040"]);
+    el.push(h("rect", { key: "scr", x: 30, y: 22, width: 240, height: 156, rx: 6, fill: "#fdfdfb", stroke: "#6a4a2a", strokeWidth: 5 }));
+    // 左边是照着画的那匹（小小一幅），右边是画出来的，一笔一笔长出来
+    el.push(h("rect", { key: "ref", x: 42, y: 34, width: 66, height: 52, fill: "#f3ece0", stroke: "#c9a890", strokeWidth: 1 }));
+    el.push(em("refh", 75, 72, 34, "🐎"));
+    el.push(h("text", { key: "rt", x: 75, y: 100, fontSize: 7.5, textAnchor: "middle", fill: "#8a6a5a" }, "开始画马"));
+    d = "M128 96 q6 -22 22 -24 q4 -10 12 -8 q-2 6 2 8 q14 4 20 16 q16 2 30 -4 q14 -4 20 10 q4 12 -4 26 q6 14 2 30 l-6 0 q0 -14 -6 -24 q-12 8 -30 8 q2 12 -2 22 l-6 0 q0 -12 -2 -20 q-10 2 -14 -6 q-6 8 -14 12 l-4 -5 q8 -8 10 -18 q-12 -4 -18 -14 q-8 2 -12 -4 Z";
+    var LEN = 520, prog = (T * 4) % (LEN + 160);
+    el.push(h("path", { key: "hs", d: d, fill: "none", stroke: "#1e1e22", strokeWidth: 2.6, strokeLinecap: "round", strokeLinejoin: "round", strokeDasharray: LEN, strokeDashoffset: Math.max(0, LEN - prog) }));
+    // 鬃毛：几道锯齿
+    if (prog > 300) el.push(h("path", { key: "mn", d: "M164 74 l4 8 l3 -7 l4 8 l3 -7 l4 9 l3 -6", fill: "none", stroke: "#1e1e22", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" }));
+    if (prog > 360) el.push(h("circle", { key: "ey", cx: 150, cy: 80, r: 1.6, fill: "#1e1e22" }));
+    // 画画的那只手指
+    ph = Math.min(1, prog / LEN);
+    el.push(em("fg", 128 + ph * 96 + Math.sin(T * 0.4) * 2, 108 + Math.sin(ph * 6.3) * 26, 20, "☝️", prog < LEN ? 1 : 0.0));
+    if (prog >= LEN) el.push(bubble(204, 52, "画好啦", 46));
+  } else if (id === "cola") {
+    bg("h2Co", ["#f6e6d0", "#ecd4b4", "#d9b88c"]);
+    el.push(h("rect", { key: "tb", x: 0, y: 150, width: W, height: 50, fill: "#b98a5e" })); el.push(h("rect", { key: "tb2", x: 0, y: 150, width: W, height: 4, fill: "#d2a678" }));
+    // 那一杯：可乐色，一片柠檬，气泡往上冒
+    el.push(h("path", { key: "gl", d: "M62 70 H118 L112 150 H68 Z", fill: "rgba(255,255,255,0.55)", stroke: "#ffffff", strokeWidth: 2 }));
+    el.push(h("path", { key: "lq", d: "M65 86 H115 L111 148 H69 Z", fill: "#4a2a1a" }));
+    el.push(h("path", { key: "fm", d: "M65 86 H115 L114.4 94 H65.6 Z", fill: "#d9b890" }));
+    el.push(h("circle", { key: "lm", cx: 112, cy: 74, r: 11, fill: "#ffe66a", stroke: "#f2c81e", strokeWidth: 2 })); el.push(h("path", { key: "lm2", d: "M112 63 V85 M101 74 H123 M104 66 L120 82 M120 66 L104 82", stroke: "#f2c81e", strokeWidth: 1 }));
+    el.push(h("rect", { key: "sw", x: 84, y: 48, width: 4, height: 96, rx: 2, fill: "#e0503c", transform: "rotate(8 86 96)" }));
+    for (k = 0; k < 8; k++) { ph = (T * 0.05 + k * 0.125) % 1; el.push(h("circle", { key: "bb" + k, cx: 74 + (k * 13) % 36, cy: 146 - ph * 54, r: 1.4 + (k % 3) * 0.6, fill: "rgba(255,240,210," + (0.8 * (1 - ph)).toFixed(2) + ")" })); }
+    // Nana 的表情：一格一格地变
+    var faces = ["😐", "🤨", "😖", "😵‍💫", "🫠", "🤔"], fi = Math.floor(T / 14) % faces.length, wob = Math.sin(T * 0.5) * (fi === 2 || fi === 3 ? 3 : 0.6);
+    el.push(h("circle", { key: "fc", cx: 214, cy: 96, r: 44, fill: "rgba(255,255,255,0.5)" }));
+    el.push(em("face", 214 + wob, 114, 54, faces[fi]));
+    el.push(h("text", { key: "lb", x: 214, y: 166, fontSize: 9.5, textAnchor: "middle", fill: "#6a4a2a", fontWeight: "bold" }, "表情：非常复杂"));
+    for (k = 0; k < 6; k++) el.push(h("circle", { key: "dt" + k, cx: 199 + k * 6, cy: 176, r: k === fi ? 2.4 : 1.4, fill: k === fi ? "#c0553c" : "rgba(106,74,42,0.35)" }));
+  } else if (id === "hill") {
+    bg("h2Hi", ["#ffd9a8", "#ffc9a0", "#f2b0a0"]);
+    for (k = 0; k < 6; k++) { x = 10 + k * 50; y = 30 + (k * 37) % 50; el.push(h("rect", { key: "bd" + k, x: x, y: y, width: 34, height: 170 - y, fill: ["#c98a78", "#b87a8a", "#d09a80"][k % 3], opacity: 0.55 })); for (d = 0; d < 5; d++) el.push(h("rect", { key: "bw" + k + d, x: x + 6 + (d % 2) * 14, y: y + 10 + d * 14, width: 7, height: 8, fill: "#ffe9b8", opacity: 0.6 })); }
+    // 一条很陡的坡
+    el.push(h("path", { key: "sl", d: "M0 190 L300 70 V200 H0 Z", fill: "#8a7a80" })); el.push(h("path", { key: "sl2", d: "M0 190 L300 70", stroke: "#b0a0a6", strokeWidth: 3 }));
+    for (k = 0; k < 10; k++) el.push(h("path", { key: "stp" + k, d: "M" + (k * 30 + 10) + " " + (186 - k * 12) + " h18", stroke: "rgba(255,255,255,0.35)", strokeWidth: 1.4 }));
+    ph = (T * 0.012) % 1; x = 30 + ph * 220; y = 178 - ph * 88;
+    el.push(h("g", { key: "cl", transform: "rotate(-22 " + x + " " + y + ")" }, pair(x, y, 24, 20, true)));
+    for (k = 0; k < 3; k++) { d = (T * 0.07 + k * 0.33) % 1; el.push(em("sw" + k, x - 12 + k * 22, y - 34 + d * 16, 9, "💦", 1 - d)); }
+    el.push(bubble(x - 4, y - 52, Math.floor(T / 26) % 2 ? "我也不累" : "我不累", 54));
+    el.push(h("text", { key: "nx", x: 262, y: 60, fontSize: 9, textAnchor: "middle", fill: "#6a3a3a", fontWeight: "bold" }, "↑ 还有一个坡"));
+  } else if (id === "bar") {
+    bg("h2Ba", ["#1c1420", "#2a1a2c", "#3a2230"]);
+    el.push(h("rect", { key: "shf", x: 30, y: 30, width: 240, height: 70, rx: 4, fill: "#2a1c24", stroke: "#c9a45a", strokeWidth: 1 }));
+    el.push(h("rect", { key: "shl", x: 30, y: 64, width: 240, height: 2, fill: "#c9a45a" }));
+    for (k = 0; k < 22; k++) { x = 40 + (k % 11) * 20.5; y = k < 11 ? 62 : 98; d = 16 + (k * 7) % 12; el.push(h("rect", { key: "bt" + k, x: x, y: y - d, width: 8, height: d, rx: 2, fill: ["#e8a84a", "#7fd0c0", "#d86a8a", "#b8a0ff", "#f0d070"][k % 5], opacity: (0.65 + 0.3 * Math.sin(T * 0.06 + k)).toFixed(2) })); el.push(h("rect", { key: "bn" + k, x: x + 2.6, y: y - d - 5, width: 2.8, height: 6, fill: ["#e8a84a", "#7fd0c0", "#d86a8a", "#b8a0ff", "#f0d070"][k % 5], opacity: 0.8 })); }
+    el.push(h("rect", { key: "ct", x: 0, y: 146, width: W, height: 54, fill: "#4a2e22" })); el.push(h("rect", { key: "ct2", x: 0, y: 146, width: W, height: 4, fill: "#c9a45a" }));
+    // 两杯酒 + 那份芋泥
+    el.push(h("path", { key: "c1", d: "M84 112 h28 l-14 20 Z M98 132 v12 M90 144 h16", fill: "rgba(255,170,200,0.75)", stroke: "#ffe9f0", strokeWidth: 1.4, strokeLinejoin: "round" }));
+    el.push(h("rect", { key: "c2", x: 132, y: 118, width: 18, height: 28, rx: 2, fill: "rgba(240,190,90,0.8)", stroke: "#fff0d0", strokeWidth: 1.4 })); el.push(h("rect", { key: "ice", x: 135, y: 121, width: 9, height: 9, rx: 1.5, fill: "rgba(255,255,255,0.6)", transform: "rotate(" + (Math.sin(T * 0.05) * 8).toFixed(1) + " 139 125)" }));
+    el.push(h("ellipse", { key: "pl", cx: 208, cy: 144, rx: 28, ry: 5, fill: "#f4efe6" })); el.push(h("path", { key: "ty", d: "M190 142 q2 -22 18 -22 q16 0 18 22 Z", fill: "#b79ad8" })); el.push(h("path", { key: "ty2", d: "M196 130 q12 -8 24 0", fill: "none", stroke: "#d6c2ee", strokeWidth: 2, strokeLinecap: "round" }));
+    el.push(h("text", { key: "tyt", x: 208, y: 164, fontSize: 8.5, textAnchor: "middle", fill: "#e6d6f6", fontWeight: "bold" }, "芋泥"));
+    for (k = 0; k < 4; k++) { ph = (T * 0.05 + k * 0.25) % 1; el.push(em("sk" + k, 208 + Math.cos(k * 1.6) * (20 + ph * 16), 122 + Math.sin(k * 1.6) * (14 + ph * 10), 8, "✨", 1 - ph)); }
+    // 门口的小牌：不用等位
+    el.push(h("g", { key: "tag", transform: "rotate(" + (Math.sin(T * 0.08) * 5).toFixed(1) + " 44 108)" }, h("rect", { x: 14, y: 110, width: 60, height: 26, rx: 4, fill: "#f3d27a" }), h("text", { x: 44, y: 121, fontSize: 7, textAnchor: "middle", fill: "#4a2e10", fontWeight: "bold" }, "⭐ TOP 50"), h("text", { x: 44, y: 131, fontSize: 7.5, textAnchor: "middle", fill: "#4a2e10", fontWeight: "bold" }, "不用等位")));
+  } else if (id === "xmas") {
+    bg("h2Xm", ["#0c1030", "#1a1440", "#3a1c40"]);
+    // 后面的高楼：一格一格的灯，颜色慢慢换
+    el.push(h("rect", { key: "tw", x: 108, y: 6, width: 84, height: 150, fill: "#1e2234" }));
+    for (k = 0; k < 48; k++) { x = 114 + (k % 6) * 12.4; y = 12 + Math.floor(k / 6) * 16; d = (Math.sin(T * 0.07 + Math.floor(k / 6) * 0.8) + 1) / 2; el.push(h("rect", { key: "tl" + k, x: x, y: y, width: 9, height: 10, fill: d > 0.5 ? "#ff5a6a" : "#ffe9c8", opacity: (0.45 + 0.5 * Math.abs(Math.sin(T * 0.05 + k))).toFixed(2) })); }
+    [0, 1].forEach(function (i) { el.push(h("rect", { key: "sd" + i, x: i ? 204 : 20, y: 50 + i * 20, width: 76, height: 110 - i * 20, fill: "#161a2c" })); for (k = 0; k < 15; k++) el.push(h("rect", { key: "sdl" + i + k, x: (i ? 210 : 26) + (k % 5) * 14, y: 60 + i * 20 + Math.floor(k / 5) * 22, width: 8, height: 10, fill: "#ffe9a8", opacity: 0.35 })); });
+    // 红白条纹的热气球
+    [[58, 78, 1], [246, 66, 0.8]].forEach(function (b2, i) {
+      y = b2[1] + Math.sin(T * 0.05 + i * 2) * 4;
+      el.push(h("g", { key: "bl" + i, transform: "translate(" + b2[0] + " " + y + ") scale(" + b2[2] + ")" },
+        h("ellipse", { cx: 0, cy: 0, rx: 24, ry: 28, fill: "#fff3e0" }),
+        h("path", { d: "M-24 0 A24 28 0 0 1 -8 -26 L-8 26 A24 28 0 0 1 -24 0 Z M8 -26 A24 28 0 0 1 24 0 A24 28 0 0 1 8 26 Z", fill: "#e0483c" }),
+        h("path", { d: "M-10 27 L-6 38 H6 L10 27", fill: "none", stroke: "#c9a45a", strokeWidth: 1.2 }), h("rect", { x: -7, y: 38, width: 14, height: 8, rx: 2, fill: "#c9a45a" })));
+    });
+    // 圣诞树：一闪一闪
+    el.push(h("path", { key: "tree", d: "M150 84 L122 160 H178 Z", fill: "#2f8a5e" }));
+    for (k = 0; k < 16; k++) { x = 150 + ((k * 37) % 40 - 20) * (0.3 + (k % 6) / 8); y = 100 + (k % 6) * 10; el.push(h("circle", { key: "lg" + k, cx: x, cy: y, r: 2, fill: ["#ffd84a", "#ff6a7a", "#7fd8ff", "#fff"][k % 4], opacity: (0.4 + 0.6 * Math.abs(Math.sin(T * 0.12 + k * 1.7))).toFixed(2) })); }
+    el.push(em("star", 150, 88, 14, "⭐"));
+    el.push(h("rect", { key: "gd", x: 0, y: 160, width: W, height: 40, fill: "#2a1a2c" }));
+    el.push(em("deer", 96, 176, 22, "🦌")); el.push(em("gift", 204, 176, 18, "🎁"));
+    el.push(pair(140, 186, 24, 20, false, -3, 3));
+    for (k = 0; k < 2; k++) { ph = (T * 0.06 + k * 0.5) % 1; el.push(em("sw" + k, 132 + k * 38, 158 + ph * 12, 9, "💦", 1 - ph)); }
+    el.push(bubble(150, 150, "好热", 36));
+  } else if (id === "care") {
+    bg("h2Ca", ["#ffe9d6", "#ffd9c8", "#f6c0b8"]);
+    el.push(h("circle", { key: "sn", cx: 150, cy: 96, r: 70, fill: "rgba(255,255,255,0.35)" }));
+    el.push(pair(134, 150, 40, 34, false, 0, -5));
+    // 递过来的水、摸摸额头的手
+    x = 150 + Math.sin(T * 0.06) * 10;
+    el.push(em("wt", x, 150, 20, "🧴"));
+    for (k = 0; k < 5; k++) { ph = (T * 0.035 + k * 0.2) % 1; el.push(em("ht" + k, 110 + k * 20 + Math.sin(T * 0.05 + k) * 4, 110 - ph * 60, 10 + (k % 2) * 4, "💛", 1 - ph)); }
+    el.push(bubble(190, 92, "还好吗？", 52));
+  } else if (id === "shake") {
+    bg("h2Sh", ["#eaf6e6", "#d6eccc", "#bcdcb0"]);
+    el.push(h("rect", { key: "tb", x: 0, y: 118, width: W, height: 82, fill: "#f4efe6" })); el.push(h("rect", { key: "tb2", x: 0, y: 118, width: W, height: 4, fill: "#d8cfc0" }));
+    el.push(h("rect", { key: "tr", x: 60, y: 96, width: 110, height: 26, rx: 5, fill: "#9c8a78" }));
+    el.push(em("bg1", 92, 114, 30, "🍔")); el.push(em("fr", 138, 114, 28, "🍟"));
+    // 番茄酱包：一捏，飞出去一道弧线，落在裤子上
+    var cyc = (T % 70) / 70, sq = cyc < 0.25 ? cyc / 0.25 : 1, fly = cyc < 0.25 ? 0 : Math.min(1, (cyc - 0.25) / 0.3), land = cyc > 0.55 ? Math.min(1, (cyc - 0.55) / 0.2) : 0;
+    el.push(h("g", { key: "kp", transform: "translate(176 84) rotate(" + (-20 + sq * 26).toFixed(1) + ") scale(1 " + (1 - sq * 0.3).toFixed(2) + ")" }, h("rect", { x: -13, y: -9, width: 26, height: 18, rx: 3, fill: "#e0352c" }), h("text", { x: 0, y: 3, fontSize: 7, textAnchor: "middle", fill: "#fff", fontWeight: "bold" }, "番茄酱")));
+    if (fly > 0 && fly < 1) for (k = 0; k < 5; k++) { d = Math.max(0, fly - k * 0.06); x = 190 + d * 58; y = 84 - Math.sin(d * 3.14) * 34 + d * 70; el.push(h("circle", { key: "dr" + k, cx: x, cy: y, r: 3.4 - k * 0.5, fill: "#e0352c" })); }
+    // Nana 的裤子（就画一条裤子）
+    el.push(h("path", { key: "pt", d: "M222 132 h56 l4 60 h-22 l-10 -38 l-10 38 h-22 Z", fill: "#5a6a8a" })); el.push(h("rect", { key: "pb", x: 222, y: 130, width: 56, height: 6, rx: 2, fill: "#4a5a78" }));
+    if (land > 0) { el.push(h("path", { key: "st", d: "M248 152 q-10 -6 -6 4 q-10 4 0 10 q-2 10 8 6 q8 8 12 -2 q10 0 4 -8 q6 -10 -6 -8 q-6 -8 -12 -2 Z", fill: "#e0352c", transform: "translate(250 160) scale(" + land.toFixed(2) + ") translate(-250 -160)" })); }
+    if (cyc > 0.6) { el.push(bubble(96, 60, "哈哈哈哈哈", 66)); el.push(em("lf", 60, 72, 20, "🤣", 1, Math.sin(T * 0.4) * 10)); }
+  }
+  return h("svg", { viewBox: "0 0 300 200", width: "100%", style: { display: "block" } }, el);
+};
+function Hk2StoryActivity(_refH2) {
+  var onCozy = _refH2.onCozy;
+  var h = React.createElement;
+  var _s1 = useState(0); var i = _s1[0]; var setI = _s1[1];
+  var _s2 = useState(0); var tick = _s2[0]; var setTick = _s2[1];
+  useEffect(function () {
+    try { localStorage.setItem("nana-story-seen", "hk2"); window.dispatchEvent(new Event("nana-story")); } catch (_) {}
+    var id = setInterval(function () { setTick(function (t) { return t + 1; }); }, 80);
+    return function () { clearInterval(id); };
+  }, []);
+  var sc = HK2_SCENES[i];
+  var go = function (d) {
+    var n = i + d;
+    if (n < 0) n = 0;
+    if (n > HK2_SCENES.length - 1) n = 0;
+    if (n !== i && onCozy) onCozy(6);
+    setI(n);
+  };
+  return h("div", null,
+    h("div", { onClick: function () { go(1); }, style: { borderRadius: 20, overflow: "hidden", marginBottom: 14, boxShadow: "0 10px 30px rgba(60,20,30,0.32)", cursor: "pointer", background: "#2a1420" } },
+      hk2Art(sc.id, tick),
+      h("div", { style: { padding: "13px 16px 15px", background: "linear-gradient(180deg,#2a1420,#1c0e18)" } },
+        h("div", { style: { fontSize: "0.58rem", fontWeight: 800, letterSpacing: 2.4, color: "rgba(255,200,170,0.85)", fontFamily: "Georgia,serif" } }, "HONG KONG · " + (i + 1) + " / " + HK2_SCENES.length),
+        h("div", { style: { fontWeight: 900, fontSize: "1.24rem", color: "#fff", marginTop: 5 } }, sc.t),
+        sc.note
+          ? h("div", { style: { marginTop: 10, background: "rgba(255,255,255,0.93)", borderRadius: 11, padding: "12px 13px", borderLeft: "5px solid #d0605a" } },
+              h("div", { style: { fontSize: "0.58rem", fontWeight: 800, color: "#a8463e", letterSpacing: 1 } }, "📌 熊猫鱼记下来了"),
+              h("div", { style: { fontSize: "0.88rem", fontWeight: 800, color: "#3a2020", marginTop: 4, lineHeight: 1.7 } }, sc.b))
+          : h("div", { style: { fontSize: "0.86rem", color: "rgba(255,236,226,0.92)", marginTop: 7, lineHeight: 1.85 } }, sc.b))),
+    h("div", { style: { display: "flex", gap: 5, justifyContent: "center", marginBottom: 12 } }, HK2_SCENES.map(function (_x, k) {
+      return h("div", { key: "sd" + k, onClick: function () { setI(k); }, style: { width: k === i ? 18 : 6, height: 6, borderRadius: 99, background: k === i ? "#d0605a" : "rgba(160,120,120,0.35)", transition: "all .3s", cursor: "pointer" } });
+    })),
+    h("div", { style: { display: "flex", gap: 9 } },
+      h("button", { onClick: function () { go(-1); }, disabled: i === 0, style: { flex: 1, border: "1.5px solid rgba(208,96,90,0.45)", background: "transparent", color: "#b04a44", borderRadius: 999, padding: "10px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.78rem", cursor: i === 0 ? "default" : "pointer", opacity: i === 0 ? 0.4 : 1 } }, "← 上一幕"),
+      h("button", { onClick: function () { go(1); }, style: { flex: 1, border: "none", background: "linear-gradient(135deg,#e07a6a,#b04a44)", color: "#fff", borderRadius: 999, padding: "10px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.78rem", cursor: "pointer" } }, i === HK2_SCENES.length - 1 ? "再看一遍 ↺" : "下一幕 →")));
+}
 function DisneyMemoryCard(_refDmc) {
   var onOpen = _refDmc.onOpen;
   var h = React.createElement;
@@ -17359,6 +17625,7 @@ function ActivityPanel(_ref106) {
     travel: TravelActivity,
     disney: DisneyStoryActivity,
     meisha: MeishaStoryActivity,
+    hk2: Hk2StoryActivity,
     kitchen: KitchenActivity,
     music: MusicActivity
   };
@@ -27794,6 +28061,8 @@ function BakerFacade(_refBF) {
   var _skn = useState(NANA_SKIN); var skin = _skn[0], setSkin = _skn[1];
   useEffect(function () { var on = function () { setSkin(NANA_SKIN()); }; window.addEventListener("nana-skin", on); return function () { window.removeEventListener("nana-skin", on); }; }, []);
   var SUN = skin === "sunset";
+  var _nst = useState(function () { try { return localStorage.getItem("nana-story-seen") !== "hk2"; } catch (_) { return false; } }); var newStory = _nst[0], setNewStory = _nst[1];
+  useEffect(function () { var on = function () { setNewStory(false); }; window.addEventListener("nana-story", on); return function () { window.removeEventListener("nana-story", on); }; }, []);
   // 宽屏：门面冲出 600 的限制铺满整个屏幕；房子居中——竖着拿最宽 640，横着拿按屏幕高度缩到一屏能看全
   var _vp = useState(function () { return [window.innerWidth || 0, window.innerHeight || 0]; }); var vp = _vp[0], setVp = _vp[1];
   useEffect(function () { var on = function () { setVp([window.innerWidth || 0, window.innerHeight || 0]); }; window.addEventListener("resize", on); window.addEventListener("orientationchange", on); return function () { window.removeEventListener("resize", on); window.removeEventListener("orientationchange", on); }; }, []);
@@ -28835,6 +29104,13 @@ h("g", null,
             style: { flex: 1, border: "1.5px solid rgba(180,53,58,0.6)", background: "rgba(253,246,232,0.96)", color: "#b4353a", borderRadius: 10, padding: "7px 8px", fontFamily: "inherit", fontWeight: 800, fontSize: "0.66rem", cursor: "pointer", textAlign: "left", boxShadow: "0 6px 16px rgba(0,0,0,0.4)" } },
             h("div", null, o.e + " " + o.t), h("div", { style: { fontSize: "0.56rem", fontWeight: 600, opacity: 0.8, marginTop: 2 } }, o.d));
         })) : null,
+      newStory ? h("div", { "data-k": "newstory", onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); try { localStorage.setItem("nana-story-seen", "hk2"); } catch (_) {} setNewStory(false); if (onEnter) onEnter({ id: "hk2", emoji: "\uD83C\uDF84", name: "香港 · 圣诞前", color: "#7a2430", desc: "买 Duo、迷路、故宫、圣诞集市" }); },
+        style: { position: "absolute", right: "4%", top: "24%", zIndex: 5, cursor: "pointer", transformOrigin: "50% 0", animation: "bfSwing 3.2s ease-in-out infinite" } },
+        h("div", { style: { width: 2, height: 12, background: "#b8905a", margin: "0 auto" } }),
+        h("div", { style: { background: "#fffaf0", border: "1.5px solid #d0605a", borderRadius: 10, padding: "6px 10px 7px", boxShadow: "0 6px 14px rgba(0,0,0,0.25)", textAlign: "center", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif" } },
+          h("div", { style: { fontSize: 18, lineHeight: 1 } }, "🎄"),
+          h("div", { style: { fontSize: "0.66rem", fontWeight: 800, color: "#a8463e", marginTop: 3, whiteSpace: "nowrap" } }, "有一个新故事"),
+          h("div", { style: { fontSize: "0.52rem", color: "#b07a70", marginTop: 1 } }, "点开看看 →"))) : null,
       // 门口能点的都画在楼里了：门 → 进屋，信箱 → 221B 的信，短波 → 安心，门铃 → 敲门
       knock ? h("div", { style: { position: "absolute", left: "50%", top: "50%", transform: "translateX(-50%)", background: "rgba(253,246,232,0.96)", color: "#22303f", fontSize: "0.7rem", fontWeight: 700, lineHeight: 1.5, padding: "7px 11px", borderRadius: 10, zIndex: 4, whiteSpace: "nowrap", boxShadow: "0 8px 20px rgba(0,0,0,0.4)", animation: "bkRise 0.3s ease both" } }, knock) : null,
       h("div", { style: { position: "absolute", left: "58%", top: "82%", fontSize: 21, lineHeight: 1, animation: "bkCat 18s linear infinite", zIndex: 2 } }, "🐈"),
@@ -29124,6 +29400,7 @@ function HomeShelf(_refHS) {
     }, 220);
   };
   var CELLS = [
+    { id: "hk2", e: "🎄", t: "圣诞前", line: "圣诞集市的灯 +5", c: "#c8504a", c2: "#7a2430", room: { id: "hk2", emoji: "\uD83C\uDF84", name: "香港 · 圣诞前", color: "#7a2430", desc: "买 Duo、迷路、故宫、圣诞集市" } },
     { id: "meisha", e: "🏖️", t: "大梅沙", line: "海边的风 +5", c: "#2a8fa6", c2: "#1a5c6e", room: { id: "meisha", emoji: "🏖️", name: "大梅沙", color: "#1a4a5c", desc: "上周五的海边" } },
     { id: "travel", e: "🚢", t: "香港", line: "维港的夜 +5", c: "#2fa3c4", c2: "#0C6780", room: { id: "travel", emoji: "🚢", name: "Hong Kong", color: "#BAEAFF", desc: "昨天的香港回忆" } },
     { id: "disney", e: "🏰", t: "迪士尼", line: "城堡的烟花 +5", c: "#8a5ec4", c2: "#5a3a8a", room: { id: "disney", emoji: "🏰", name: "Disney", color: "#5a3a8a", desc: "昨天的迪士尼" } },
@@ -30072,7 +30349,7 @@ function NanasHome() {
     }
   }, home && !nanaBakerOn() && /*#__PURE__*/React.createElement(HouseMap, {
     onEnter: enterRoom
-  }), room && !activity && room.id !== "bedroom" && room.id !== "living" && room.id !== "basement" && room.id !== "london" && room.id !== "travel" && room.id !== "disney" && room.id !== "meisha" && /*#__PURE__*/React.createElement("div", null, room.id !== "gaming" && /*#__PURE__*/React.createElement("button", {
+  }), room && !activity && room.id !== "bedroom" && room.id !== "living" && room.id !== "basement" && room.id !== "london" && room.id !== "travel" && room.id !== "disney" && room.id !== "meisha" && room.id !== "hk2" && /*#__PURE__*/React.createElement("div", null, room.id !== "gaming" && /*#__PURE__*/React.createElement("button", {
     onClick: function onClick() {
       return setRoom(null);
     },
