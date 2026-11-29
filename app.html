@@ -28330,7 +28330,7 @@ function BakerFacade(_refBF) {
           h("span", { style: { fontFamily: CUTE, fontSize: "0.7rem" } }, "《帕丁顿 221B 日记》"),
           h("span", { style: { fontFamily: CUTE, fontSize: "0.52rem", color: "#7a6244" } }, "第 " + issueNo + " 篇")),
         h("div", { style: { marginTop: 3, fontFamily: CUTE, fontSize: "0.62rem", lineHeight: 1.7, color: "#4a3420" } }, nwAt(NEWS_DIARY, issueNo - 1))));
-    topCard = h("div", { onClick: function () { setScrollOpen(!scrollOpen); }, style: { position: "relative", marginTop: 18, padding: "0 8px", cursor: "pointer", WebkitTapHighlightColor: "transparent" } },
+    topCard = h("div", { onClick: function () { setScrollOpen(!scrollOpen); }, style: { position: "relative", marginTop: 18, padding: "0 8px", cursor: "pointer", WebkitTapHighlightColor: "transparent", transform: "translateZ(0)", WebkitTransform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden", isolation: "isolate" } },
       roller("rt"),
       h("div", { style: { position: "relative", margin: "-7px 4px", filter: "drop-shadow(0 4px 6px rgba(60,35,10,0.28))" } },
       h("div", { style: { position: "relative", padding: "18px 20px 14px", clipPath: PARCH_EDGE, WebkitClipPath: PARCH_EDGE,
@@ -29149,7 +29149,7 @@ h("g", null,
             h("div", null, o.e + " " + o.t), h("div", { style: { fontSize: "0.56rem", fontWeight: 600, opacity: 0.8, marginTop: 2 } }, o.d));
         })) : null,
       newStory ? h("div", { "data-k": "newstory", onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); try { localStorage.setItem("nana-story-seen", "hk2"); } catch (_) {} setNewStory(false); if (onEnter) onEnter({ id: "hk2", emoji: "\uD83C\uDF84", name: "香港 · 圣诞前", color: "#7a2430", desc: "买 Duo、迷路、故宫、圣诞集市" }); },
-        style: { position: "absolute", right: "4%", top: "24%", zIndex: 5, cursor: "pointer", transformOrigin: "50% 0", animation: "bfSwing 3.2s ease-in-out infinite" } },
+        style: { position: "absolute", right: "4%", top: "24%", zIndex: 5, cursor: "pointer", transformOrigin: "50% 0", animation: "bfSwing 4.4s ease-in-out infinite", willChange: "transform", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" } },
         h("div", { style: { width: 2, height: 12, background: "#b8905a", margin: "0 auto" } }),
         h("div", { style: { background: "#fffaf0", border: "1.5px solid #d0605a", borderRadius: 10, padding: "6px 10px 7px", boxShadow: "0 6px 14px rgba(0,0,0,0.25)", textAlign: "center", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif" } },
           h("div", { style: { fontSize: 18, lineHeight: 1 } }, "🎄"),
