@@ -28366,7 +28366,7 @@ function BakerFacade(_refBF) {
           h("div", { style: { fontFamily: CUTE, fontSize: "0.72rem", color: "#5a4128", border: "1px solid rgba(107,78,46,0.35)", background: "rgba(255,250,235,0.4)", borderRadius: 999, padding: "1px 10px", marginRight: 2 } }, "🔥 " + cozy + "%")),
         // 卷着时：问候 + 那句俏皮话 + 火漆印
         h("div", { style: { position: "relative", paddingRight: 54 } },
-          h("div", { style: { fontFamily: CUTE, fontWeight: 400, fontSize: "1.08rem", letterSpacing: "0.02em", minHeight: 26, opacity: fade ? 1 : 0, transition: "opacity 0.35s" } }, greetNow),
+          h("div", { style: { fontFamily: CUTE, fontWeight: 400, fontSize: "1.08rem", letterSpacing: "0.02em", minHeight: 26, opacity: fade ? 1 : 0, transition: "opacity 0.35s", willChange: "opacity", transform: "translateZ(0)", WebkitTransform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" } }, greetNow),
           h("div", { style: { marginTop: 4, fontFamily: CUTE, fontSize: "0.74rem", lineHeight: 1.65, color: "#5a4128" } }, subLine),
           h("div", { style: { position: "absolute", right: 0, top: 2, width: 42, height: 42, borderRadius: "50%", background: "radial-gradient(circle at 38% 32%,#d0453f,#9a2420 70%,#7a1a17)", boxShadow: "0 2px 4px rgba(0,0,0,0.35), inset 0 0 0 4px rgba(0,0,0,0.12)", display: "flex", alignItems: "center", justifyContent: "center", color: "#f3cdb8", fontFamily: "'Texturina',Georgia,serif", fontWeight: 800, fontSize: "1.35rem", transform: scrollOpen ? "rotate(-20deg) scale(0.9)" : "rotate(-8deg)", transition: "transform .5s" } }, "N")),
         // 展开后：今天的报纸
