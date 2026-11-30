@@ -8161,7 +8161,7 @@ function NanaLightbox(_refLB) {
 }
 
 // ── 💕 我们的小本本（Supabase 共享存储，双人互看）──────────────
-var NANA_VER = "v2026.8.2-356";
+var NANA_VER = "v2026.8.2-357";
 // 🌴 小屋皮肤：baker = 贝克街 221B（原来的样子）；sunset = 日落海滨霓虹（原创的配色和图案）。存在本机，「更多」里能切。
 // 预览：网址加 ?skin=sunset / ?skin=baker
 var NANA_SKIN = function () {
@@ -28818,7 +28818,7 @@ function BakerFacade(_refBF) {
       h("rect", { x: 298, y: 270, width: 4, height: 9, rx: 1, fill: "#141821" }),
       h("path", { d: "M300 274 H283 q-2 0 -2 2 v3", fill: "none", stroke: "#141821", strokeWidth: 2, strokeLinecap: "round" }),
       h("path", { d: "M291 274 q-4 -5 -9 -2", fill: "none", stroke: "#141821", strokeWidth: 1.1 }),
-      h("g", { style: { transformOrigin: "281px 280px", animation: voNew ? "bfBellRing 1.6s ease-in-out infinite" : "bfBellIdle 6s ease-in-out infinite" } },
+      h("g", { style: { transformOrigin: "281px 280px", animation: voNew ? "bfBellRing 1.6s ease-in-out infinite" : "none" } },
         h("circle", { cx: 281, cy: 281.4, r: 2.2, fill: "none", stroke: "url(#bfBrass)", strokeWidth: 1.4 }),
         h("path", { d: "M281 283.5 c-6 0 -8.5 4 -8.5 10 c0 9 -2.5 14 -8 18.5 h33 c-5.5 -4.5 -8 -9.5 -8 -18.5 c0 -6 -2.5 -10 -8.5 -10 Z", fill: "url(#bfBrass)", stroke: "#6e5218", strokeWidth: 0.9 }),
         h("path", { d: "M276 287 c-2 2 -2.6 5 -2.6 9 c0 6 -1.2 10 -3.4 13", fill: "none", stroke: "rgba(255,248,214,0.7)", strokeWidth: 1.4, strokeLinecap: "round" }),
