@@ -8161,7 +8161,7 @@ function NanaLightbox(_refLB) {
 }
 
 // ── 💕 我们的小本本（Supabase 共享存储，双人互看）──────────────
-var NANA_VER = "v2026.8.2-362";
+var NANA_VER = "v2026.8.2-363";
 // 🌴 小屋皮肤：baker = 贝克街 221B（原来的样子）；sunset = 日落海滨霓虹（原创的配色和图案）。存在本机，「更多」里能切。
 // 预览：网址加 ?skin=sunset / ?skin=baker
 var NANA_SKIN = function () {
@@ -29183,7 +29183,7 @@ h("g", null,
     try { el.style.background = "linear-gradient(180deg," + skyKey + ") no-repeat fixed " + sky[sky.length - 1]; } catch (_) {}
     return function () { try { el.style.background = old; } catch (_) {} };
   }, [skyKey]);
-  var LAND_HW = !LAND ? 0 : Math.round(Math.max(300, Math.min(vp[1] - 106, 640)) * (barOn ? 422 : 346) / 420);   // 底下留出导航栏的位置
+  var LAND_HW = !LAND ? 0 : Math.min(vp[0] - 342, Math.round(Math.max(300, Math.min(vp[1] - 106, 640)) * (barOn ? 422 : 346) / 420));   // 底下留出导航栏的位置
   var LAND_LW = !LAND ? 0 : Math.max(280, Math.min(440, vp[0] - LAND_HW - 70));
   var SHORT_HW = !SHORT ? 0 : Math.round(Math.min(vp[0], Math.max(240, vp[1] - 262) * (barOn ? 422 : 346) / 420));   // 262 = 上面的卷轴 + 底下的导航栏
   var colSt = function (st, k) {
@@ -29281,7 +29281,7 @@ h("g", null,
       h("div", { style: { position: "absolute", left: "58%", top: "82%", fontSize: 21, lineHeight: 1, animation: "bkCat 18s linear infinite", zIndex: 2 } }, "🐈"),
       h("div", { style: { position: "absolute", left: "-10%", right: "-10%", bottom: 0, height: 40, background: "rgba(255,255,255," + (isNight ? 0.1 : 0.35) + ")", filter: "blur(10px)", animation: "bkFog 8s ease-in-out infinite alternate", pointerEvents: "none" } })),
     // 门口的案卷：今天的线索，进屋去找
-    LAND && ldBackHome() ? h("div", { style: colSt({}, "shelf") }, h(HomeShelf, { compact: true, onEnter: onEnter, cozy: cozy, onCharge: _refBF.onCharge })) : null,
+    LAND && LAND_LW >= 330 && ldBackHome() ? h("div", { style: colSt({}, "shelf") }, h(HomeShelf, { compact: true, onEnter: onEnter, cozy: cozy, onCharge: _refBF.onCharge })) : null,
     h("div", { style: colSt({ padding: LAND ? "0 16px 10px" : "0 16px 14px", position: "relative", zIndex: 1 }, "case") },
       h("div", { onClick: goIn, style: { background: "linear-gradient(180deg,#fbf3df,#f1e4c4)", border: "1px solid #d7c9a3", borderRadius: 6, padding: "10px 12px 10px 16px", position: "relative", boxShadow: "0 6px 16px rgba(0,0,0,0.25)", fontFamily: "Georgia,'PingFang SC',serif", cursor: "pointer", display: "flex", alignItems: "center", gap: 10 } },
         h("div", { style: { position: "absolute", left: 0, top: 8, bottom: 8, width: 4, background: "#c0392b", borderRadius: "0 3px 3px 0" } }),
@@ -29593,10 +29593,16 @@ function HomeShelf(_refHS) {
   var level = Math.max(0, Math.min(100, cozy));
   if (_refHS.compact) return h("div", { "data-k": "shelfmini", style: { padding: "0 16px" } },
     h("style", null, "@keyframes hsSip{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-8deg)}100%{transform:scale(1)}}@keyframes hsSpark{0%{opacity:1}100%{opacity:0;transform:rotate(0deg) translateY(-34px)}}@keyframes hsFloat{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}"),
-    h("div", { style: { position: "relative", background: "linear-gradient(180deg,#2b3446,#1e2636)", borderRadius: 14, padding: "15px 10px 8px", boxShadow: "0 10px 22px rgba(28,42,68,0.35)" } },
+    h("div", { style: { position: "relative", background: "linear-gradient(180deg,#2b3446,#1e2636)", borderRadius: 14, padding: "10px 8px 6px", boxShadow: "0 10px 22px rgba(28,42,68,0.35)" } },
       floats.map(function (f) { return h("div", { key: f.id, style: { position: "absolute", left: f.x + "%", top: -4, fontSize: "0.72rem", fontWeight: 900, color: "#ffe08a", textShadow: "0 1px 3px rgba(0,0,0,0.6)", animation: "hsFloat 1.4s ease-out both", pointerEvents: "none", whiteSpace: "nowrap", zIndex: 3 } }, f.t); }),
-      h("div", { style: { position: "relative", display: "flex", gap: 6 } }, CELLS.map(cell)),
-      h("div", { style: { position: "relative", marginTop: 7, fontSize: "0.54rem", color: "rgba(253,246,232,0.55)", textAlign: "center" } }, "🔋 充电站 · 点回忆吸一口电 · 「进去」翻开看")));
+      h("div", { style: { position: "relative", display: "flex", gap: 5 } }, CELLS.map(function (c, i) {
+        var hot = fx === c.id;
+        return h("div", { key: c.id, onClick: function () { sip(c, i); }, style: { flex: "1 1 0", minWidth: 0, position: "relative", background: "linear-gradient(180deg," + c.c + "," + c.c2 + ")", borderRadius: 9, padding: "7px 2px 6px", textAlign: "center", color: "#fdf6e8", cursor: "pointer", boxShadow: hot ? "0 0 0 2px rgba(255,224,138,0.9)" : "0 3px 8px rgba(0,0,0,0.3)" } },
+          h("div", { style: { fontSize: 18, lineHeight: 1, animation: hot ? "hsSip 0.5s ease" : "none" } }, c.e),
+          h("div", { style: { fontWeight: 900, fontSize: "0.58rem", marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontFamily: "Georgia,'PingFang SC',serif" } }, c.london ? "伦敦" : c.t),
+          h("div", { onClick: function (e) { open(c, e); }, style: { marginTop: 4, display: "inline-block", fontSize: "0.5rem", fontWeight: 900, background: "rgba(0,0,0,0.28)", borderRadius: 999, padding: "2px 6px", color: c.london ? "#f3dc9a" : "#fdf6e8", whiteSpace: "nowrap" } }, c.london ? "翻开 →" : "进去 →"));
+      })),
+      h("div", { style: { position: "relative", marginTop: 5, fontSize: "0.5rem", color: "rgba(253,246,232,0.55)", textAlign: "center", whiteSpace: "nowrap", overflow: "hidden" } }, "🔋 点回忆吸一口电 · 「进去」翻开看")));
   return h("div", { style: { padding: "14px 16px 4px" } },
     h("style", null,
       "@keyframes hsSip{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-8deg)}100%{transform:scale(1)}}" +
