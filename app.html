@@ -29135,7 +29135,7 @@ h("g", null,
   var pill = function (t) { return h("div", { style: { background: "rgba(0,0,0,0.25)", border: "1px solid rgba(217,180,95,0.45)", color: BK_CREAM, borderRadius: 999, padding: "3px 9px", fontSize: "0.66rem", fontWeight: 800 } }, t); };
   var LAND = WIDE && vp[0] > vp[1] * 1.15;
   var LAND_HW = !LAND ? 0 : Math.round(Math.max(300, Math.min(vp[1] - 106, 640)) * (barOn ? 422 : 346) / 420);   // 底下留出导航栏的位置
-  var LAND_LW = !LAND ? 0 : Math.max(280, Math.min(440, vp[0] - LAND_HW - 44));
+  var LAND_LW = !LAND ? 0 : Math.max(280, Math.min(440, vp[0] - LAND_HW - 70));
   var colSt = function (st, k) {
     if (!LAND) return midCol(st);
     st.boxSizing = "border-box"; st.minWidth = 0;
@@ -29147,7 +29147,7 @@ h("g", null,
   };
   var rootSt = { position: "relative", background: "linear-gradient(180deg," + sky.join(",") + ")", overflow: "hidden" };
   if (WIDE) { rootSt.width = "100vw"; rootSt.marginLeft = "calc(50% - 50vw)"; }
-  if (LAND) { rootSt.display = "grid"; rootSt.gridTemplateColumns = LAND_LW + "px " + LAND_HW + "px"; rootSt.gridTemplateRows = "auto auto 1fr"; rootSt.columnGap = 14; rootSt.justifyContent = "center"; rootSt.alignContent = "start"; rootSt.boxSizing = "border-box"; rootSt.paddingLeft = "env(safe-area-inset-left,0px)"; rootSt.paddingRight = "env(safe-area-inset-right,0px)"; }
+  if (LAND) { rootSt.display = "grid"; rootSt.gridTemplateColumns = LAND_LW + "px " + LAND_HW + "px"; rootSt.gridTemplateRows = "auto auto 1fr"; rootSt.columnGap = 34; rootSt.justifyContent = "center"; rootSt.alignContent = "start"; rootSt.boxSizing = "border-box"; rootSt.paddingLeft = "env(safe-area-inset-left,0px)"; rootSt.paddingRight = "env(safe-area-inset-right,0px)"; }
   return h("div", { style: rootSt },
     h("style", null,
       "@keyframes bkKnock{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}" +
