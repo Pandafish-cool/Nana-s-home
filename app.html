@@ -29133,7 +29133,21 @@ h("g", null,
       h("text", { x: 23, y: 305, textAnchor: "middle", fontSize: 5.4, fontWeight: "bold", fill: "#8a3a3a", fontFamily: "'PingFang SC',sans-serif", transform: "rotate(-4 23 306)" }, "今天"),
       h("text", { x: 23, y: 311.6, textAnchor: "middle", fontSize: 5.4, fontWeight: "bold", fill: "#8a3a3a", fontFamily: "'PingFang SC',sans-serif", transform: "rotate(-4 23 306)" }, "有点长 🌧️")));
   var pill = function (t) { return h("div", { style: { background: "rgba(0,0,0,0.25)", border: "1px solid rgba(217,180,95,0.45)", color: BK_CREAM, borderRadius: 999, padding: "3px 9px", fontSize: "0.66rem", fontWeight: 800 } }, t); };
-  return h("div", { style: WIDE ? { position: "relative", background: "linear-gradient(180deg," + sky.join(",") + ")", overflow: "hidden", width: "100vw", marginLeft: "calc(50% - 50vw)" } : { position: "relative", background: "linear-gradient(180deg," + sky.join(",") + ")", overflow: "hidden" } },
+  var LAND = WIDE && vp[0] > vp[1] * 1.15;
+  var LAND_HW = !LAND ? 0 : Math.round(Math.max(300, Math.min(vp[1] - 106, 640)) * (barOn ? 422 : 346) / 420);   // 底下留出导航栏的位置
+  var LAND_LW = !LAND ? 0 : Math.max(280, Math.min(440, vp[0] - LAND_HW - 44));
+  var colSt = function (st, k) {
+    if (!LAND) return midCol(st);
+    st.boxSizing = "border-box"; st.minWidth = 0;
+    if (k === "top") { st.gridColumn = "1"; st.gridRow = "1"; }
+    else if (k === "house") { st.gridColumn = "2"; st.gridRow = "1 / span 2"; st.alignSelf = "start"; st.marginTop = 6; }
+    else { st.gridColumn = "1"; st.gridRow = "2"; st.alignSelf = "start"; st.marginTop = 10; }
+    return st;
+  };
+  var rootSt = { position: "relative", background: "linear-gradient(180deg," + sky.join(",") + ")", overflow: "hidden" };
+  if (WIDE) { rootSt.width = "100vw"; rootSt.marginLeft = "calc(50% - 50vw)"; }
+  if (LAND) { rootSt.display = "grid"; rootSt.gridTemplateColumns = LAND_LW + "px " + LAND_HW + "px"; rootSt.gridTemplateRows = "auto 1fr"; rootSt.columnGap = 14; rootSt.justifyContent = "center"; rootSt.alignContent = "start"; rootSt.boxSizing = "border-box"; rootSt.paddingLeft = "env(safe-area-inset-left,0px)"; rootSt.paddingRight = "env(safe-area-inset-right,0px)"; }
+  return h("div", { style: rootSt },
     h("style", null,
       "@keyframes bkKnock{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}" +
       "@keyframes bkRise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}" +
@@ -29181,14 +29195,14 @@ h("g", null,
     }) : null,
     isNight ? h("div", { style: { position: "absolute", right: 26, top: 22, width: 30, height: 30, borderRadius: "50%", background: "#f3e9b8", boxShadow: "0 0 24px rgba(243,233,184,0.6)" } }) : null,
     // 问候
-    h("div", { style: midCol({ position: "relative", zIndex: 1, padding: "calc(22px + env(safe-area-inset-top,0px)) 18px 0" }) },
+    h("div", { style: colSt({ position: "relative", zIndex: 1, padding: "calc(22px + env(safe-area-inset-top,0px)) 18px 0" }, "top") },
       h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } },
         h("div", { style: { color: BK_GOLD, fontSize: "0.58rem", fontWeight: 800, letterSpacing: 3, fontFamily: "Georgia,serif" } }, SUN ? "SUNSET BAY · NANA'S" : "221B BAKER STREET"),
         h("div", { style: { display: "flex", gap: 6, alignItems: "center" } }, h(RewardsWallet, null))),
       topCard,
       h("div", { style: { height: 4 } })),
     // 楼
-    h("div", { style: midCol({ position: "relative", marginTop: 2, padding: "0 2px" }) },
+    h("div", { style: colSt({ position: "relative", marginTop: 2, padding: "0 2px" }, "house") },
       building,
       // 松手之后窗里飘出来的那句、寄没寄到，都浮在楼上；「今天有点长」的两格贴在路面上
       (pgSay || pgMsg) ? h("div", { style: { position: "absolute", left: "10%", right: "10%", top: "47%", textAlign: "center", zIndex: 4, pointerEvents: "none" } },
@@ -29212,7 +29226,7 @@ h("g", null,
       h("div", { style: { position: "absolute", left: "58%", top: "82%", fontSize: 21, lineHeight: 1, animation: "bkCat 18s linear infinite", zIndex: 2 } }, "🐈"),
       h("div", { style: { position: "absolute", left: "-10%", right: "-10%", bottom: 0, height: 40, background: "rgba(255,255,255," + (isNight ? 0.1 : 0.35) + ")", filter: "blur(10px)", animation: "bkFog 8s ease-in-out infinite alternate", pointerEvents: "none" } })),
     // 门口的案卷：今天的线索，进屋去找
-    h("div", { style: midCol({ padding: "0 16px 14px", position: "relative", zIndex: 1 }) },
+    h("div", { style: colSt({ padding: "0 16px 14px", position: "relative", zIndex: 1 }, "case") },
       h("div", { onClick: goIn, style: { background: "linear-gradient(180deg,#fbf3df,#f1e4c4)", border: "1px solid #d7c9a3", borderRadius: 6, padding: "10px 12px 10px 16px", position: "relative", boxShadow: "0 6px 16px rgba(0,0,0,0.25)", fontFamily: "Georgia,'PingFang SC',serif", cursor: "pointer", display: "flex", alignItems: "center", gap: 10 } },
         h("div", { style: { position: "absolute", left: 0, top: 8, bottom: 8, width: 4, background: "#c0392b", borderRadius: "0 3px 3px 0" } }),
         h("div", { style: { flex: 1, minWidth: 0 } },
