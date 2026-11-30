@@ -28163,6 +28163,7 @@ function BakerFacade(_refBF) {
   var _vp = useState(function () { return [window.innerWidth || 0, window.innerHeight || 0]; }); var vp = _vp[0], setVp = _vp[1];
   useEffect(function () { var on = function () { setVp([window.innerWidth || 0, window.innerHeight || 0]); }; window.addEventListener("resize", on); window.addEventListener("orientationchange", on); return function () { window.removeEventListener("resize", on); window.removeEventListener("orientationchange", on); }; }, []);
   var WIDE = vp[0] > 600;
+  var SHORT = vp[0] > 0 && vp[0] <= 600 && vp[1] > 0 && vp[1] < 760 && vp[1] > vp[0];
   var HOUSE_W = !WIDE ? null : Math.round(vp[0] > vp[1] ? Math.min(640, Math.max(420, (vp[1] - 36) * 346 / 420)) : Math.min(640, vp[0]));
   var midCol = function (st) { if (!WIDE) return st; st.maxWidth = HOUSE_W; st.marginLeft = "auto"; st.marginRight = "auto"; st.boxSizing = "border-box"; return st; };
   var _so = useState(false); var scrollOpen = _so[0], setScrollOpen = _so[1];
@@ -28382,10 +28383,10 @@ function BakerFacade(_refBF) {
           h("span", { style: { fontFamily: CUTE, fontSize: "0.7rem" } }, "《帕丁顿 221B 日记》"),
           h("span", { style: { fontFamily: CUTE, fontSize: "0.52rem", color: "#7a6244" } }, "第 " + issueNo + " 篇")),
         h("div", { style: { marginTop: 3, fontFamily: CUTE, fontSize: "0.62rem", lineHeight: 1.7, color: "#4a3420" } }, nwAt(NEWS_DIARY, issueNo - 1))));
-    topCard = h("div", { onClick: function () { setScrollOpen(!scrollOpen); }, style: { position: "relative", marginTop: 18, padding: "0 8px", cursor: "pointer", WebkitTapHighlightColor: "transparent", transform: "translateZ(0)", WebkitTransform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden", isolation: "isolate" } },
+    topCard = h("div", { onClick: function () { setScrollOpen(!scrollOpen); }, style: { position: "relative", marginTop: SHORT ? 6 : 18, padding: "0 8px", cursor: "pointer", WebkitTapHighlightColor: "transparent", transform: "translateZ(0)", WebkitTransform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden", isolation: "isolate" } },
       roller("rt"),
       h("div", { style: { position: "relative", margin: "-7px 4px", filter: "drop-shadow(0 4px 6px rgba(60,35,10,0.28))" } },
-      h("div", { style: { position: "relative", padding: "18px 20px 14px", clipPath: PARCH_EDGE, WebkitClipPath: PARCH_EDGE,
+      h("div", { style: { position: "relative", padding: SHORT ? "12px 18px 8px" : "18px 20px 14px", clipPath: PARCH_EDGE, WebkitClipPath: PARCH_EDGE,
         background: [
           PARCH_GRAIN,
           PARCH_MOTTLE,
@@ -28398,7 +28399,7 @@ function BakerFacade(_refBF) {
         backgroundSize: "180px 180px, 420px 420px, auto, auto, auto, auto, auto",
         boxShadow: SUN ? "inset 0 0 26px rgba(205,95,135,0.3), inset 0 0 4px rgba(190,80,120,0.4)" : "inset 0 0 26px rgba(105,62,20,0.42), inset 0 0 4px rgba(90,50,15,0.5)", color: INK, fontFamily: "'PingFang SC',sans-serif" } },
         // 卷轴最上面一行：时间 + 小火苗（原来挂在顶栏的两颗小胶囊）
-        h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 } },
+        h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: SHORT ? 4 : 8 } },
           // 小怀表：表盘上的指针跟着真实时间走，旁边写「下午 3:20」
           (function () {
             var H = now.getHours(), M = now.getMinutes();
@@ -28423,7 +28424,7 @@ function BakerFacade(_refBF) {
           h("div", { style: { position: "absolute", right: 0, top: 2, width: 42, height: 42, borderRadius: "50%", background: "radial-gradient(circle at 38% 32%,#d0453f,#9a2420 70%,#7a1a17)", boxShadow: "0 2px 4px rgba(0,0,0,0.35), inset 0 0 0 4px rgba(0,0,0,0.12)", display: "flex", alignItems: "center", justifyContent: "center", color: "#f3cdb8", fontFamily: "'Texturina',Georgia,serif", fontWeight: 800, fontSize: "1.35rem", transform: scrollOpen ? "rotate(-20deg) scale(0.9)" : "rotate(-8deg)", transition: "transform .5s" } }, "N")),
         // 展开后：今天的报纸
         h("div", { style: { maxHeight: scrollOpen ? 1100 : 0, overflow: "hidden", transition: "max-height 0.7s cubic-bezier(.4,0,.2,1)" } }, paper),
-        h("div", { style: { marginTop: 8, textAlign: "center", fontFamily: CUTE, fontSize: "0.62rem", color: "#8a5a2a", letterSpacing: 1 } }, scrollOpen ? "▴ 卷起来" : "📜 展开今天的《The Nana Times》 ▾"))),
+        SHORT && !scrollOpen ? null : h("div", { style: { marginTop: 8, textAlign: "center", fontFamily: CUTE, fontSize: "0.62rem", color: "#8a5a2a", letterSpacing: 1 } }, scrollOpen ? "▴ 卷起来" : "📜 展开今天的《The Nana Times》 ▾"))),
       roller("rb"));
   }
   var goIn = function () {
@@ -29136,7 +29137,10 @@ h("g", null,
   var LAND = WIDE && vp[0] > vp[1] * 1.15;
   var LAND_HW = !LAND ? 0 : Math.round(Math.max(300, Math.min(vp[1] - 106, 640)) * (barOn ? 422 : 346) / 420);   // 底下留出导航栏的位置
   var LAND_LW = !LAND ? 0 : Math.max(280, Math.min(440, vp[0] - LAND_HW - 70));
+  var SHORT_HW = !SHORT ? 0 : Math.round(Math.min(vp[0], Math.max(240, vp[1] - 262) * (barOn ? 422 : 346) / 420));   // 262 = 上面的卷轴 + 底下的导航栏
   var colSt = function (st, k) {
+    if (SHORT && k === "top") st.padding = "calc(8px + env(safe-area-inset-top,0px)) 18px 0";
+    if (SHORT && k === "house") { st.maxWidth = SHORT_HW; st.marginLeft = "auto"; st.marginRight = "auto"; st.boxSizing = "border-box"; }
     if (!LAND) return midCol(st);
     st.boxSizing = "border-box"; st.minWidth = 0;
     if (k === "top") { st.gridColumn = "1"; st.gridRow = "1"; }
