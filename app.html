@@ -26428,7 +26428,10 @@ function BottomNav(_ref135) {
       zIndex: 100,
       boxShadow: "0 -8px 20px 0px rgba(0,0,0,0.05)",
       borderRadius: "28px 28px 0 0",
-      paddingBottom: "env(safe-area-inset-bottom,0px)"
+      paddingBottom: "env(safe-area-inset-bottom,0px)",
+      paddingLeft: navW > 600 ? "env(safe-area-inset-left,0px)" : 0,
+      paddingRight: navW > 600 ? "env(safe-area-inset-right,0px)" : 0,
+      boxSizing: "border-box"
     }
   }, (function () {
     var homeBtn = /*#__PURE__*/React.createElement(NavBtn, {
