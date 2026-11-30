@@ -29140,13 +29140,14 @@ h("g", null,
     if (!LAND) return midCol(st);
     st.boxSizing = "border-box"; st.minWidth = 0;
     if (k === "top") { st.gridColumn = "1"; st.gridRow = "1"; }
-    else if (k === "house") { st.gridColumn = "2"; st.gridRow = "1 / span 2"; st.alignSelf = "start"; st.marginTop = 6; }
+    else if (k === "shelf") { st.gridColumn = "1"; st.gridRow = "3"; st.alignSelf = "start"; st.marginTop = 0; st.position = "relative"; st.zIndex = 1; }
+    else if (k === "house") { st.gridColumn = "2"; st.gridRow = "1 / span 3"; st.alignSelf = "start"; st.marginTop = 6; }
     else { st.gridColumn = "1"; st.gridRow = "2"; st.alignSelf = "start"; st.marginTop = 10; }
     return st;
   };
   var rootSt = { position: "relative", background: "linear-gradient(180deg," + sky.join(",") + ")", overflow: "hidden" };
   if (WIDE) { rootSt.width = "100vw"; rootSt.marginLeft = "calc(50% - 50vw)"; }
-  if (LAND) { rootSt.display = "grid"; rootSt.gridTemplateColumns = LAND_LW + "px " + LAND_HW + "px"; rootSt.gridTemplateRows = "auto 1fr"; rootSt.columnGap = 14; rootSt.justifyContent = "center"; rootSt.alignContent = "start"; rootSt.boxSizing = "border-box"; rootSt.paddingLeft = "env(safe-area-inset-left,0px)"; rootSt.paddingRight = "env(safe-area-inset-right,0px)"; }
+  if (LAND) { rootSt.display = "grid"; rootSt.gridTemplateColumns = LAND_LW + "px " + LAND_HW + "px"; rootSt.gridTemplateRows = "auto auto 1fr"; rootSt.columnGap = 14; rootSt.justifyContent = "center"; rootSt.alignContent = "start"; rootSt.boxSizing = "border-box"; rootSt.paddingLeft = "env(safe-area-inset-left,0px)"; rootSt.paddingRight = "env(safe-area-inset-right,0px)"; }
   return h("div", { style: rootSt },
     h("style", null,
       "@keyframes bkKnock{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}" +
@@ -29226,7 +29227,8 @@ h("g", null,
       h("div", { style: { position: "absolute", left: "58%", top: "82%", fontSize: 21, lineHeight: 1, animation: "bkCat 18s linear infinite", zIndex: 2 } }, "🐈"),
       h("div", { style: { position: "absolute", left: "-10%", right: "-10%", bottom: 0, height: 40, background: "rgba(255,255,255," + (isNight ? 0.1 : 0.35) + ")", filter: "blur(10px)", animation: "bkFog 8s ease-in-out infinite alternate", pointerEvents: "none" } })),
     // 门口的案卷：今天的线索，进屋去找
-    h("div", { style: colSt({ padding: "0 16px 14px", position: "relative", zIndex: 1 }, "case") },
+    LAND && ldBackHome() ? h("div", { style: colSt({}, "shelf") }, h(HomeShelf, { compact: true, onEnter: onEnter, cozy: cozy, onCharge: _refBF.onCharge })) : null,
+    h("div", { style: colSt({ padding: LAND ? "0 16px 10px" : "0 16px 14px", position: "relative", zIndex: 1 }, "case") },
       h("div", { onClick: goIn, style: { background: "linear-gradient(180deg,#fbf3df,#f1e4c4)", border: "1px solid #d7c9a3", borderRadius: 6, padding: "10px 12px 10px 16px", position: "relative", boxShadow: "0 6px 16px rgba(0,0,0,0.25)", fontFamily: "Georgia,'PingFang SC',serif", cursor: "pointer", display: "flex", alignItems: "center", gap: 10 } },
         h("div", { style: { position: "absolute", left: 0, top: 8, bottom: 8, width: 4, background: "#c0392b", borderRadius: "0 3px 3px 0" } }),
         h("div", { style: { flex: 1, minWidth: 0 } },
@@ -29535,6 +29537,12 @@ function HomeShelf(_refHS) {
       hot ? [0, 1, 2, 3, 4].map(function (k) { return h("div", { key: k, style: { position: "absolute", left: "50%", top: "30%", width: 4, height: 4, borderRadius: "50%", background: "#ffe08a", animation: "hsSpark 0.6s ease-out both", transform: "rotate(" + (k * 72) + "deg) translateY(-18px)" } }); }) : null);
   };
   var level = Math.max(0, Math.min(100, cozy));
+  if (_refHS.compact) return h("div", { "data-k": "shelfmini", style: { padding: "0 16px" } },
+    h("style", null, "@keyframes hsSip{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-8deg)}100%{transform:scale(1)}}@keyframes hsSpark{0%{opacity:1}100%{opacity:0;transform:rotate(0deg) translateY(-34px)}}@keyframes hsFloat{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}"),
+    h("div", { style: { position: "relative", background: "linear-gradient(180deg,#2b3446,#1e2636)", borderRadius: 14, padding: "15px 10px 8px", boxShadow: "0 10px 22px rgba(28,42,68,0.35)" } },
+      floats.map(function (f) { return h("div", { key: f.id, style: { position: "absolute", left: f.x + "%", top: -4, fontSize: "0.72rem", fontWeight: 900, color: "#ffe08a", textShadow: "0 1px 3px rgba(0,0,0,0.6)", animation: "hsFloat 1.4s ease-out both", pointerEvents: "none", whiteSpace: "nowrap", zIndex: 3 } }, f.t); }),
+      h("div", { style: { position: "relative", display: "flex", gap: 6 } }, CELLS.map(cell)),
+      h("div", { style: { position: "relative", marginTop: 7, fontSize: "0.54rem", color: "rgba(253,246,232,0.55)", textAlign: "center" } }, "🔋 充电站 · 点回忆吸一口电 · 「进去」翻开看")));
   return h("div", { style: { padding: "14px 16px 4px" } },
     h("style", null,
       "@keyframes hsSip{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-8deg)}100%{transform:scale(1)}}" +
@@ -30337,6 +30345,7 @@ function NanasHome() {
     onEnter: enterRoom,
     onBack: function () { setInside(false); try { window.scrollTo(0, 0); } catch (_) {} }
   }), home && nanaBakerOn() && /*#__PURE__*/React.createElement(BakerFacade, {
+    onCharge: addCozy,
     onEnter: enterRoom,
     onInside: function () { setInside(true); try { window.scrollTo(0, 0); } catch (_) {} },
     time: time,
