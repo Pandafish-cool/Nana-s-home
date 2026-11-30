@@ -26339,7 +26339,8 @@ function BottomNav(_ref135) {
       left: "50%",
       transform: "translateX(-50%)",
       width: "100%",
-      maxWidth: 600,
+      maxWidth: navW > 600 ? "none" : 600,
+      boxSizing: "border-box",
       background: "rgba(255,248,247,0.96)",
       backdropFilter: "blur(20px)",
       borderRadius: "28px 28px 0 0",
@@ -26370,7 +26371,7 @@ function BottomNav(_ref135) {
   }, "MORE ROOMS"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
-      gridTemplateColumns: "repeat(4,1fr)",
+      gridTemplateColumns: navW > 600 ? "repeat(7,1fr)" : "repeat(4,1fr)",
       gap: 8
     }
   }, moreRooms.map(function (r) {
@@ -26406,12 +26407,6 @@ function BottomNav(_ref135) {
   })), /*#__PURE__*/React.createElement("div", {
     style: { textAlign: "center", fontSize: "0.56rem", color: "rgba(150,120,110,0.45)", margin: "10px 0 6px", fontWeight: 700 }
   }, "\uD83C\uDFE1 \u5C0F\u5C4B\u7248\u672C " + NANA_VER + (function () { try { return " · 返航" + (localStorage.getItem("nana-voyage-seen") === "2" ? "已看" : "未看") + " · home=" + (localStorage.getItem("nana-home") || "自动") + " · " + (localStorage.getItem("nana-author") || "?"); } catch (_) { return ""; } })()),
-  /*#__PURE__*/React.createElement("div", { "data-k": "screendiag", style: { textAlign: "center", fontSize: "0.52rem", color: "rgba(150,120,110,0.5)", margin: "0 0 6px", fontWeight: 700 } }, (function () { try {
-    var p = document.createElement("div"); p.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"; document.body.appendChild(p);
-    var cs = getComputedStyle(p), ins = [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map(function (v) { return Math.round(parseFloat(v) || 0); }).join("/"); document.body.removeChild(p);
-    var sa = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone ? "主屏" : "浏览器";
-    return "屏幕 " + screen.width + "×" + screen.height + " · 网页 " + window.innerWidth + "×" + window.innerHeight + " · 安全区(上/右/下/左) " + ins + " · " + sa;
-  } catch (_) { return ""; } })()),
   /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", margin: "0 0 8px" } },
     /*#__PURE__*/React.createElement("button", { "data-k": "skinswitch", onClick: function () { nanaSkinSet(NANA_SKIN() === "sunset" ? "baker" : "sunset"); try { window.dispatchEvent(new Event("nana-upd")); } catch (_) {} }, style: { border: "1px solid rgba(150,120,110,0.35)", background: "rgba(255,255,255,0.8)", color: "#8a6a64", borderRadius: 999, padding: "5px 14px", fontFamily: "inherit", fontSize: "0.66rem", fontWeight: 800, cursor: "pointer" } },
       NANA_SKIN() === "sunset" ? "🏠 换回贝克街 221B" : "🌴 换成日落海滨")),
