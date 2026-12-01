@@ -27461,7 +27461,7 @@ var nanaXmasDay = function () {
   var d = new Date(); if (d.getMonth() !== 11) return 0;
   return Math.min(25, d.getDate());
 };
-var NANA_XMAS_ITEMS = ["门上的花环", "邮筒的雪帽", "门口的小圣诞树", "窗上的雪花", "邮筒的围巾", "铃铛的蝴蝶结", "路牌上的冬青", "窗台的蜡烛", "窗下的圣诞袜", "门前的礼物", "路边的雪人", "栏杆上的拐杖糖", "窗上的小花环", "窗台的姜饼人", "门上的槲寄生", "路灯的蝴蝶结", "树上的彩球", "屋顶的驯鹿", "树顶的星星", "屋顶的雪橇", "栏杆上的松枝", "飘起来的雪", "探头的圣诞老人", "平安夜的星星", "圣诞快乐"];
+var NANA_XMAS_ITEMS = ["门上的花环", "邮筒的雪帽", "门口的小圣诞树", "窗上的雪花", "邮筒的围巾", "铃铛的蝴蝶结", "路牌上的冬青", "窗台的蜡烛", "窗下的圣诞袜", "门前的礼物", "路边的雪人", "栏杆上的拐杖糖", "窗上的小花环", "窗台的姜饼人", "门上的槲寄生", "路灯的蝴蝶结", "树上的彩球", "屋顶的驯鹿", "树顶的星星", "屋顶的雪橇", "栏杆上的松枝", "飘起来的雪", "探头的圣诞老人", "树下的大礼物盒", "圣诞快乐"];
 // 帕丁顿的圣诞帽：红色尖帽、白色毛边、帽尖一颗白绒球。(cx, cy) 是原来帽檐的中心，k 是大小
 var nanaSantaHat = function (h, cx, cy, k) {
   return h("g", { key: "xhat", transform: "translate(" + cx + " " + cy + ") scale(" + k + ")" },
@@ -28188,12 +28188,80 @@ function nanaWxWall(o) {
   if (c === 1 || c === 2) return "pink";
   return o.t >= 30 ? "blue" : "butter";
 }
+// 🎁 圣诞礼物：24 号出现在圣诞树下，25 号零点以后才能拆。里面是几张卡片，一张张翻。
+// 内容写在这里：type 可以是 note（一段话）、photo（一张图，src 填图片文件名）、coupon（一张兑换券）
+var NANA_XMAS_GIFT = [
+  { type: "note", title: "圣诞快乐，Nana", text: "（这里放写给 Nana 的话。\n可以写好几行。）", sign: "熊猫鱼" },
+  { type: "photo", src: "", cap: "（这里放一张照片，下面可以写一句话）" },
+  { type: "coupon", title: "（兑换券的名字）", text: "（可以兑换什么）", note: "凭此券找熊猫鱼兑换 · 长期有效" }
+];
+// 能不能拆：12 月 25 日零点到月底；预览时 ?xmas=25 算能拆、?xmas=24 算还没到
+var nanaXmasGiftOpenable = function () {
+  try { var q = (location.search || "").match(/[?&]xmas=(\d+)/); if (q) return +q[1] >= 25; } catch (_) {}
+  var d = new Date(); return d.getMonth() === 11 && d.getDate() >= 25;
+};
+function XmasGiftOverlay(_refXG) {
+  var onClose = _refXG.onClose;
+  var h = React.createElement;
+  var _st = useState(0); var stage = _st[0], setStage = _st[1];        // 0 = 还没拆；1 = 正在拆；2 = 看卡片
+  var _pg = useState(0); var pg = _pg[0], setPg = _pg[1];
+  var open = function () { if (stage !== 0) return; setStage(1); try { localStorage.setItem("nana-xmas-gift-2026", "1"); } catch (_) {} setTimeout(function () { setStage(2); }, 1500); };
+  var P = NANA_XMAS_GIFT, c = P[pg], last = pg === P.length - 1;
+  var next = function (e) { if (e && e.stopPropagation) e.stopPropagation(); if (last) onClose(); else setPg(pg + 1); };
+  var prev = function (e) { if (e && e.stopPropagation) e.stopPropagation(); if (pg > 0) setPg(pg - 1); };
+  var card;
+  if (stage === 2) {
+    if (c.type === "photo") card = h("div", { style: { background: "#fffdf6", borderRadius: 14, padding: "12px 12px 16px", boxShadow: "0 16px 40px rgba(0,0,0,0.35)", transform: "rotate(-1.5deg)" } },
+      c.src ? h("img", { src: c.src, alt: "", style: { display: "block", width: "100%", borderRadius: 8 } })
+            : h("div", { style: { height: 220, borderRadius: 8, background: "repeating-linear-gradient(45deg,#f3e6d6 0 12px,#fbf3e6 12px 24px)", display: "flex", alignItems: "center", justifyContent: "center", color: "#b08a6a", fontSize: "0.8rem", fontWeight: 800 } }, "📷 照片放这里"),
+      c.cap ? h("div", { style: { marginTop: 10, textAlign: "center", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif", fontSize: "0.86rem", color: "#7a4a3a", lineHeight: 1.6 } }, c.cap) : null);
+    else if (c.type === "coupon") card = h("div", { style: { background: "linear-gradient(135deg,#fff6dc,#ffe6a8)", borderRadius: 16, padding: "20px 20px 16px", boxShadow: "0 16px 40px rgba(0,0,0,0.35)", border: "2px dashed #c9922e", textAlign: "center", position: "relative" } },
+      h("div", { style: { fontSize: "0.6rem", fontWeight: 800, letterSpacing: 4, color: "#b07a1e", fontFamily: "Georgia,serif" } }, "GIFT COUPON"),
+      h("div", { style: { fontSize: 34, margin: "8px 0 4px" } }, "🎟️"),
+      h("div", { style: { fontWeight: 900, fontSize: "1.2rem", color: "#7a4a12" } }, c.title),
+      h("div", { style: { marginTop: 8, fontSize: "0.86rem", color: "#8a5a22", lineHeight: 1.7, whiteSpace: "pre-wrap" } }, c.text),
+      c.note ? h("div", { style: { marginTop: 14, paddingTop: 10, borderTop: "1.5px dashed rgba(176,122,30,0.5)", fontSize: "0.62rem", color: "#a8782a", fontWeight: 700 } }, c.note) : null);
+    else card = h("div", { style: { background: "#fffaf0", borderRadius: 16, padding: "22px 22px 18px", boxShadow: "0 16px 40px rgba(0,0,0,0.35)", borderTop: "8px solid #d6332f" } },
+      h("div", { style: { fontWeight: 900, fontSize: "1.16rem", color: "#b02a26", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif" } }, c.title),
+      h("div", { style: { marginTop: 12, fontSize: "0.94rem", color: "#4a2a26", lineHeight: 1.95, whiteSpace: "pre-wrap", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif" } }, c.text),
+      c.sign ? h("div", { style: { marginTop: 16, textAlign: "right", fontSize: "0.82rem", color: "#2f8a5a", fontWeight: 800 } }, "—— " + c.sign) : null);
+  }
+  return h("div", { "data-k": "xmasgiftview", onClick: stage === 0 ? open : null, style: { position: "fixed", left: 0, top: 0, right: 0, bottom: 0, zIndex: 10000, background: "radial-gradient(circle at 50% 35%,#c8322c,#7a1416 75%)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "24px 22px", boxSizing: "border-box", overflow: "hidden", fontFamily: "'Nunito','PingFang SC',system-ui" } },
+    h("style", null, "@keyframes xgFall{0%{transform:translateY(-20px)}100%{transform:translateY(110vh)}}@keyframes xgWob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}@keyframes xgLid{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-260px) rotate(-38deg);opacity:0}}@keyframes xgPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}@keyframes xgBurst{0%{transform:translate(0,0) scale(.4);opacity:1}100%{opacity:0}}"),
+    [6, 18, 31, 44, 57, 69, 82, 93, 12, 38, 63, 88].map(function (x, i) { return h("div", { key: "xs" + i, style: { position: "absolute", left: x + "%", top: -10, width: 5 + (i % 3) * 2, height: 5 + (i % 3) * 2, borderRadius: "50%", background: "#fff", opacity: 0.75, animation: "xgFall " + (7 + (i % 5) * 1.7) + "s linear " + (-(i * 1.1)) + "s infinite", pointerEvents: "none" } }); }),
+    h("div", { onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); onClose(); }, style: { position: "absolute", right: 16, top: "calc(14px + env(safe-area-inset-top,0px))", width: 34, height: 34, borderRadius: "50%", background: "rgba(255,255,255,0.2)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, cursor: "pointer" } }, "×"),
+    stage < 2 ? h("div", { style: { textAlign: "center", cursor: "pointer" } },
+      h("div", { style: { position: "relative", width: 190, height: 190, margin: "0 auto", animation: stage === 0 ? "xgWob 1.6s ease-in-out infinite" : "none" } },
+        h("div", { style: { position: "absolute", left: 14, right: 14, bottom: 0, height: 126, borderRadius: 10, background: "linear-gradient(180deg,#e6453c,#c22a26)", boxShadow: "0 16px 30px rgba(0,0,0,0.35)" } }),
+        h("div", { style: { position: "absolute", left: 83, width: 24, bottom: 0, height: 126, background: "#ffd24a" } }),
+        h("div", { style: { position: "absolute", left: 0, right: 0, bottom: 118, animation: stage === 1 ? "xgLid 1.1s cubic-bezier(.3,.6,.4,1) forwards" : "none" } },
+          h("div", { style: { height: 40, borderRadius: 10, background: "linear-gradient(180deg,#f0564c,#d2362f)", boxShadow: "0 6px 12px rgba(0,0,0,0.25)", position: "relative" } }, h("div", { style: { position: "absolute", left: 83, width: 24, top: 0, bottom: 0, background: "#ffd24a" } })),
+          h("div", { style: { position: "absolute", left: "50%", top: -34, transform: "translateX(-50%)", fontSize: 54, lineHeight: 1 } }, "🎀")),
+        stage === 1 ? ["✨", "🎄", "⭐", "❄️", "✨", "🎁", "⭐", "✨"].map(function (e, i) { var a = i * 0.785; return h("div", { key: "bz" + i, style: { position: "absolute", left: 82, top: 60, fontSize: 24, animation: "xgBurst 1.2s ease-out both", transform: "translate(" + Math.round(Math.cos(a) * 120) + "px," + Math.round(Math.sin(a) * 120 - 40) + "px)" } }, e); }) : null),
+      h("div", { style: { marginTop: 26, color: "#fff6dc", fontWeight: 900, fontSize: "1.2rem", letterSpacing: 1 } }, stage === 0 ? "给 Nana 的圣诞礼物" : "……"),
+      stage === 0 ? h("div", { style: { marginTop: 8, color: "rgba(255,246,220,0.8)", fontSize: "0.8rem" } }, "点一下拆开 🎁") : null)
+    : h("div", { style: { width: "100%", maxWidth: 380, animation: "xgPop 0.5s ease both" }, key: "pg" + pg },
+        card,
+        h("div", { style: { display: "flex", gap: 6, justifyContent: "center", margin: "18px 0 14px" } }, P.map(function (_x, i) { return h("div", { key: "d" + i, style: { width: i === pg ? 18 : 7, height: 7, borderRadius: 99, background: i === pg ? "#ffd24a" : "rgba(255,255,255,0.4)", transition: "all .3s" } }); })),
+        h("div", { style: { display: "flex", gap: 10 } },
+          pg > 0 ? h("button", { onClick: prev, style: { flex: 1, border: "1.5px solid rgba(255,255,255,0.6)", background: "transparent", color: "#fff", borderRadius: 999, padding: "11px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.82rem", cursor: "pointer" } }, "← 上一张") : null,
+          h("button", { onClick: next, style: { flex: 2, border: "none", background: "linear-gradient(135deg,#ffe08a,#f2b83a)", color: "#7a3a12", borderRadius: 999, padding: "11px 0", fontFamily: "inherit", fontWeight: 900, fontSize: "0.86rem", cursor: "pointer" } }, last ? "收好啦 ♡" : "下一张 →"))));
+}
 function BakerFacade(_refBF) {
   var _wx = useState(nanaWxCached); var wx = _wx[0], setWx = _wx[1];
   var _skn = useState(NANA_SKIN); var skin = _skn[0], setSkin = _skn[1];
   useEffect(function () { var on = function () { setSkin(NANA_SKIN()); }; window.addEventListener("nana-skin", on); return function () { window.removeEventListener("nana-skin", on); }; }, []);
   var SUN = skin === "sunset";
   var XD = nanaXmasDay();
+  var _xg = useState(false); var giftView = _xg[0], setGiftView = _xg[1];
+  var _xgm = useState(""); var giftMsg = _xgm[0], setGiftMsg = _xgm[1];
+  var tapGift = function (e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    if (nanaXmasGiftOpenable()) { setGiftView(true); return; }
+    var n = new Date(), t = new Date(n.getFullYear(), 11, 25, 0, 0, 0).getTime() - n.getTime();
+    var hh = Math.max(0, Math.floor(t / 3600000)), mm = Math.max(0, Math.floor(t % 3600000 / 60000));
+    setGiftMsg("🎁 零点才能拆哦 · 还有 " + (hh ? hh + " 小时 " : "") + mm + " 分钟"); setTimeout(function () { setGiftMsg(""); }, 2600);
+  };
   var _nst = useState(function () { try { return localStorage.getItem("nana-story-seen") !== "hk2"; } catch (_) { return false; } }); var newStory = _nst[0], setNewStory = _nst[1];
   useEffect(function () { var on = function () { setNewStory(false); }; window.addEventListener("nana-story", on); return function () { window.removeEventListener("nana-story", on); }; }, []);
   // 宽屏：门面冲出 600 的限制铺满整个屏幕；房子居中——竖着拿最宽 640，横着拿按屏幕高度缩到一屏能看全
@@ -29184,6 +29252,14 @@ h("g", null,
       XD >= 22 ? h("g", { style: { pointerEvents: "none" } }, [20, 46, 74, 98, 126, 150, 178, 204, 230, 256, 282, 306, 330, 62, 190, 268, 342, 112].map(function (x, i) { return h("circle", { key: "sn" + i, cx: x, cy: -6, r: 1.2 + (i % 3) * 0.5, fill: "#ffffff", opacity: 0.9, style: { animation: "bfSnowFall " + (7 + (i % 5) * 1.6) + "s linear " + (-(i * 1.3)) + "s infinite" } }); })) : null,
       XD >= 23 ? h("text", { x: SUN ? 300 : 306, y: SUN ? 70 : 24, fontSize: 15, textAnchor: "middle", style: { transformOrigin: (SUN ? 300 : 306) + "px " + (SUN ? 70 : 24) + "px", animation: "bfFloat 3s ease-in-out infinite" } }, "\uD83C\uDF85") : null,
       XD >= 24 ? h("path", { d: "M36 14 l3.4 7.4 l8 1 l-6 5.4 l1.6 8 l-7 -4 l-7 4 l1.6 -8 l-6 -5.4 l8 -1 Z", fill: "#fff3a8", style: { filter: "drop-shadow(0 0 6px #ffe066)", transformOrigin: "36px 25px", animation: "bkLamp 2.4s ease-in-out infinite" } }) : null,
+      XD >= 24 ? h("g", { "data-k": "xmasgift", onClick: tapGift, style: { cursor: "pointer", transformOrigin: "330px 352px", animation: "bfBellIdle 3.2s ease-in-out infinite" } },
+        h("ellipse", { cx: 330, cy: 352.6, rx: 17, ry: 2.2, fill: "rgba(0,0,0,0.25)" }),
+        h("rect", { x: 316, y: 328, width: 28, height: 24, rx: 2, fill: "#e0352c" }), h("rect", { x: 316, y: 328, width: 28, height: 24, rx: 2, fill: "none", stroke: "#b8262a", strokeWidth: 0.8 }),
+        h("rect", { x: 327.6, y: 328, width: 4.8, height: 24, fill: "#ffd24a" }),
+        h("rect", { x: 314, y: 322, width: 32, height: 7.4, rx: 2, fill: "#f0483e" }), h("rect", { x: 327.6, y: 322, width: 4.8, height: 7.4, fill: "#ffd24a" }),
+        h("path", { d: "M330 322 q-9 -9 -11 -2 q1 5 11 2 q10 3 11 -2 q-2 -7 -11 2 Z", fill: "#ffd24a", stroke: "#e9b62e", strokeWidth: 0.6 }), h("circle", { cx: 330, cy: 321.6, r: 2, fill: "#f2b83a" }),
+        h("rect", { x: 320, y: 336, width: 6, height: 9, rx: 1, fill: "#fffaf0", transform: "rotate(-8 323 340)" }), h("text", { x: 323, y: 342.4, textAnchor: "middle", fontSize: 4.4, fontWeight: "bold", fill: "#b02a26", transform: "rotate(-8 323 340)" }, "N"),
+        nanaXmasGiftOpenable() ? [0, 1, 2].map(function (i) { return h("text", { key: "gs" + i, x: 316 + i * 14, y: 318 - (i % 2) * 5, fontSize: 7, textAnchor: "middle", style: { animation: "bkLamp " + (1.2 + i * 0.4) + "s ease-in-out infinite" } }, "\u2728"); }) : null) : null,
       XD >= 25 ? h("g", { style: { transformOrigin: "180px 96px", animation: "bfSwing 4s ease-in-out infinite" } }, h("path", { d: "M70 92 H290 L284 98 L290 104 H70 L76 98 Z", fill: "#d6332f" }), h("path", { d: "M70 92 H290 M70 104 H290", stroke: "#ffe08a", strokeWidth: 0.8 }), h("text", { x: 180, y: 101.4, textAnchor: "middle", fontSize: 8.4, fontWeight: "bold", fill: "#fff6dc", fontFamily: "Georgia,serif", letterSpacing: 1.4 }, "MERRY CHRISTMAS, NANA")) : null) : null,
     // 煤气灯：细杆、横臂、尖顶灯罩
     h("rect", { x: 17, y: 262, width: 3, height: 92, fill: SUN ? "#f4efe6" : "#0a0c10" }), h("rect", { x: 11, y: 296, width: 15, height: 1.6, fill: SUN ? "#f4efe6" : "#0a0c10" }),
@@ -29278,6 +29354,8 @@ h("g", null,
     // 楼
     h("div", { style: colSt({ position: "relative", marginTop: 2, padding: "0 2px" }, "house") },
       building,
+      giftMsg ? h("div", { style: { position: "absolute", right: "3%", bottom: "24%", zIndex: 5, background: "rgba(255,250,240,0.97)", color: "#a8322c", border: "1.5px solid #d6332f", borderRadius: 12, padding: "7px 11px", fontSize: "0.72rem", fontWeight: 800, boxShadow: "0 6px 16px rgba(0,0,0,0.25)", whiteSpace: "nowrap", pointerEvents: "none" } }, giftMsg) : null,
+      giftView ? h(XmasGiftOverlay, { onClose: function () { setGiftView(false); } }) : null,
       XD ? h("div", { "data-k": "xmastag", style: { position: "absolute", left: 6, top: 0, zIndex: 3, pointerEvents: "none", background: "rgba(255,250,240,0.94)", border: "1px solid #d6332f", borderRadius: 999, padding: "3px 9px", fontSize: "0.56rem", fontWeight: 800, color: "#a8322c", whiteSpace: "nowrap", boxShadow: "0 3px 8px rgba(0,0,0,0.18)", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif" } }, XD >= 25 ? "🎄 圣诞快乐" : ("🎄 第 " + XD + " 天 · " + NANA_XMAS_ITEMS[XD - 1])) : null,
       // 松手之后窗里飘出来的那句、寄没寄到，都浮在楼上；「今天有点长」的两格贴在路面上
       (pgSay || pgMsg) ? h("div", { style: { position: "absolute", left: "10%", right: "10%", top: "47%", textAlign: "center", zIndex: 4, pointerEvents: "none" } },
