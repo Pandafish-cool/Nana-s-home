@@ -17285,7 +17285,7 @@ function Hk2StoryActivity(_refH2) {
       h("button", { onClick: function () { go(1); }, style: { flex: 1, border: "none", background: "linear-gradient(135deg,#e07a6a,#b04a44)", color: "#fff", borderRadius: 999, padding: "10px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.78rem", cursor: "pointer" } }, i === HK2_SCENES.length - 1 ? "再看一遍 ↺" : "下一幕 →")));
 }
 // ── ❄️ 北海道 · 东京 冬之旅（2026/12/23–12/30）：行程 + 每一站的照片和打分，回来以后自动变成纪念册 ──
-// 存 shared_pack：hkd-r-<站>-<作者> = 这个人给这一站的打分和一句话；hkd-p-<站>-<时间戳> = 一张照片
+// 存 shared_pack：hkd-r-<站>-<作者> = 这个人给这一站的打分和一句话；hkd-p-<站>-<时间戳> = 一张照片；hkd-c-<站>-<作者> = 这个人在这一站踩了个脚印
 var HKD_DAYS = [
   { id: "d0", date: "12/23", wd: "周三", city: "东京", t: "出发前一晚", e: "🧳", hotel: "美居东京羽田机场酒店", stops: [
     { id: "d0a", tm: "晚上", t: "住羽田机场旁", d: "出发前一晚住美居东京羽田机场酒店，明早直接去 T2。" }] },
@@ -17354,13 +17354,17 @@ var hkdIndex = function (rows) {
   (rows || []).forEach(function (r) {
     if (!r || !r.id) return; var v = null; try { v = JSON.parse(r.who); } catch (_) { v = null; } if (!v || v.del) return;
     var p = r.id.split("-"), sid = p[2]; if (!sid) return;
-    var o = m[sid] || (m[sid] = { rate: {}, photos: [] });
+    var o = m[sid] || (m[sid] = { rate: {}, photos: [], chk: {} });
     if (p[1] === "r") o.rate[p[3] || "nana"] = v;
+    else if (p[1] === "c") o.chk[p[3] || "nana"] = v;
     else if (p[1] === "p" && v.u) o.photos.push({ id: r.id, a: v.a, u: v.u, at: v.at || 0 });
   });
   for (var k in m) m[k].photos.sort(function (a, b) { return a.at - b.at; });
   return m;
 };
+// 这一站算不算「走过了」：有人踩过脚印、打过分、写过话或者传过照片
+var hkdBeen = function (o) { if (!o) return false; var c = o.chk || {}, r = o.rate || {}; return !!(c.nana || c.panda || (o.photos && o.photos.length) || (r.nana && (r.nana.s || r.nana.c)) || (r.panda && (r.panda.s || r.panda.c))); };
+var hkdCityOf = function (d) { return d.id === "d1" || d.id === "d2" ? "札幌" : (d.id === "d3" || d.id === "d4" ? "函馆" : "东京"); };
 function HkdTripActivity(_refHK) {
   var h = React.createElement;
   var me = hkdMe();
@@ -17398,6 +17402,12 @@ function HkdTripActivity(_refHK) {
       });
     });
   };
+  var stamp = function (sid) {
+    var has = idx[sid] && idx[sid].chk && idx[sid].chk[me], id = "hkd-c-" + sid + "-" + me; setErr("");
+    if (has) { setRows(function (o) { return o.filter(function (x) { return x.id !== id; }); }); nanaPackDel(id, function () {}); return; }
+    var row = { id: id, who: JSON.stringify({ at: Date.now() }) }; put(row);
+    nanaPackPut(row, function (e) { if (e) setErr("没存上，网可能不太好，等会儿再点一次"); });
+  };
   var delPhoto = function (ph) { if (ph.a !== me) return; setRows(function (o) { return o.filter(function (x) { return x.id !== ph.id; }); }); setZoom(""); nanaPackDel(ph.id, function () {}); };
   var who = function (a) { return a === "panda" ? "熊猫鱼" : "Nana"; };
   var stars = function (n, onTap, size) { return h("span", { style: { whiteSpace: "nowrap" } }, [1, 2, 3, 4, 5].map(function (k) { return h("span", { key: k, onClick: onTap ? function (e) { if (e && e.stopPropagation) e.stopPropagation(); onTap(k === n ? 0 : k); } : null, style: { fontSize: size || 22, cursor: onTap ? "pointer" : "default", color: k <= n ? "#f2b23a" : "rgba(120,140,170,0.35)", padding: onTap ? "0 2px" : 0 } }, "★"); })); };
@@ -17410,12 +17420,12 @@ function HkdTripActivity(_refHK) {
     h("div", { style: { fontSize: "0.56rem", letterSpacing: 3, color: "rgba(255,255,255,0.85)", fontWeight: 800, fontFamily: "Georgia,serif" } }, "HOKKAIDO · WINTER 2026"),
     h("div", { style: { fontSize: "1.3rem", fontWeight: 900, color: "#fff", marginTop: 4, textShadow: "0 2px 6px rgba(0,0,0,0.25)" } }, "北海道 · 东京 冬之旅"),
     h("div", { style: { fontSize: "0.72rem", color: "rgba(255,255,255,0.92)", marginTop: 3 } }, "12 月 23 日 — 30 日 · 札幌 · 函馆 · 东京"),
-    h("div", { style: { display: "flex", gap: 6, marginTop: 12 } }, [["plan", "🗓 行程"], ["book", "📖 纪念册"], ["info", "🎫 航班住宿"]].map(function (t) { return h("button", { key: t[0], "data-k": "hkd-tab-" + t[0], onClick: function () { setView(t[0]); }, style: { flex: 1, border: "none", borderRadius: 999, padding: "7px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.72rem", cursor: "pointer", background: view === t[0] ? "#fff" : "rgba(255,255,255,0.28)", color: view === t[0] ? C.blue : "#fff" } }, t[1]); })));
+    h("div", { style: { display: "flex", gap: 6, marginTop: 12 } }, [["plan", "🗓 行程"], ["map", "👣 足迹"], ["book", "📖 纪念册"], ["info", "🎫 订单"]].map(function (t) { return h("button", { key: t[0], "data-k": "hkd-tab-" + t[0], onClick: function () { setView(t[0]); }, style: { flex: 1, border: "none", borderRadius: 999, padding: "7px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.68rem", whiteSpace: "nowrap", cursor: "pointer", background: view === t[0] ? "#fff" : "rgba(255,255,255,0.28)", color: view === t[0] ? C.blue : "#fff" } }, t[1]); })));
   var body;
   if (view === "plan") {
     var day = HKD_DAYS[di];
     body = h("div", null,
-      h("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 6, marginBottom: 8, WebkitOverflowScrolling: "touch" } }, HKD_DAYS.map(function (d, i) { var n = 0; d.stops.forEach(function (s) { var o = idx[s.id]; if (o && (o.photos.length || o.rate.nana || o.rate.panda)) n++; });
+      h("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 6, marginBottom: 8, WebkitOverflowScrolling: "touch" } }, HKD_DAYS.map(function (d, i) { var n = 0; d.stops.forEach(function (s) { if (hkdBeen(idx[s.id])) n++; });
         return h("button", { key: d.id, onClick: function () { setDi(i); setOpenId(""); }, style: { flexShrink: 0, border: i === di ? "1.5px solid " + C.blue : "1.5px solid " + C.line, background: i === di ? C.blue : "#fff", color: i === di ? "#fff" : C.ink, borderRadius: 12, padding: "6px 10px", fontFamily: "inherit", cursor: "pointer", textAlign: "center", minWidth: 56 } },
           h("div", { style: { fontSize: 16, lineHeight: 1 } }, d.e), h("div", { style: { fontSize: "0.66rem", fontWeight: 800, marginTop: 3 } }, d.date), h("div", { style: { fontSize: "0.5rem", opacity: 0.75 } }, n ? "已记 " + n : d.wd)); })),
       h("div", { style: { background: "#fff", borderRadius: 14, padding: "12px 14px", border: "1px solid " + C.line, marginBottom: 10 } },
@@ -17423,7 +17433,7 @@ function HkdTripActivity(_refHK) {
         h("div", { style: { fontSize: "1.1rem", fontWeight: 900, color: C.ink, marginTop: 2 } }, day.e + " " + day.t),
         day.hotel ? h("div", { style: { fontSize: "0.7rem", color: C.sub, marginTop: 4 } }, "🏨 今晚住：" + day.hotel) : null),
       day.stops.map(function (s) {
-        var o = idx[s.id] || { rate: {}, photos: [] }, mine = o.rate[me] || {}, other = o.rate[me === "nana" ? "panda" : "nana"], open = openId === s.id;
+        var o = idx[s.id] || { rate: {}, photos: [], chk: {} }, mine = o.rate[me] || {}, other = o.rate[me === "nana" ? "panda" : "nana"], open = openId === s.id;
         return h("div", { key: s.id, "data-k": "hkd-stop-" + s.id, style: { background: "#fff", borderRadius: 14, border: "1px solid " + C.line, marginBottom: 8, overflow: "hidden" } },
           h("div", { onClick: function () { setOpenId(open ? "" : s.id); setDraft((o.rate[me] || {}).c || ""); setErr(""); }, style: { padding: "11px 14px", cursor: "pointer", display: "flex", gap: 10 } },
             h("div", { style: { flexShrink: 0, width: 54, fontSize: "0.66rem", fontWeight: 800, color: C.blue, paddingTop: 2 } }, s.tm),
@@ -17431,10 +17441,15 @@ function HkdTripActivity(_refHK) {
               h("div", { style: { fontWeight: 800, fontSize: "0.9rem", color: C.ink } }, s.t, s.tag ? h("span", { style: { marginLeft: 6, fontSize: "0.52rem", background: C.blue, color: "#fff", borderRadius: 6, padding: "1px 5px", verticalAlign: "middle" } }, s.tag) : null),
               s.d ? h("div", { style: { fontSize: "0.74rem", color: C.sub, marginTop: 3, lineHeight: 1.6 } }, s.d) : null,
               s.tr ? h("div", { style: { fontSize: "0.66rem", color: C.blue, marginTop: 4, lineHeight: 1.5 } }, "🚇 " + s.tr) : null,
-              (o.photos.length || mine.s || (other && other.s)) ? h("div", { style: { marginTop: 6, fontSize: "0.64rem", color: C.sub, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" } },
+              hkdBeen(o) ? h("div", { style: { marginTop: 6, fontSize: "0.64rem", color: C.sub, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" } },
+                h("span", null, "👣"),
                 mine.s ? h("span", null, who(me) + " ", stars(mine.s, null, 11)) : null, other && other.s ? h("span", null, who(me === "nana" ? "panda" : "nana") + " ", stars(other.s, null, 11)) : null, o.photos.length ? h("span", null, "📷 " + o.photos.length) : null) : null),
             h("div", { style: { flexShrink: 0, color: C.sub, fontSize: 14, paddingTop: 2 } }, open ? "▴" : "▾")),
           open ? h("div", { style: { padding: "10px 14px 14px", borderTop: "1px dashed " + C.line, background: C.bg } },
+            h("div", { style: { display: "flex", gap: 8, marginBottom: 10 } },
+              h("button", { "data-k": "hkd-stamp-" + s.id, onClick: function () { stamp(s.id); }, style: { flex: 1, border: (o.chk || {})[me] ? "none" : "1.5px solid " + C.blue, background: (o.chk || {})[me] ? C.blue : "#fff", color: (o.chk || {})[me] ? "#fff" : C.blue, borderRadius: 10, padding: "8px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.74rem", cursor: "pointer" } }, (o.chk || {})[me] ? "👣 我来过了" : "👣 踩个脚印"),
+              h("a", { href: ldMap(s.q || (s.t.replace(/（.*?）/g, "").split(/[，·→+]/)[0].trim() + " " + hkdCityOf(day))), target: "_blank", rel: "noopener", style: { flex: 1, textAlign: "center", textDecoration: "none", border: "1.5px solid " + C.line, background: "#fff", color: C.ink, borderRadius: 10, padding: "8px 0", fontWeight: 800, fontSize: "0.74rem" } }, "📍 在地图里打开")),
+            (o.chk || {})[me === "nana" ? "panda" : "nana"] ? h("div", { style: { fontSize: "0.66rem", color: C.sub, marginBottom: 8 } }, "👣 " + who(me === "nana" ? "panda" : "nana") + " 也来过了") : null,
             h("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, h("span", { style: { fontSize: "0.7rem", fontWeight: 800, color: C.ink } }, "我的打分"), stars(mine.s || 0, function (k) { rate(s.id, k); })),
             other && (other.s || other.c) ? h("div", { style: { marginTop: 6, fontSize: "0.72rem", color: C.sub, lineHeight: 1.6 } }, who(me === "nana" ? "panda" : "nana") + "：", other.s ? stars(other.s, null, 12) : null, other.c ? " 「" + other.c + "」" : "") : null,
             h("div", { style: { display: "flex", gap: 6, marginTop: 8 } },
@@ -17446,10 +17461,50 @@ function HkdTripActivity(_refHK) {
             err ? h("div", { style: { marginTop: 8, fontSize: "0.7rem", color: "#c0392b", fontWeight: 700 } }, err) : null) : null);
       }),
       day.tip ? h("div", { style: { background: "#eef4fb", borderLeft: "4px solid " + C.blue, borderRadius: 10, padding: "10px 12px", fontSize: "0.74rem", color: C.ink, lineHeight: 1.7 } }, h("b", { style: { color: C.blue } }, "小贴士 "), day.tip) : null);
+  } else if (view === "map") {
+    var tot = 0, been = 0, cityBeen = { "东京": 0, "札幌": 0, "函馆": 0 }, tk2 = false;
+    HKD_DAYS.forEach(function (d) { d.stops.forEach(function (s) { tot++; if (hkdBeen(idx[s.id])) { been++; cityBeen[hkdCityOf(d)]++; if (d.id === "d4" && s.id === "d4g" || d.id === "d5" || d.id === "d6" || d.id === "d7") tk2 = true; } }); });
+    var leg1 = cityBeen["札幌"] > 0 || today >= 24, leg2 = cityBeen["函馆"] > 0 || today >= 26, leg3 = tk2 || today >= 28;
+    var LIT = "#e0503c", DIM = "rgba(90,120,160,0.45)";
+    var node = function (x, y, name, lit, lx, ly) { return h("g", { key: name },
+      lit ? h("circle", { cx: x, cy: y, r: 11, fill: LIT, opacity: 0.2 }) : null,
+      h("circle", { cx: x, cy: y, r: 5.5, fill: lit ? LIT : "#fff", stroke: lit ? "#fff" : DIM, strokeWidth: 2 }),
+      h("text", { x: x + lx, y: y + ly, fontSize: 11, fontWeight: "bold", fill: C.ink, textAnchor: lx < 0 ? "end" : "start" }, name)); };
+    body = h("div", null,
+      h("div", { "data-k": "hkd-map", style: { background: "#fff", borderRadius: 16, border: "1px solid " + C.line, padding: "12px 12px 10px", marginBottom: 10 } },
+        h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline" } },
+          h("div", { style: { fontWeight: 900, fontSize: "0.92rem", color: C.ink } }, "我们的足迹"),
+          h("div", { style: { fontSize: "0.7rem", color: C.sub, fontWeight: 800 } }, "已走 " + been + " / " + tot + " 站")),
+        h("div", { style: { height: 6, borderRadius: 99, background: "rgba(90,120,160,0.18)", marginTop: 8, overflow: "hidden" } }, h("div", { style: { width: Math.round(been / tot * 100) + "%", height: "100%", background: "linear-gradient(90deg,#f08a5c,#e0503c)", borderRadius: 99, transition: "width .5s" } })),
+        h("svg", { viewBox: "0 0 300 200", width: "100%", style: { display: "block", marginTop: 8 } },
+          h("rect", { x: 0, y: 0, width: 300, height: 200, rx: 12, fill: "#e6f1fb" }),
+          // 示意的北海道和本州（不是精确的地图）
+          h("path", { d: "M170 40 Q178 18 204 14 Q232 6 252 22 Q282 26 284 46 Q270 52 262 66 Q246 82 222 76 Q206 80 198 94 Q186 98 180 86 Q172 78 180 66 Q166 56 170 40 Z", fill: "#fbfdff", stroke: "#c9dcee", strokeWidth: 1.2 }),
+          h("path", { d: "M176 106 Q190 100 196 112 Q206 130 204 150 Q208 170 190 180 Q176 188 160 184 Q140 192 118 190 Q96 196 78 188 Q88 178 104 178 Q124 172 140 168 Q158 160 164 144 Q168 124 176 106 Z", fill: "#fbfdff", stroke: "#c9dcee", strokeWidth: 1.2 }),
+          h("text", { x: 262, y: 40, fontSize: 8, fill: "#9db4cc", textAnchor: "middle" }, "北海道"), h("text", { x: 112, y: 184, fontSize: 8, fill: "#9db4cc", textAnchor: "middle" }, "本州"),
+          // 三段路：飞去札幌、特急到函馆、飞回东京
+          h("path", { d: "M186 158 Q262 120 226 50", fill: "none", stroke: leg1 ? LIT : DIM, strokeWidth: 2, strokeDasharray: "5 4", strokeLinecap: "round" }),
+          h("path", { d: "M226 50 Q214 64 196 84", fill: "none", stroke: leg2 ? LIT : DIM, strokeWidth: 2.4, strokeLinecap: "round" }),
+          h("path", { d: "M196 84 Q140 110 186 158", fill: "none", stroke: leg3 ? LIT : DIM, strokeWidth: 2, strokeDasharray: "5 4", strokeLinecap: "round" }),
+          h("text", { x: 252, y: 108, fontSize: 9, textAnchor: "middle", opacity: leg1 ? 1 : 0.5 }, "\u2708\uFE0F"), h("text", { x: 220, y: 72, fontSize: 9, textAnchor: "middle", opacity: leg2 ? 1 : 0.5 }, "\uD83D\uDE84"), h("text", { x: 158, y: 120, fontSize: 9, textAnchor: "middle", opacity: leg3 ? 1 : 0.5 }, "\u2708\uFE0F"),
+          node(226, 50, "札幌", cityBeen["札幌"] > 0, 10, 4), node(196, 84, "函馆", cityBeen["函馆"] > 0, -10, 4), node(186, 158, "东京", cityBeen["东京"] > 0, 10, 4),
+          h("text", { x: 14, y: 22, fontSize: 9, fontWeight: "bold", fill: C.blue }, "12/23 → 12/30"),
+          [["札幌", cityBeen["札幌"]], ["函馆", cityBeen["函馆"]], ["东京", cityBeen["东京"]]].map(function (c, i) { return h("text", { key: "cb" + i, x: 14, y: 40 + i * 14, fontSize: 9, fill: C.sub }, c[0] + " · " + (c[1] ? "👣 " + c[1] + " 站" : "还没到")); })),
+        h("div", { style: { fontSize: "0.6rem", color: C.sub, marginTop: 6, textAlign: "center" } }, "示意图，不是精确的地图 · 点下面的脚印可以跳到那一站")),
+      HKD_DAYS.map(function (d, i) { var nb = 0; d.stops.forEach(function (s) { if (hkdBeen(idx[s.id])) nb++; });
+        return h("div", { key: d.id, style: { background: "#fff", borderRadius: 14, border: "1px solid " + C.line, padding: "10px 12px 12px", marginBottom: 8 } },
+          h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 } },
+            h("div", { style: { fontWeight: 800, fontSize: "0.8rem", color: C.ink } }, d.e + " " + d.date + " · " + d.t), h("div", { style: { fontSize: "0.62rem", color: nb ? LIT : C.sub, fontWeight: 800 } }, nb + " / " + d.stops.length)),
+          h("div", { style: { display: "flex", flexWrap: "wrap", rowGap: 10 } }, d.stops.map(function (s, k) { var b = hkdBeen(idx[s.id]), o2 = idx[s.id] || {};
+            return h("div", { key: s.id, "data-k": "hkd-foot-" + s.id, onClick: function () { setDi(i); setOpenId(s.id); setDraft(((o2.rate || {})[me] || {}).c || ""); setView("plan"); }, style: { width: "25%", textAlign: "center", cursor: "pointer", position: "relative" } },
+              k % 4 !== 0 ? h("div", { style: { position: "absolute", left: "-50%", right: "50%", top: 15, borderTop: "2px dashed " + (b ? LIT : "rgba(90,120,160,0.3)") } }) : null,
+              h("div", { style: { position: "relative", width: 30, height: 30, margin: "0 auto", borderRadius: "50%", background: b ? LIT : "#fff", border: b ? "2px solid #fff" : "2px solid rgba(90,120,160,0.35)", boxShadow: b ? "0 2px 6px rgba(224,80,60,0.4)" : "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: b ? 14 : 11, fontWeight: 800, color: C.sub } }, b ? "👣" : String(k + 1)),
+              h("div", { style: { fontSize: "0.56rem", color: b ? C.ink : C.sub, fontWeight: b ? 800 : 600, marginTop: 4, lineHeight: 1.3, padding: "0 2px", height: "2.6em", overflow: "hidden" } }, s.t.replace(/（.*?）/g, "")),
+              (o2.photos && o2.photos.length) ? h("div", { style: { fontSize: "0.5rem", color: C.sub } }, "📷 " + o2.photos.length) : null); }))); }));
   } else if (view === "book") {
     var pages = [], total = 0;
     HKD_DAYS.forEach(function (d) {
-      var items = []; d.stops.forEach(function (s) { var o = idx[s.id]; if (o && (o.photos.length || (o.rate.nana && (o.rate.nana.s || o.rate.nana.c)) || (o.rate.panda && (o.rate.panda.s || o.rate.panda.c)))) { items.push([s, o]); total++; } });
+      var items = []; d.stops.forEach(function (s) { var o = idx[s.id]; if (hkdBeen(o)) { items.push([s, o]); total++; } });
       if (items.length) pages.push([d, items]);
     });
     body = total ? h("div", null,
@@ -17460,7 +17515,7 @@ function HkdTripActivity(_refHK) {
           h("div", { style: { fontSize: "1.14rem", fontWeight: 900, color: "#4a3a2a", marginTop: 3, marginBottom: 6 } }, d.e + " " + d.t),
           pg[1].map(function (it) { var s = it[0], o = it[1];
             return h("div", { key: s.id, style: { borderTop: "1px dashed rgba(180,150,110,0.4)", paddingTop: 10, marginTop: 10 } },
-              h("div", { style: { fontWeight: 800, fontSize: "0.88rem", color: "#4a3a2a" } }, s.t),
+              h("div", { style: { fontWeight: 800, fontSize: "0.88rem", color: "#4a3a2a" } }, "👣 " + s.t),
               ["nana", "panda"].map(function (a) { var r = o.rate[a]; return r && (r.s || r.c) ? h("div", { key: a, style: { fontSize: "0.74rem", color: "#7a644a", marginTop: 4, lineHeight: 1.6 } }, who(a) + " ", r.s ? stars(r.s, null, 12) : null, r.c ? " 「" + r.c + "」" : "") : null; }),
               photoGrid(o.photos, o.photos.length <= 2)); }));
       }))
