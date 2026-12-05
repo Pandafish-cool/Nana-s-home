@@ -17424,7 +17424,7 @@ function HkdTripActivity(_refHK) {
   };
   var delPhoto = function (ph) { if (ph.a !== me) return; setRows(function (o) { return o.filter(function (x) { return x.id !== ph.id; }); }); setZoom(""); nanaPackDel(ph.id, function () {}); };
   var who = function (a) { return a === "panda" ? "熊猫鱼" : "Nana"; };
-  var stars = function (n, onTap, size) { return h("span", { style: { whiteSpace: "nowrap" } }, [1, 2, 3, 4, 5].map(function (k) { return h("span", { key: k, onClick: onTap ? function (e) { if (e && e.stopPropagation) e.stopPropagation(); onTap(k === n ? 0 : k); } : null, style: { fontSize: size || 22, cursor: onTap ? "pointer" : "default", color: k <= n ? "#3f8fe6" : "rgba(120,165,225,0.38)", padding: onTap ? "0 2px" : 0 } }, "♥"); })); };
+  var stars = function (n, onTap, size) { return h("span", { style: { whiteSpace: "nowrap" } }, [1, 2, 3, 4, 5].map(function (k) { return h("span", { key: k, onClick: onTap ? function (e) { if (e && e.stopPropagation) e.stopPropagation(); onTap(k === n ? 0 : k); } : null, style: { fontSize: size || 22, cursor: onTap ? "pointer" : "default", color: k <= n ? "#3f8fe6" : "rgba(120,165,225,0.38)", padding: onTap ? "0 2px" : 0 } }, "\u2744"); })); };
   var C = { ink: "#2f4466", sub: "#7c91ae", line: "rgba(120,165,225,0.32)", blue: "#3f86d8", bg: "#f1f7ff", lav: "#5fa0e8" };
   var CUTE = "'ZCOOL KuaiLe','PingFang SC',sans-serif";
   var SOFT = "0 6px 16px rgba(70,130,210,0.14)";
@@ -17436,11 +17436,11 @@ function HkdTripActivity(_refHK) {
       h("ellipse", { cx: 45, cy: 66, rx: 34, ry: 4, fill: "rgba(255,255,255,0.55)" }),
       h("g", { transform: "translate(30 64)" }, h("path", { d: "M-10 0 q0 -20 10 -20 q10 0 10 20 Z", fill: "#3a3550" }), h("circle", { cx: 0, cy: -29, r: 11, fill: "#f8dcc8" }), h("path", { d: "M-11.4 -29 q-1 -13 11.4 -13 q12.4 0 11.4 13 q-2 5 -5 6.6 q-6.4 1.6 -13.6 0 q-3 -1.6 -4.2 -6.6 Z", fill: "#b5532e" }), h("rect", { x: -9, y: -21, width: 18, height: 5, rx: 2.5, fill: "#ff7aa8" }), h("rect", { x: -9, y: -19, width: 5, height: 11, rx: 2.5, fill: "#ff7aa8" })),
       h("g", { transform: "translate(58 64)" }, h("path", { d: "M-10 0 q0 -20 10 -20 q10 0 10 20 Z", fill: "#6aa2e6" }), h("circle", { cx: 0, cy: -29, r: 11, fill: "#f8dcc8" }), h("path", { d: "M-11.6 -30 q-1 -12.4 11.6 -12.4 q12.6 0 11.6 12.4 q1 11 -1 17 q-10.6 3.6 -21.2 0 q-2 -6 -1 -17 Z", fill: "#2b2228" }), h("rect", { x: -9, y: -21, width: 18, height: 5, rx: 2.5, fill: "#fff3f8" }), h("rect", { x: 4, y: -19, width: 5, height: 11, rx: 2.5, fill: "#fff3f8" })),
-      h("path", { d: "M44 12 c-4 -6 -12 0 -6 6 l6 6 l6 -6 c6 -6 -2 -12 -6 -6 Z", fill: "#ff8fa8", opacity: 0.95 })),
+      h("text", { x: 44, y: 22, textAnchor: "middle", fontSize: 13, fill: "#fff", opacity: 0.95 }, "\u2744")),
     [8, 22, 37, 55, 71, 86, 94, 46].map(function (x, i) { return h("div", { key: "sn" + i, style: { position: "absolute", left: x + "%", top: 8 + (i * 13) % 50, width: 3 + (i % 3), height: 3 + (i % 3), borderRadius: "50%", background: "#fff", opacity: 0.8 } }); }),
     h("div", { style: { fontSize: "0.56rem", letterSpacing: 3, color: "rgba(255,255,255,0.85)", fontWeight: 800, fontFamily: "Georgia,serif" } }, "HOKKAIDO · WINTER 2026"),
     h("div", { style: { fontSize: "1.34rem", fontWeight: 400, fontFamily: CUTE, color: "#fff", marginTop: 4, textShadow: "0 2px 6px rgba(20,50,110,0.35)" } }, "北海道 · 东京 冬之旅"),
-    h("div", { style: { fontSize: "0.72rem", color: "rgba(255,255,255,0.92)", marginTop: 3 } }, "两个人的冬天 ♡ 12/23 — 12/30"),
+    h("div", { style: { fontSize: "0.72rem", color: "rgba(255,255,255,0.92)", marginTop: 3 } }, "两个人的冬天 · 12/23 — 12/30"),
     h("div", { style: { display: "flex", gap: 6, marginTop: 12 } }, [["plan", "🗓 行程"], ["map", "🔖 集章"], ["book", "📖 纪念册"], ["info", "🎫 订单"]].map(function (t) { return h("button", { key: t[0], "data-k": "hkd-tab-" + t[0], onClick: function () { setView(t[0]); }, style: { flex: 1, border: "none", borderRadius: 999, padding: "7px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.68rem", whiteSpace: "nowrap", cursor: "pointer", background: view === t[0] ? "#fff" : "rgba(255,255,255,0.3)", color: view === t[0] ? C.blue : "#fff", boxShadow: view === t[0] ? "0 3px 8px rgba(40,100,190,0.25)" : "none" } }, t[1]); })));
   var body;
   if (view === "plan") {
@@ -17463,12 +17463,12 @@ function HkdTripActivity(_refHK) {
               s.d ? h("div", { style: { fontSize: "0.74rem", color: C.sub, marginTop: 3, lineHeight: 1.6 } }, s.d) : null,
               s.tr ? h("div", { style: { fontSize: "0.66rem", color: C.lav, marginTop: 4, lineHeight: 1.5 } }, "🚇 " + s.tr) : null,
               hkdBeen(o) ? h("div", { style: { marginTop: 6, fontSize: "0.64rem", color: C.sub, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" } },
-                h("span", null, ((o.chk || {}).nana && (o.chk || {}).panda ? "💙 " : "") + (HKD_IC[s.id] || "👣")),
+                h("span", null, ((o.chk || {}).nana && (o.chk || {}).panda ? "✨ " : "") + (HKD_IC[s.id] || "👣")),
                 mine.s ? h("span", null, who(me) + " ", stars(mine.s, null, 11)) : null, other && other.s ? h("span", null, who(me === "nana" ? "panda" : "nana") + " ", stars(other.s, null, 11)) : null, o.photos.length ? h("span", null, "📷 " + o.photos.length) : null) : null),
             h("div", { style: { flexShrink: 0, color: C.sub, fontSize: 14, paddingTop: 2 } }, open ? "▴" : "▾")),
           open ? h("div", { style: { padding: "10px 14px 14px", borderTop: "1px dashed " + C.line, background: C.bg } },
             h("div", { style: { display: "flex", gap: 8, marginBottom: 10 } },
-              h("button", { "data-k": "hkd-stamp-" + s.id, onClick: function () { stamp(s.id); }, style: { flex: 1, border: (o.chk || {})[me] ? "none" : "1.5px solid " + C.blue, background: (o.chk || {})[me] ? C.blue : "#fff", color: (o.chk || {})[me] ? "#fff" : C.blue, borderRadius: 10, padding: "8px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.74rem", cursor: "pointer" } }, (o.chk || {})[me] ? ((o.chk || {})[me === "nana" ? "panda" : "nana"] ? "💙 两个人都盖章了" : (HKD_IC[s.id] || "👣") + " 我盖过章了") : "🔖 盖个章"),
+              h("button", { "data-k": "hkd-stamp-" + s.id, onClick: function () { stamp(s.id); }, style: { flex: 1, border: (o.chk || {})[me] ? "none" : "1.5px solid " + C.blue, background: (o.chk || {})[me] ? C.blue : "#fff", color: (o.chk || {})[me] ? "#fff" : C.blue, borderRadius: 10, padding: "8px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.74rem", cursor: "pointer" } }, (o.chk || {})[me] ? ((o.chk || {})[me === "nana" ? "panda" : "nana"] ? "✨ 两个人都盖章了" : (HKD_IC[s.id] || "👣") + " 我盖过章了") : "🔖 盖个章"),
               h("a", { href: ldMap(s.q || (s.t.replace(/（.*?）/g, "").split(/[，·→+]/)[0].trim() + " " + hkdCityOf(day))), target: "_blank", rel: "noopener", style: { flex: 1, textAlign: "center", textDecoration: "none", border: "1.5px solid " + C.line, background: "#fff", color: C.ink, borderRadius: 10, padding: "8px 0", fontWeight: 800, fontSize: "0.74rem" } }, "📍 在地图里打开")),
             (o.chk || {})[me === "nana" ? "panda" : "nana"] ? h("div", { style: { fontSize: "0.66rem", color: C.sub, marginBottom: 8 } }, (HKD_IC[s.id] || "👣") + " " + who(me === "nana" ? "panda" : "nana") + " 也在这里盖过章啦") : null,
             h("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, h("span", { style: { fontSize: "0.7rem", fontWeight: 800, color: C.ink } }, "喜欢多少"), stars(mine.s || 0, function (k) { rate(s.id, k); })),
@@ -17489,7 +17489,7 @@ function HkdTripActivity(_refHK) {
             h("div", { style: { flexShrink: 0, width: 22, height: 22, borderRadius: "50%", border: dn ? "none" : "2px solid rgba(120,165,225,0.6)", background: dn ? C.blue : "#fff", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 900 } }, dn ? "✓" : ""),
             h("div", { style: { flex: 1, fontSize: "0.78rem", color: dn ? C.blue : C.ink, fontWeight: dn ? 800 : 600 } }, q[1]),
             dn && !mineQ ? h("div", { style: { flexShrink: 0, fontSize: "0.56rem", color: C.sub } }, who(me === "nana" ? "panda" : "nana") + " 点的") : null); })),
-      day.tip ? h("div", { style: { background: "#edf5ff", border: "1.5px dashed rgba(63,134,216,0.5)", borderRadius: 16, padding: "10px 12px", fontSize: "0.74rem", color: C.ink, lineHeight: 1.7 } }, h("b", { style: { color: C.blue } }, "💌 小贴士 "), day.tip) : null);
+      day.tip ? h("div", { style: { background: "#edf5ff", border: "1.5px dashed rgba(63,134,216,0.5)", borderRadius: 16, padding: "10px 12px", fontSize: "0.74rem", color: C.ink, lineHeight: 1.7 } }, h("b", { style: { color: C.blue } }, "💡 小贴士 "), day.tip) : null);
   } else if (view === "map") {
     var tot = 0, been = 0, cityBeen = { "东京": 0, "札幌": 0, "函馆": 0 }, tk2 = false;
     HKD_DAYS.forEach(function (d) { d.stops.forEach(function (s) { tot++; if (hkdBeen(idx[s.id])) { been++; cityBeen[hkdCityOf(d)]++; if (d.id === "d4" && s.id === "d4g" || d.id === "d5" || d.id === "d6" || d.id === "d7") tk2 = true; } }); });
@@ -17507,7 +17507,7 @@ function HkdTripActivity(_refHK) {
           h("div", { style: { flex: 1, minWidth: 0 } },
             h("div", { style: { fontSize: "0.58rem", letterSpacing: 2, opacity: 0.85, fontWeight: 800 } }, "LV." + (score.lv + 1) + " · " + score.pts + " 分"),
             h("div", { style: { fontFamily: CUTE, fontSize: "1.1rem", marginTop: 1 } }, LV[2]),
-            h("div", { style: { fontSize: "0.64rem", opacity: 0.9, marginTop: 2 } }, NX ? "再拿 " + (NX[0] - score.pts) + " 分变成 " + NX[1] + " " + NX[2] : "全部集齐啦，这趟旅行满分 💙"))),
+            h("div", { style: { fontSize: "0.64rem", opacity: 0.9, marginTop: 2 } }, NX ? "再拿 " + (NX[0] - score.pts) + " 分变成 " + NX[1] + " " + NX[2] : "全部集齐啦，这趟旅行满分 ✨"))),
         // 一列小火车：八天是八个小站，开到今天集到的地方
         h("div", { style: { position: "relative", height: 34, marginTop: 12 } },
           h("div", { style: { position: "absolute", left: 8, right: 8, top: 22, height: 3, borderRadius: 2, background: "rgba(255,255,255,0.45)" } }),
@@ -17532,7 +17532,7 @@ function HkdTripActivity(_refHK) {
           h("path", { d: "M226 50 Q214 64 196 84", fill: "none", stroke: leg2 ? LIT : DIM, strokeWidth: 2.4, strokeLinecap: "round" }),
           h("path", { d: "M196 84 Q140 110 186 158", fill: "none", stroke: leg3 ? LIT : DIM, strokeWidth: 2, strokeDasharray: "5 4", strokeLinecap: "round" }),
           h("text", { x: 252, y: 108, fontSize: 9, textAnchor: "middle", opacity: leg1 ? 1 : 0.5 }, "\u2708\uFE0F"), h("text", { x: 220, y: 72, fontSize: 9, textAnchor: "middle", opacity: leg2 ? 1 : 0.5 }, "\uD83D\uDE84"), h("text", { x: 158, y: 120, fontSize: 9, textAnchor: "middle", opacity: leg3 ? 1 : 0.5 }, "\u2708\uFE0F"),
-          been ? h("path", { d: "M150 98 c-3 -5 -10 0 -5 5 l5 5 l5 -5 c5 -5 -2 -10 -5 -5 Z", fill: LIT, opacity: 0.85, style: { transformOrigin: "150px 102px", animation: "bkLamp 2s ease-in-out infinite" } }) : null,
+          been ? h("text", { x: 150, y: 108, textAnchor: "middle", fontSize: 13, fill: LIT, opacity: 0.85, style: { transformOrigin: "150px 102px", animation: "bkLamp 2s ease-in-out infinite" } }, "\u2744") : null,
           node(226, 50, "札幌", cityBeen["札幌"] > 0, 10, 4), node(196, 84, "函馆", cityBeen["函馆"] > 0, -10, 4), node(186, 158, "东京", cityBeen["东京"] > 0, 10, 4),
           h("text", { x: 14, y: 22, fontSize: 9, fontWeight: "bold", fill: C.blue }, "12/23 → 12/30"),
           [["札幌", cityBeen["札幌"]], ["函馆", cityBeen["函馆"]], ["东京", cityBeen["东京"]]].map(function (c, i) { return h("text", { key: "cb" + i, x: 14, y: 40 + i * 14, fontSize: 9, fill: C.sub }, c[0] + " · " + (c[1] ? "👣 " + c[1] + " 站" : "还没到")); })),
@@ -17545,7 +17545,7 @@ function HkdTripActivity(_refHK) {
             return h("div", { key: s.id, "data-k": "hkd-foot-" + s.id, onClick: function () { setDi(i); setOpenId(s.id); setDraft(((o2.rate || {})[me] || {}).c || ""); setView("plan"); }, style: { width: "25%", textAlign: "center", cursor: "pointer", position: "relative" } },
               k % 4 !== 0 ? h("div", { style: { position: "absolute", left: "-50%", right: "50%", top: 15, borderTop: "2px dotted " + (b ? LIT : "rgba(120,150,200,0.4)") } }) : null,
               h("div", { style: { position: "relative", width: 32, height: 32, margin: "0 auto", borderRadius: "50%", background: b ? "#fff" : "#fff", border: b ? "2.5px solid " + LIT : "2px dashed rgba(120,150,200,0.5)", boxShadow: b ? "0 3px 8px rgba(63,143,230,0.45)" : "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: b ? 15 : 11, fontWeight: 800, color: C.sub, transform: b ? "rotate(" + [-8, 6, -4, 9][k % 4] + "deg)" : "none" } }, b ? (HKD_IC[s.id] || "👣") : String(k + 1)),
-              b && (o2.chk || {}).nana && (o2.chk || {}).panda ? h("div", { style: { position: "absolute", left: "50%", top: -4, marginLeft: 8, fontSize: 10 } }, "💙") : null,
+              b && (o2.chk || {}).nana && (o2.chk || {}).panda ? h("div", { style: { position: "absolute", left: "50%", top: -4, marginLeft: 8, fontSize: 10 } }, "✨") : null,
               h("div", { style: { fontSize: "0.56rem", color: b ? C.ink : C.sub, fontWeight: b ? 800 : 600, marginTop: 4, lineHeight: 1.3, padding: "0 2px", height: "2.6em", overflow: "hidden" } }, s.t.replace(/（.*?）/g, "")),
               (o2.photos && o2.photos.length) ? h("div", { style: { fontSize: "0.5rem", color: C.sub } }, "📷 " + o2.photos.length) : null); }))); }));
   } else if (view === "book") {
@@ -17555,7 +17555,7 @@ function HkdTripActivity(_refHK) {
       if (items.length) pages.push([d, items]);
     });
     body = total ? h("div", null,
-      h("div", { style: { textAlign: "center", fontFamily: CUTE, fontSize: "1.1rem", color: C.ink } }, "我们的冬天 ♡"),
+      h("div", { style: { textAlign: "center", fontFamily: CUTE, fontSize: "1.1rem", color: C.ink } }, "我们的冬天 ❄️"),
       h("div", { style: { textAlign: "center", fontSize: "0.7rem", color: C.sub, margin: "4px 0 14px" } }, "一共记了 " + total + " 站 · " + allPhotos.length + " 张照片 · 完成 " + score.q + " 个小任务 · " + HKD_LV[score.lv][1] + " " + HKD_LV[score.lv][2]),
       pages.map(function (pg) { var d = pg[0];
         return h("div", { key: d.id, style: { position: "relative", background: "#fbfdff", borderRadius: 18, padding: "20px 14px 16px", marginBottom: 18, boxShadow: "0 8px 20px rgba(60,120,200,0.16)", border: "1px solid rgba(150,190,240,0.5)", backgroundImage: "radial-gradient(rgba(120,170,235,0.2) 1.2px, transparent 1.4px)", backgroundSize: "14px 14px" } },
@@ -17564,13 +17564,13 @@ function HkdTripActivity(_refHK) {
           h("div", { style: { fontSize: "1.24rem", fontWeight: 400, fontFamily: CUTE, color: C.ink, marginTop: 3, marginBottom: 6 } }, d.e + " " + d.t),
           pg[1].map(function (it) { var s = it[0], o = it[1];
             return h("div", { key: s.id, style: { borderTop: "1.5px dotted rgba(120,170,235,0.6)", paddingTop: 10, marginTop: 10 } },
-              h("div", { style: { fontWeight: 400, fontFamily: CUTE, fontSize: "0.96rem", color: C.ink } }, (HKD_IC[s.id] || "👣") + " " + s.t + (((o.chk || {}).nana && (o.chk || {}).panda) ? " 💙" : "")),
+              h("div", { style: { fontWeight: 400, fontFamily: CUTE, fontSize: "0.96rem", color: C.ink } }, (HKD_IC[s.id] || "👣") + " " + s.t + (((o.chk || {}).nana && (o.chk || {}).panda) ? " ✨" : "")),
               ["nana", "panda"].map(function (a) { var r = o.rate[a]; return r && (r.s || r.c) ? h("div", { key: a, style: { fontSize: "0.74rem", color: C.sub, marginTop: 4, lineHeight: 1.6 } }, who(a) + " ", r.s ? stars(r.s, null, 12) : null, r.c ? " 「" + r.c + "」" : "") : null; }),
               photoGrid(o.photos, o.photos.length <= 2, true)); }));
       }),
-      h("div", { style: { textAlign: "center", fontFamily: CUTE, fontSize: "0.9rem", color: C.blue, margin: "6px 0 10px" } }, "—— 这个冬天，和你一起 💙"))
+      h("div", { style: { textAlign: "center", fontFamily: CUTE, fontSize: "0.9rem", color: C.blue, margin: "6px 0 10px" } }, "—— 这个冬天，和你一起 ❄️"))
     : h("div", { style: { background: "#fff", borderRadius: 16, padding: "30px 20px", textAlign: "center", border: "1px solid " + C.line } },
-        h("div", { style: { fontSize: 40 } }, "💌"), h("div", { style: { fontFamily: CUTE, fontSize: "1.06rem", color: C.ink, marginTop: 8 } }, "纪念册还是空的呢"),
+        h("div", { style: { fontSize: 40 } }, "📖"), h("div", { style: { fontFamily: CUTE, fontSize: "1.06rem", color: C.ink, marginTop: 8 } }, "纪念册还是空的呢"),
         h("div", { style: { fontSize: "0.78rem", color: C.sub, marginTop: 6, lineHeight: 1.7 } }, "到了哪一站，就在「行程」里点开那一站，打个分、写一句、加几张照片。回来的时候，这里就是一本纪念册。"));
   } else {
     var sec = function (title, kids) { return h("div", { style: { background: "#fff", borderRadius: 18, padding: "12px 14px", border: "1px solid " + C.line, marginBottom: 10, boxShadow: SOFT } }, h("div", { style: { fontWeight: 900, fontSize: "0.9rem", color: C.blue, marginBottom: 6 } }, title), kids); };
