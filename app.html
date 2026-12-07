@@ -8161,7 +8161,7 @@ function NanaLightbox(_refLB) {
 }
 
 // ── 💕 我们的小本本（Supabase 共享存储，双人互看）──────────────
-var NANA_VER = "v2026.8.2-368";
+var NANA_VER = "v2026.8.2-369";
 // 🌴 小屋皮肤：baker = 贝克街 221B（原来的样子）；sunset = 日落海滨霓虹（原创的配色和图案）。存在本机，「更多」里能切。
 // 预览：网址加 ?skin=sunset / ?skin=baker
 var NANA_SKIN = function () {
@@ -17275,6 +17275,12 @@ var HKD_FIX = {"d1a":"10:15","d1f":"18:15","d3a":"08:43","d4f":"19:05"};
 var HKD_PE = { "早上": "🌅", "中午": "☀️", "下午": "🌤", "傍晚": "🌆", "晚上": "🌙", "这一天": "🗓" };
 // 把一天的站按时段分组：时段变了就先放一行小标题
 var hkdGroup = function (h, stops, fn, xm) { var out = [], prev = null, n = 0; stops.forEach(function (st) { var p = HKD_P[st.id] || ""; if (p !== prev) { prev = p; n++; out.push(xm ? h("div", { key: "p-" + st.id, "data-k": "hkd-per", style: { display: "flex", alignItems: "center", gap: 8, margin: "14px 4px 8px" } }, h("div", { style: { fontFamily: "'ZCOOL KuaiLe','Nunito','PingFang SC',system-ui", fontSize: "0.92rem", color: n % 2 ? "#d2463c" : "#2f8f5b" } }, (HKD_PE[p] || "") + " " + p), h("div", { style: { flex: 1, height: 4, borderRadius: 2, opacity: 0.75, background: "repeating-linear-gradient(135deg,#e2574c 0 6px,#fff 6px 12px,#2f8f5b 12px 18px,#fff 18px 24px)" } })) : h("div", { key: "p-" + st.id, "data-k": "hkd-per", style: { display: "flex", alignItems: "center", gap: 8, margin: "14px 4px 8px" } }, h("div", { style: { fontFamily: "'ZCOOL KuaiLe','Nunito','PingFang SC',system-ui", fontSize: "0.92rem", color: "#3f86d8" } }, (HKD_PE[p] || "") + " " + p), h("div", { style: { flex: 1, height: 0, borderTop: "1.5px dashed rgba(120,165,225,0.45)" } }))); } out.push(fn(st)); }); return out; };
+// 每一站要去的地点：[显示的名字, 给地图搜的名字（日文店名，定位更准）]
+var HKD_GEO = {"d0a":[["美居东京羽田机场酒店","メルキュール東京羽田エアポート"]],"d1a":[["羽田机场 T2","羽田空港 第2ターミナル"],["新千岁机场","新千歳空港"]],"d1b":[["GARAKU 札幌站店","スープカレー GARAKU 札幌駅"],["Suage+ 本店","Suage+ 本店 札幌"]],"d1c":[["札幌格兰大酒店","札幌グランドホテル"]],"d1d":[["狸小路商店街","狸小路商店街 札幌"]],"d1e":[["慕尼黑圣诞市集","ミュンヘン・クリスマス市 大通公園2丁目"],["大通公园彩灯","大通公園 西1丁目 札幌"]],"d1f":[["札幌かに家 本店","札幌かに家 本店"],["夜芭菲 PaL","パフェテリア パル 札幌"]],"d2a":[["北海道神宫","北海道神宮"],["森彦 本店","森彦 本店 札幌"],["六花亭 神宫茶屋店","六花亭 神宮茶屋店"]],"d2b":[["白色恋人公园","白い恋人パーク"]],"d2c":[["札幌啤酒园","サッポロビール園"]],"d2d":[["JR Tower 展望室 T38","JRタワー展望室 T38"]],"d2e":[["藻岩山缆车 山麓站","札幌もいわ山ロープウェイ 山麓駅"]],"d2f":[["慕尼黑圣诞市集","ミュンヘン・クリスマス市 大通公園2丁目"],["すみれ 薄野店","すみれ 札幌すすきの店"],["麺屋 彩未","麺屋 彩未 札幌"]],"d3a":[["JR 札幌站","JR 札幌駅"],["JR 函馆站","JR 函館駅"]],"d3b":[["幸运小丑 Marina 末广店","ラッキーピエロ マリーナ末広店"]],"d3c":[["金森红砖仓库","金森赤レンガ倉庫"],["相马株式会社","相馬株式会社 函館"],["八幡坂","八幡坂 函館"],["旧函馆区公会堂","旧函館区公会堂"]],"d3d":[["函馆山缆车 山麓站","函館山ロープウェイ 山麓駅"]],"d3e":[["汤之川王子酒店 渚亭","湯の川プリンスホテル渚亭"]],"d4a":[["汤之川王子酒店 渚亭","湯の川プリンスホテル渚亭"]],"d4b":[["函馆市热带植物园","函館市熱帯植物園"]],"d4c":[["五棱郭塔","五稜郭タワー"],["六花亭 五棱郭店","六花亭 五稜郭店"],["あじさい 本店","函館麺厨房あじさい 本店"]],"d4d":[["函馆朝市","函館朝市"]],"d4e":[["汤之川王子酒店 渚亭","湯の川プリンスホテル渚亭"],["函馆机场","函館空港"]],"d4f":[["函馆机场","函館空港"]],"d4g":[["浅草别邸 御宿野乃","御宿 野乃 浅草別邸"]],"d5a":[["雷门","雷門 浅草"],["浅草寺","浅草寺"]],"d5b":[["Tower Records 涩谷","タワーレコード渋谷店"],["Manhattan Records","Manhattan Records 渋谷"],["Disk Union 涩谷 Jazz 馆","ディスクユニオン 渋谷ジャズ/レアグルーヴ館"]],"d5f":[["TENGA LAND","TENGA LAND ハラカド 原宿"]],"d5c":[["SHIBUYA SKY","SHIBUYA SKY 渋谷スクランブルスクエア"]],"d5d":[["Jazzy Sport 下北泽","Jazzy Sport Shimokitazawa"]],"d5e":[["No Room For Squares","No Room For Squares 下北沢"]],"d6a":[["浅草别邸 御宿野乃","御宿 野乃 浅草別邸"]],"d6b":[["animate 池袋本店","アニメイト池袋本店"],["万代南梦宫 Cross Store","バンダイナムコ Cross Store 東京 池袋"]],"d6g":[["エムズ 池袋店","大人のデパート エムズ 池袋店"]],"d6c":[["阿美横丁","アメ横商店街 上野"]],"d6d":[["浅草别邸 御宿野乃","御宿 野乃 浅草別邸"]],"d6e":[["JUMP SHOP 东京站店","JUMP SHOP 東京駅店"],["丸之内仲通","丸の内仲通り"]],"d6f":[["维拉芳迪 羽田机场 臻品","ヴィラフォンテーヌ プレミア 羽田空港"]],"d7a":[["羽田机场 T3","羽田空港 第3ターミナル"]]};
+// 导航链接：从当前位置出发。app = "apple" 用苹果地图，否则 Google 地图
+var hkdNavUrl = function (q, app) { return app === "apple" ? "https://maps.apple.com/?daddr=" + encodeURIComponent(q) + "&dirflg=r" : "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(q) + "&travelmode=transit"; };
+// 把一天的地点都放到一张 Google 地图上（最多 11 个点）
+var hkdDayMapUrl = function (day) { var qs = []; day.stops.forEach(function (st) { (HKD_GEO[st.id] || []).forEach(function (g) { if (qs.indexOf(g[1]) < 0) qs.push(g[1]); }); }); if (qs.length > 11) qs = qs.slice(0, 11); if (qs.length < 2) return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(qs[0] || day.city); return "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(qs[0]) + "&destination=" + encodeURIComponent(qs[qs.length - 1]) + (qs.length > 2 ? "&waypoints=" + encodeURIComponent(qs.slice(1, -1).join("|")) : "") + "&travelmode=transit"; };
 var HKD_INFO = {
   rides: [["12/24 周四", "AIR DO HD019", "10:15 羽田 T2", "11:45 新千岁"], ["12/26 周六", "特急北斗 6 号（绿色车厢）", "08:43 札幌", "12:33 函馆"], ["12/27 周日", "ANA NH558", "19:05 函馆", "20:35 羽田 T2"]],
   hotels: [["12/23–24", "美居东京羽田机场酒店", "羽田机场附近，24 日早上直接去 T2"], ["12/24–26", "札幌格兰大酒店", "站前地下通道 8 号口旁；两位入住及双早待确认"], ["12/26–27", "汤之川王子酒店 渚亭", "函馆汤之川温泉，离机场车程约 10 分钟"], ["12/27–29", "浅草别邸 御宿野乃", "浅草寺旁，步行 3 分钟，有天然温泉"], ["12/29–30", "维拉芳迪 羽田机场 臻品", "和羽田 T3 航站楼直接相连"]],
@@ -17354,6 +17360,8 @@ function HkdTripActivity(_refHK) {
   var HKD_LV = [[0, "❄️", "刚出门的小雪花"], [6, "⛄", "会走路的小雪人"], [16, "🦊", "雪地里的小狐狸"], [28, "🦌", "熟门熟路的驯鹿"], [42, "🐻‍❄️", "北海道的白熊"], [56, "👑", "冬之旅大师"]];
   var score = (function () { var st = 0, q = 0, qt = 0, tt = 0; HKD_DAYS.forEach(function (d) { d.stops.forEach(function (x) { tt++; if (hkdBeen(idx[x.id])) st++; }); (HKD_Q[d.id] || []).forEach(function (x) { qt++; if (questDone(x[0])) q++; }); }); var lv = 0; HKD_LV.forEach(function (L, i) { if (st + q >= L[0]) lv = i; }); return { st: st, q: q, qt: qt, tt: tt, pts: st + q, lv: lv }; })();
   var _pop = useState(""); var pop = _pop[0], setPop = _pop[1];
+  var _nav = useState(function () { try { return localStorage.getItem("nana-hkd-nav") || "google"; } catch (_) { return "google"; } }); var navApp = _nav[0];
+  var setNavApp = function (v) { _nav[1](v); try { localStorage.setItem("nana-hkd-nav", v); } catch (_) {} };
   useEffect(function () {
     var el = document.querySelector("[data-k=hkdtrip]"); if (!el) return;
     var card = el.parentElement, m = el; while (m && m.tagName !== "MAIN") m = m.parentElement; var shell = m && m.parentElement;
@@ -17420,6 +17428,9 @@ function HkdTripActivity(_refHK) {
         h("div", { style: { fontSize: "1.2rem", fontWeight: 400, fontFamily: CUTE, color: C.ink, marginTop: 2 } }, day.e + " " + day.t),
         day.hotel ? h("div", { style: { fontSize: "0.7rem", color: C.sub, marginTop: 4 } }, "🏨 今晚住：" + day.hotel) : null),
       h("div", { "data-k": "hkd-freehint", style: { fontSize: "0.68rem", color: C.sub, lineHeight: 1.6, margin: "0 4px 2px" } }, "📌 是订好时间的。其余只是建议大概什么时候去，去不去、先后顺序都随你们。"),
+      h("div", { "data-k": "hkd-navbar", style: { display: "flex", alignItems: "center", gap: 8, margin: "8px 0 2px" } },
+        h("a", { "data-k": "hkd-daymap", href: hkdDayMapUrl(day), target: "_blank", rel: "noopener", style: { flex: 1, textAlign: "center", textDecoration: "none", background: "linear-gradient(180deg,#5fa8f0,#3f86d8)", color: "#fff", borderRadius: 12, padding: "9px 0", fontWeight: 800, fontSize: "0.76rem", boxShadow: SOFT } }, "🗺 今天的地点都放到地图上"),
+        h("div", { style: { flexShrink: 0, display: "flex", background: "#fff", border: "1px solid " + C.line, borderRadius: 12, padding: 2 } }, [["google", "Google"], ["apple", "苹果"]].map(function (o) { return h("button", { key: o[0], "data-k": "hkd-navapp-" + o[0], onClick: function () { setNavApp(o[0]); }, style: { border: "none", borderRadius: 10, padding: "6px 9px", fontFamily: "inherit", fontSize: "0.66rem", fontWeight: 800, cursor: "pointer", background: navApp === o[0] ? C.blue : "transparent", color: navApp === o[0] ? "#fff" : C.sub } }, o[1]); }))),
       hkdGroup(h, day.stops, function (s) {
         var o = idx[s.id] || { rate: {}, photos: [], chk: {} }, mine = o.rate[me] || {}, other = o.rate[me === "nana" ? "panda" : "nana"], open = openId === s.id;
         var xc = day.stops.indexOf(s) % 2 ? XG : XR;
@@ -17433,12 +17444,17 @@ function HkdTripActivity(_refHK) {
               hkdBeen(o) ? h("div", { style: { marginTop: 6, fontSize: "0.64rem", color: C.sub, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" } },
                 h("span", null, ((o.chk || {}).nana && (o.chk || {}).panda ? "✨ " : "") + (HKD_IC[s.id] || "👣")),
                 mine.s ? h("span", null, who(me) + " ", stars(mine.s, null, 11)) : null, other && other.s ? h("span", null, who(me === "nana" ? "panda" : "nana") + " ", stars(other.s, null, 11)) : null, o.photos.length ? h("span", null, "📷 " + o.photos.length) : null) : null),
-            h("div", { style: { flexShrink: 0, color: C.sub, fontSize: 14, paddingTop: 2 } }, open ? "▴" : "▾")),
+            h("div", { style: { flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 } },
+              HKD_GEO[s.id] ? h("a", { "data-k": "hkd-go-" + s.id, href: hkdNavUrl(HKD_GEO[s.id][0][1], navApp), target: "_blank", rel: "noopener", onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); }, style: { width: 34, height: 34, borderRadius: "50%", background: "#eaf3fd", border: "1px solid " + C.line, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, textDecoration: "none" } }, "🧭") : null,
+              h("div", { style: { color: C.sub, fontSize: 14 } }, open ? "▴" : "▾"))),
           open ? h("div", { style: { padding: "10px 14px 14px", borderTop: "1px dashed " + C.line, background: C.bg } },
             HKD_REF[s.id] ? h("div", { "data-k": "hkd-ref-" + s.id, style: { marginBottom: 6 } }, HKD_REF[s.id].map(function (r, ri) { return hkdRefImg(h, r[0], r[1], ri); }), h("div", { style: { fontSize: "0.56rem", color: C.sub, opacity: 0.8, marginBottom: 6 } }, "参考图 · 往年实拍，雪况和灯饰每年不同")) : null,
             h("div", { style: { display: "flex", gap: 8, marginBottom: 10 } },
               h("button", { "data-k": "hkd-stamp-" + s.id, onClick: function () { stamp(s.id); }, style: { flex: 1, border: (o.chk || {})[me] ? "none" : "1.5px solid " + C.blue, background: (o.chk || {})[me] ? C.blue : "#fff", color: (o.chk || {})[me] ? "#fff" : C.blue, borderRadius: 10, padding: "8px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.74rem", cursor: "pointer" } }, (o.chk || {})[me] ? ((o.chk || {})[me === "nana" ? "panda" : "nana"] ? "✨ 两个人都盖章了" : (HKD_IC[s.id] || "👣") + " 我盖过章了") : "🔖 盖个章"),
-              h("a", { href: ldMap(s.q || (s.t.replace(/（.*?）/g, "").split(/[，·→+]/)[0].trim() + " " + hkdCityOf(day))), target: "_blank", rel: "noopener", style: { flex: 1, textAlign: "center", textDecoration: "none", border: "1.5px solid " + C.line, background: "#fff", color: C.ink, borderRadius: 10, padding: "8px 0", fontWeight: 800, fontSize: "0.74rem" } }, "📍 在地图里打开")),
+              null),
+            HKD_GEO[s.id] ? h("div", { "data-k": "hkd-nav-" + s.id, style: { marginBottom: 10 } },
+              h("div", { style: { fontSize: "0.62rem", color: C.sub, marginBottom: 5 } }, "🧭 点一下，从现在的位置导航过去"),
+              h("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 } }, HKD_GEO[s.id].map(function (g, gi) { return h("a", { key: gi, href: hkdNavUrl(g[1], navApp), target: "_blank", rel: "noopener", style: { textDecoration: "none", border: "1.5px solid " + C.line, background: "#fff", color: C.ink, borderRadius: 999, padding: "7px 12px", fontWeight: 800, fontSize: "0.72rem" } }, "📍 " + g[0]); }))) : null,
             (o.chk || {})[me === "nana" ? "panda" : "nana"] ? h("div", { style: { fontSize: "0.66rem", color: C.sub, marginBottom: 8 } }, (HKD_IC[s.id] || "👣") + " " + who(me === "nana" ? "panda" : "nana") + " 也在这里盖过章啦") : null,
             h("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, h("span", { style: { fontSize: "0.7rem", fontWeight: 800, color: C.ink } }, "喜欢多少"), stars(mine.s || 0, function (k) { rate(s.id, k); })),
             other && (other.s || other.c) ? h("div", { style: { marginTop: 6, fontSize: "0.72rem", color: C.sub, lineHeight: 1.6 } }, who(me === "nana" ? "panda" : "nana") + "：", other.s ? stars(other.s, null, 12) : null, other.c ? " 「" + other.c + "」" : "") : null,
