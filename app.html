@@ -8161,7 +8161,7 @@ function NanaLightbox(_refLB) {
 }
 
 // ── 💕 我们的小本本（Supabase 共享存储，双人互看）──────────────
-var NANA_VER = "v2026.8.2-367";
+var NANA_VER = "v2026.8.2-368";
 // 🌴 小屋皮肤：baker = 贝克街 221B（原来的样子）；sunset = 日落海滨霓虹（原创的配色和图案）。存在本机，「更多」里能切。
 // 预览：网址加 ?skin=sunset / ?skin=baker
 var NANA_SKIN = function () {
@@ -17269,6 +17269,12 @@ var HKD_DAYS = [
 var HKD_REF = {"d1b":[["soupcurry","鸡腿蔬菜汤咖喱：带骨鸡腿炖得软，配莲藕、南瓜和米饭"]],"d1c":[["walk1","南口往地下通道的扶梯方向"],["walk2","通道里的大「8」，酒店专用入口在旁边"]],"d1e":[["market","入口的彩灯和亮着暖光的木屋摊位"],["odori","大通公园彩灯：蓝白灯海的后面就是札幌电视塔"]],"d1f":[["kani","烤帝王蟹腿，菜单名「本タラバかに足一本焼き」"]],"d2a":[["jingu","雪中的参道和木色神门"]],"d2b":[["shiroi","这是亮灯后的样子；上午去看到的是白天"]],"d2c":[["beer","积雪衬着红砖墙，看得出老厂房的样子"],["jingisukan","成吉思汗烤羊肉：圆顶铁锅中间烤肉，边缘烤蔬菜"]],"d2e":[["moiwa","天还没全黑时，雪地和城市灯光都看得见"]],"d2f":[["miso","札幌味噌拉面：浓味噌汤配叉烧；不吃溏心蛋可请店家去掉"]],"d3b":[["burger","中华鸡腿汉堡：甜咸酱炸鸡，夹生菜和蛋黄酱"]],"d3c":[["kanemori","沿港口的一排红砖仓库与水面倒影"],["hachiman","八幡坂：从坡上朝港口拍，纵深最好看；积雪后留意脚下"]],"d3d":[["hakodateyama","从山顶看，两侧是海，中间是雪地和城市灯火"]],"d4b":[["monkey","蒸汽里的猴群，在植物园的温泉池"]],"d4c":[["goryokaku","白天从高处看，积雪会把星形城郭勾得很清楚"],["shio","函馆盐味拉面：清亮的盐味汤底（あじさい，五棱郭午餐备选）"]],"d4d":[["asaichi","室内市场的活海鲜区"],["hotate","烤扇贝：认准带壳现烤，点餐时说明要全熟"]],"d5a":[["kaminarimon","先认这盏大红灯笼；往里走就是仲见世"]],"d5c":[["shibuyasky","日落后的橙色天际线。云量会影响能见度"]],"d6c":[["ameyoko","高架旁的商店街，先认入口上方的招牌"]],"d6e":[["marunouchi","丸之内仲通：香槟金灯串沿整排树亮起来"]]};
 var hkdRefImg = function (h, name, cap, key) { return h("div", { key: key, style: { marginBottom: 8 } }, h("img", { src: "ld/hkd/" + name + ".jpg", loading: "lazy", alt: cap, style: { width: "100%", display: "block", borderRadius: 12, background: "#e3f0ff" } }), h("div", { style: { fontSize: "0.62rem", color: "#7c91ae", lineHeight: 1.5, marginTop: 3 } }, cap)); };
 var HKD_EATP = {"帝王蟹":"kani","汤咖喱":"soupcurry","拉面":"miso","成吉思汗烤羊肉":"jingisukan","幸运小丑汉堡":"burger","鲜奶油甜品":"crepe","LeTAO 原味双层芝士蛋糕":"letao"};
+// 每一站大概什么时候去合适；只有 HKD_FIX 里的是订好时间、不能随意挪的
+var HKD_P = {"d0a":"晚上","d1a":"早上","d1b":"中午","d1c":"下午","d1d":"下午","d1e":"傍晚","d1f":"晚上","d2a":"早上","d2b":"早上","d2c":"中午","d2d":"下午","d2e":"傍晚","d2f":"晚上","d3a":"早上","d3b":"中午","d3c":"下午","d3d":"傍晚","d3e":"晚上","d4a":"早上","d4b":"早上","d4c":"中午","d4d":"下午","d4e":"傍晚","d4f":"晚上","d4g":"晚上","d5a":"早上","d5b":"中午","d5f":"下午","d5c":"傍晚","d5d":"傍晚","d5e":"晚上","d6a":"早上","d6b":"早上","d6g":"中午","d6c":"中午","d6d":"下午","d6e":"傍晚","d6f":"晚上","d7a":"这一天"};
+var HKD_FIX = {"d1a":"10:15","d1f":"18:15","d3a":"08:43","d4f":"19:05"};
+var HKD_PE = { "早上": "🌅", "中午": "☀️", "下午": "🌤", "傍晚": "🌆", "晚上": "🌙", "这一天": "🗓" };
+// 把一天的站按时段分组：时段变了就先放一行小标题
+var hkdGroup = function (h, stops, fn, xm) { var out = [], prev = null, n = 0; stops.forEach(function (st) { var p = HKD_P[st.id] || ""; if (p !== prev) { prev = p; n++; out.push(xm ? h("div", { key: "p-" + st.id, "data-k": "hkd-per", style: { display: "flex", alignItems: "center", gap: 8, margin: "14px 4px 8px" } }, h("div", { style: { fontFamily: "'ZCOOL KuaiLe','Nunito','PingFang SC',system-ui", fontSize: "0.92rem", color: n % 2 ? "#d2463c" : "#2f8f5b" } }, (HKD_PE[p] || "") + " " + p), h("div", { style: { flex: 1, height: 4, borderRadius: 2, opacity: 0.75, background: "repeating-linear-gradient(135deg,#e2574c 0 6px,#fff 6px 12px,#2f8f5b 12px 18px,#fff 18px 24px)" } })) : h("div", { key: "p-" + st.id, "data-k": "hkd-per", style: { display: "flex", alignItems: "center", gap: 8, margin: "14px 4px 8px" } }, h("div", { style: { fontFamily: "'ZCOOL KuaiLe','Nunito','PingFang SC',system-ui", fontSize: "0.92rem", color: "#3f86d8" } }, (HKD_PE[p] || "") + " " + p), h("div", { style: { flex: 1, height: 0, borderTop: "1.5px dashed rgba(120,165,225,0.45)" } }))); } out.push(fn(st)); }); return out; };
 var HKD_INFO = {
   rides: [["12/24 周四", "AIR DO HD019", "10:15 羽田 T2", "11:45 新千岁"], ["12/26 周六", "特急北斗 6 号（绿色车厢）", "08:43 札幌", "12:33 函馆"], ["12/27 周日", "ANA NH558", "19:05 函馆", "20:35 羽田 T2"]],
   hotels: [["12/23–24", "美居东京羽田机场酒店", "羽田机场附近，24 日早上直接去 T2"], ["12/24–26", "札幌格兰大酒店", "站前地下通道 8 号口旁；两位入住及双早待确认"], ["12/26–27", "汤之川王子酒店 渚亭", "函馆汤之川温泉，离机场车程约 10 分钟"], ["12/27–29", "浅草别邸 御宿野乃", "浅草寺旁，步行 3 分钟，有天然温泉"], ["12/29–30", "维拉芳迪 羽田机场 臻品", "和羽田 T3 航站楼直接相连"]],
@@ -17385,19 +17391,41 @@ function HkdTripActivity(_refHK) {
   var body;
   if (view === "plan") {
     var day = HKD_DAYS[di];
+    var XM = day.id === "d1" || day.id === "d2";   // 平安夜和圣诞节
+    var XR = "#d2463c", XG = "#2f8f5b";
+    var xmHead = !XM ? null : h("div", { "data-k": "hkd-xmhead", style: { position: "relative", borderRadius: 20, overflow: "hidden", marginBottom: 10, boxShadow: "0 8px 22px rgba(30,70,130,0.22)", background: "linear-gradient(180deg,#173a6e 0%,#2a5fa6 58%,#7fb6ea 100%)", padding: "30px 14px 46px", color: "#fff" } },
+      h("style", null, "@keyframes hkdSnowF{0%{transform:translateY(-12px)}100%{transform:translateY(150px)}}@keyframes hkdBulb{0%,100%{opacity:1}50%{opacity:.45}}"),
+      // 一串彩灯
+      h("svg", { viewBox: "0 0 320 30", preserveAspectRatio: "none", style: { position: "absolute", left: 0, top: 0, width: "100%", height: 30 } },
+        h("path", { d: "M0 6 Q 40 22 80 10 T 160 10 T 240 10 T 320 8", fill: "none", stroke: "rgba(255,255,255,0.55)", strokeWidth: 1.2 }),
+        [[14, 12, "#ff6b5e"], [40, 16, "#ffd35a"], [66, 12, "#5fd38a"], [94, 13, "#8fd0ff"], [120, 16, "#ff6b5e"], [146, 12, "#ffd35a"], [174, 13, "#5fd38a"], [200, 16, "#8fd0ff"], [226, 12, "#ff6b5e"], [254, 13, "#ffd35a"], [280, 15, "#5fd38a"], [306, 10, "#8fd0ff"]].map(function (b, i) { return h("circle", { key: i, cx: b[0], cy: b[1] + 3, r: 3.6, fill: b[2], style: { animation: "hkdBulb " + (1.6 + (i % 3) * 0.5) + "s ease-in-out " + (i * 0.2) + "s infinite" } }); })),
+      // 飘雪
+      [[8, 0, 7], [22, 2.2, 9], [37, 1, 6], [52, 3.1, 8], [66, 0.6, 10], [79, 2.6, 7], [91, 1.5, 9]].map(function (p, i) { return h("div", { key: "sf" + i, style: { position: "absolute", left: p[0] + "%", top: 0, fontSize: p[2], color: "rgba(255,255,255,0.85)", animation: "hkdSnowF " + (5 + i % 3) + "s linear " + p[1] + "s infinite", pointerEvents: "none" } }, "\u2744"); }),
+      h("div", { style: { position: "relative", fontSize: "0.6rem", fontWeight: 800, letterSpacing: 2, opacity: 0.9 } }, day.date + " " + day.wd + " · " + day.city + " · MERRY CHRISTMAS"),
+      h("div", { style: { position: "relative", fontSize: "1.5rem", fontFamily: CUTE, marginTop: 2, textShadow: "0 2px 8px rgba(10,30,70,0.35)" } }, day.e + " " + day.t),
+      day.hotel ? h("div", { style: { position: "relative", fontSize: "0.7rem", opacity: 0.92, marginTop: 4 } }, "🏨 今晚住：" + day.hotel) : null,
+      // 雪地、松树、小雪人和一只狐狸
+      h("svg", { viewBox: "0 0 320 60", preserveAspectRatio: "none", style: { position: "absolute", left: 0, bottom: 0, width: "100%", height: 60, pointerEvents: "none" } },
+        h("path", { d: "M0 36 Q 60 14 130 32 T 250 26 T 320 30 V60 H0 Z", fill: "#eaf5ff" }),
+        h("path", { d: "M0 46 Q 80 30 170 44 T 320 40 V60 H0 Z", fill: "#fff" }),
+        [[236, 30, 1], [262, 34, 0.8], [290, 28, 1.15], [212, 36, 0.65]].map(function (t, i) { return h("g", { key: "t" + i, transform: "translate(" + t[0] + " " + t[1] + ") scale(" + t[2] + ")" }, h("rect", { x: -1.5, y: 0, width: 3, height: 6, fill: "#7a5236" }), h("path", { d: "M0 -26 L9 -12 H4 L11 -2 H-11 L-4 -12 H-9 Z", fill: i % 2 ? "#2f8f5b" : "#257a4c" }), h("path", { d: "M0 -26 L3 -21 H-3 Z M-6 -12 L6 -12 L4 -10 H-4 Z", fill: "#fff", opacity: 0.9 }), i === 2 ? h("circle", { cx: 0, cy: -27, r: 2.2, fill: "#ffd35a" }) : null); }),
+        h("g", { transform: "translate(34 40)" }, h("circle", { cx: 0, cy: 0, r: 8, fill: "#fff", stroke: "#cfe0f5", strokeWidth: 0.8 }), h("circle", { cx: 0, cy: -11, r: 5.5, fill: "#fff", stroke: "#cfe0f5", strokeWidth: 0.8 }), h("rect", { x: -6, y: -8, width: 12, height: 2.6, rx: 1.3, fill: XR }), h("rect", { x: 3, y: -7, width: 2.6, height: 7, rx: 1.3, fill: XR }), h("circle", { cx: -2, cy: -12, r: 0.8, fill: "#2f4466" }), h("circle", { cx: 2, cy: -12, r: 0.8, fill: "#2f4466" }), h("path", { d: "M0 -10.5 L4 -9.8 L0 -9.2 Z", fill: "#ff9a3c" }), h("path", { d: "M-5 -15 L0 -24 L5 -15 Z", fill: XR }), h("circle", { cx: 0, cy: -24, r: 1.6, fill: "#fff" })),
+        h("g", { transform: "translate(86 46)" }, h("path", { d: "M-9 2 Q -16 -2 -18 -8 Q -10 -6 -6 -2 Z", fill: "#e8823a" }), h("path", { d: "M-18 -8 Q -16 -6 -14 -6", stroke: "#fff", strokeWidth: 2, fill: "none" }), h("ellipse", { cx: 0, cy: 0, rx: 9, ry: 5, fill: "#e8823a" }), h("circle", { cx: 9, cy: -4, r: 4.4, fill: "#e8823a" }), h("path", { d: "M6 -7 L7 -12 L10 -8 Z M10 -8 L13 -12 L12.5 -6 Z", fill: "#e8823a" }), h("path", { d: "M9 -3 L14.5 -2.6 L9 -0.6 Z", fill: "#fff" }), h("circle", { cx: 10.4, cy: -4.6, r: 0.7, fill: "#2f4466" }), h("circle", { cx: 14.3, cy: -2.6, r: 0.7, fill: "#2f4466" }))));
     body = h("div", null,
       h("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 6, marginBottom: 8, WebkitOverflowScrolling: "touch" } }, HKD_DAYS.map(function (d, i) { var n = 0; d.stops.forEach(function (s) { if (hkdBeen(idx[s.id])) n++; });
-        return h("button", { key: d.id, onClick: function () { setDi(i); setOpenId(""); }, style: { flexShrink: 0, border: i === di ? "1.5px solid " + C.blue : "1.5px solid " + C.line, background: i === di ? "linear-gradient(180deg,#5fa8f0,#3f86d8)" : "#fff", color: i === di ? "#fff" : C.ink, borderRadius: 16, padding: "6px 10px", fontFamily: "inherit", cursor: "pointer", textAlign: "center", minWidth: 56 } },
+        return h("button", { key: d.id, onClick: function () { setDi(i); setOpenId(""); }, style: { flexShrink: 0, border: (d.id === "d1" || d.id === "d2") ? "1.5px solid " + (i === di ? "#d2463c" : "rgba(226,87,76,0.45)") : (i === di ? "1.5px solid " + C.blue : "1.5px solid " + C.line), background: i === di ? ((d.id === "d1" || d.id === "d2") ? "linear-gradient(180deg,#ef6a5e,#d2463c)" : "linear-gradient(180deg,#5fa8f0,#3f86d8)") : "#fff", color: i === di ? "#fff" : C.ink, borderRadius: 16, padding: "6px 10px", fontFamily: "inherit", cursor: "pointer", textAlign: "center", minWidth: 56 } },
           h("div", { style: { fontSize: 16, lineHeight: 1 } }, d.e), h("div", { style: { fontSize: "0.66rem", fontWeight: 800, marginTop: 3 } }, d.date), h("div", { style: { fontSize: "0.5rem", opacity: 0.75 } }, n ? "已记 " + n : d.wd)); })),
-      h("div", { style: { background: "#fff", borderRadius: 18, padding: "12px 14px", border: "1px solid " + C.line, marginBottom: 10, boxShadow: SOFT } },
+      XM ? xmHead : h("div", { style: { background: "#fff", borderRadius: 18, padding: "12px 14px", border: "1px solid " + C.line, marginBottom: 10, boxShadow: SOFT } },
         h("div", { style: { fontSize: "0.6rem", fontWeight: 800, color: C.lav, letterSpacing: 1 } }, day.date + " " + day.wd + " · " + day.city),
         h("div", { style: { fontSize: "1.2rem", fontWeight: 400, fontFamily: CUTE, color: C.ink, marginTop: 2 } }, day.e + " " + day.t),
         day.hotel ? h("div", { style: { fontSize: "0.7rem", color: C.sub, marginTop: 4 } }, "🏨 今晚住：" + day.hotel) : null),
-      day.stops.map(function (s) {
+      h("div", { "data-k": "hkd-freehint", style: { fontSize: "0.68rem", color: C.sub, lineHeight: 1.6, margin: "0 4px 2px" } }, "📌 是订好时间的。其余只是建议大概什么时候去，去不去、先后顺序都随你们。"),
+      hkdGroup(h, day.stops, function (s) {
         var o = idx[s.id] || { rate: {}, photos: [], chk: {} }, mine = o.rate[me] || {}, other = o.rate[me === "nana" ? "panda" : "nana"], open = openId === s.id;
-        return h("div", { key: s.id, "data-k": "hkd-stop-" + s.id, style: { background: "#fff", borderRadius: 18, border: "1px solid " + C.line, marginBottom: 9, overflow: "hidden", boxShadow: SOFT } },
+        var xc = day.stops.indexOf(s) % 2 ? XG : XR;
+        return h("div", { key: s.id, "data-k": "hkd-stop-" + s.id, style: { background: "#fff", borderRadius: 18, border: "1px solid " + (XM ? (xc === XR ? "rgba(226,87,76,0.38)" : "rgba(47,143,91,0.38)") : C.line), marginBottom: 9, overflow: "hidden", boxShadow: XM ? "inset 5px 0 0 " + xc + ", " + SOFT : SOFT } },
           h("div", { onClick: function () { setOpenId(open ? "" : s.id); setDraft((o.rate[me] || {}).c || ""); setErr(""); }, style: { padding: "11px 14px", cursor: "pointer", display: "flex", gap: 10 } },
-            h("div", { style: { flexShrink: 0, width: 54, fontSize: "0.66rem", fontWeight: 800, color: C.blue, paddingTop: 2 } }, s.tm),
+            HKD_FIX[s.id] ? h("div", { style: { flexShrink: 0, width: 54, textAlign: "center", paddingTop: 1 } }, h("div", { style: { fontSize: 15, lineHeight: 1 } }, "📌"), h("div", { style: { fontSize: "0.7rem", fontWeight: 900, color: C.blue, marginTop: 3 } }, HKD_FIX[s.id])) : h("div", { style: { flexShrink: 0, width: 54, textAlign: "center", fontSize: 24, lineHeight: 1.1, paddingTop: 1 } }, HKD_IC[s.id] || "📍"),
             h("div", { style: { flex: 1, minWidth: 0 } },
               h("div", { style: { fontWeight: 400, fontFamily: CUTE, fontSize: "0.98rem", color: C.ink } }, s.t, s.tag ? h("span", { style: { marginLeft: 6, fontSize: "0.52rem", fontFamily: "inherit", background: C.lav, color: "#fff", borderRadius: 999, padding: "1px 7px", verticalAlign: "middle" } }, s.tag) : null),
               s.d ? h("div", { style: { fontSize: "0.74rem", color: C.sub, marginTop: 3, lineHeight: 1.6 } }, s.d) : null,
@@ -17421,16 +17449,16 @@ function HkdTripActivity(_refHK) {
             h("label", { style: { display: "inline-block", marginTop: 10, border: "1.5px dashed " + C.blue, color: C.blue, borderRadius: 10, padding: "7px 12px", fontSize: "0.74rem", fontWeight: 800, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 } }, busy === s.id ? "正在上传…" : "📷 加一张照片",
               h("input", { type: "file", accept: "image/*", onChange: function (e) { pick(s.id, e); }, style: { display: "none" } })),
             err ? h("div", { style: { marginTop: 8, fontSize: "0.7rem", color: "#c0392b", fontWeight: 700 } }, err) : null) : null);
-      }),
-      h("div", { "data-k": "hkd-quests", style: { background: "#fff", borderRadius: 18, border: "1.5px dashed rgba(63,134,216,0.5)", padding: "12px 14px", marginBottom: 10 } },
-        h("div", { style: { fontFamily: CUTE, fontSize: "0.96rem", color: C.ink } }, "🎯 今天的小任务"),
+      }, XM),
+      h("div", { "data-k": "hkd-quests", style: { background: "#fff", borderRadius: 18, border: XM ? "1.5px dashed rgba(226,87,76,0.6)" : "1.5px dashed rgba(63,134,216,0.5)", padding: "12px 14px", marginBottom: 10 } },
+        h("div", { style: { fontFamily: CUTE, fontSize: "0.96rem", color: C.ink } }, XM ? "🎁 圣诞小任务" : "🎯 今天的小任务"),
         h("div", { style: { fontSize: "0.62rem", color: C.sub, margin: "2px 0 8px" } }, "两个人谁完成都算 · 做到了就点一下"),
         (HKD_Q[day.id] || []).map(function (q) { var dn = questDone(q[0]), mineQ = idx[q[0]] && idx[q[0]].chk && idx[q[0]].chk[me];
           return h("div", { key: q[0], "data-k": "hkd-q-" + q[0], onClick: function () { stamp(q[0]); }, style: { display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 12, marginBottom: 6, cursor: "pointer", background: dn ? "linear-gradient(90deg,#e3f1ff,#f2f9ff)" : "#f7fafe", border: "1px solid " + (dn ? "rgba(63,134,216,0.45)" : "rgba(120,165,225,0.25)") } },
             h("div", { style: { flexShrink: 0, width: 22, height: 22, borderRadius: "50%", border: dn ? "none" : "2px solid rgba(120,165,225,0.6)", background: dn ? C.blue : "#fff", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 900 } }, dn ? "✓" : ""),
             h("div", { style: { flex: 1, fontSize: "0.78rem", color: dn ? C.blue : C.ink, fontWeight: dn ? 800 : 600 } }, q[1]),
             dn && !mineQ ? h("div", { style: { flexShrink: 0, fontSize: "0.56rem", color: C.sub } }, who(me === "nana" ? "panda" : "nana") + " 点的") : null); })),
-      day.tip ? h("div", { style: { background: "#edf5ff", border: "1.5px dashed rgba(63,134,216,0.5)", borderRadius: 16, padding: "10px 12px", fontSize: "0.74rem", color: C.ink, lineHeight: 1.7 } }, h("b", { style: { color: C.blue } }, "💡 小贴士 "), day.tip) : null);
+      day.tip ? h("div", { style: { background: XM ? "#eef8f1" : "#edf5ff", border: XM ? "1.5px dashed rgba(47,143,91,0.55)" : "1.5px dashed rgba(63,134,216,0.5)", borderRadius: 16, padding: "10px 12px", fontSize: "0.74rem", color: C.ink, lineHeight: 1.7 } }, h("b", { style: { color: C.blue } }, "💡 小贴士 "), day.tip) : null);
   } else if (view === "map") {
     var tot = 0, been = 0, cityBeen = { "东京": 0, "札幌": 0, "函馆": 0 }, tk2 = false;
     HKD_DAYS.forEach(function (d) { d.stops.forEach(function (s) { tot++; if (hkdBeen(idx[s.id])) { been++; cityBeen[hkdCityOf(d)]++; if (d.id === "d4" && s.id === "d4g" || d.id === "d5" || d.id === "d6" || d.id === "d7") tk2 = true; } }); });
