@@ -8161,7 +8161,7 @@ function NanaLightbox(_refLB) {
 }
 
 // ── 💕 我们的小本本（Supabase 共享存储，双人互看）──────────────
-var NANA_VER = "v2026.8.2-370";
+var NANA_VER = "v2026.8.2-371";
 // 🌴 小屋皮肤：baker = 贝克街 221B（原来的样子）；sunset = 日落海滨霓虹（原创的配色和图案）。存在本机，「更多」里能切。
 // 预览：网址加 ?skin=sunset / ?skin=baker
 var NANA_SKIN = function () {
@@ -17355,9 +17355,9 @@ function HkdTripActivity(_refHK) {
     });
   };
   var HKD_IC = {"d5f":"🎀","d6g":"🛒","d0a":"🧳","d1a":"🛫","d1b":"🍛","d1c":"🏨","d1d":"🛍️","d1e":"🎄","d1f":"🦀","d2a":"⛩️","d2b":"🍫","d2c":"🍺","d2d":"🏙️","d2e":"🚠","d2f":"🍜","d3a":"🚄","d3b":"🍔","d3c":"🧱","d3d":"🌃","d3e":"♨️","d4a":"🛁","d4b":"🐒","d4c":"⭐","d4d":"🦞","d4e":"🚕","d4f":"🛫","d4g":"🏮","d5a":"🏮","d5b":"💿","d5c":"🌇","d5d":"🎧","d5e":"🎷","d6a":"🧺","d6b":"⚔️","d6c":"🍢","d6d":"🎒","d6e":"✨","d6f":"🚝","d7a":"✈️"};
-  var HKD_Q = {"d0":[["q0a","把暖宝宝塞进对方口袋"],["q0b","睡前一起对一遍明天的闹钟"],["q0c","拍一张两个人的行李箱"]],"d1":[["q1a","在圣诞树前拍一张合照"],["q1b","喝一杯热红酒，碰个杯"],["q1c","比一比谁的蟹腿更大"]],"d2":[["q2a","在雪地上踩出两排脚印，拍下来"],["q2b","在神宫各抽一支签，互相念给对方听"],["q2c","在山顶找到自己酒店的方向"]],"d3":[["q3a","在八幡坂摆一个电影海报的姿势"],["q3b","各点一个不一样的汉堡，交换咬一口"],["q3c","在夜景前许一个明年的愿望"]],"d4":[["q4a","数一数有几只猴子在泡温泉"],["q4b","在五棱郭塔上找到星星的五个角"],["q4c","飞机起飞时牵着手"]],"d5":[["q5a","各挑一张唱片送给对方"],["q5b","找到那台可乐售货机，推门进去"],["q5c","在 SHIBUYA SKY 看太阳落下去"]],"d6":[["q6a","抽一张死神的周边，看看是谁"],["q6b","在阿美横丁吃一样没吃过的东西"],["q6c","在彩灯下面慢慢走一段"]],"d7":[["q7a","给这趟旅行打一个总分"],["q7b","说一件这次最开心的小事"],["q7c","约好下一次去哪里"]]};
+  var HKD_Q = {};   // 每天的小任务已经去掉；以前点过的记录留在云上，不显示也不计分
   var questDone = function (qid) { var o = idx[qid]; return !!(o && o.chk && (o.chk.nana || o.chk.panda)); };
-  var HKD_LV = [[0, "❄️", "刚出门的小雪花"], [6, "⛄", "会走路的小雪人"], [16, "🦊", "雪地里的小狐狸"], [28, "🦌", "熟门熟路的驯鹿"], [42, "🐻‍❄️", "北海道的白熊"], [56, "👑", "冬之旅大师"]];
+  var HKD_LV = [[0, "❄️", "刚出门的小雪花"], [4, "⛄", "会走路的小雪人"], [10, "🦊", "雪地里的小狐狸"], [18, "🦌", "熟门熟路的驯鹿"], [27, "🐻‍❄️", "北海道的白熊"], [36, "👑", "冬之旅大师"]];
   var score = (function () { var st = 0, q = 0, qt = 0, tt = 0; HKD_DAYS.forEach(function (d) { d.stops.forEach(function (x) { tt++; if (hkdBeen(idx[x.id])) st++; }); (HKD_Q[d.id] || []).forEach(function (x) { qt++; if (questDone(x[0])) q++; }); }); var lv = 0; HKD_LV.forEach(function (L, i) { if (st + q >= L[0]) lv = i; }); return { st: st, q: q, qt: qt, tt: tt, pts: st + q, lv: lv }; })();
   var _pop = useState(""); var pop = _pop[0], setPop = _pop[1];
   var _nav = useState(function () { try { return localStorage.getItem("nana-hkd-nav") || "google"; } catch (_) { return "google"; } }); var navApp = _nav[0];
@@ -17466,14 +17466,6 @@ function HkdTripActivity(_refHK) {
               h("input", { type: "file", accept: "image/*", onChange: function (e) { pick(s.id, e); }, style: { display: "none" } })),
             err ? h("div", { style: { marginTop: 8, fontSize: "0.7rem", color: "#c0392b", fontWeight: 700 } }, err) : null) : null);
       }, XM),
-      h("div", { "data-k": "hkd-quests", style: { background: "#fff", borderRadius: 18, border: XM ? "1.5px dashed rgba(226,87,76,0.6)" : "1.5px dashed rgba(63,134,216,0.5)", padding: "12px 14px", marginBottom: 10 } },
-        h("div", { style: { fontFamily: CUTE, fontSize: "0.96rem", color: C.ink } }, XM ? "🎁 圣诞小任务" : "🎯 今天的小任务"),
-        h("div", { style: { fontSize: "0.62rem", color: C.sub, margin: "2px 0 8px" } }, "两个人谁完成都算 · 做到了就点一下"),
-        (HKD_Q[day.id] || []).map(function (q) { var dn = questDone(q[0]), mineQ = idx[q[0]] && idx[q[0]].chk && idx[q[0]].chk[me];
-          return h("div", { key: q[0], "data-k": "hkd-q-" + q[0], onClick: function () { stamp(q[0]); }, style: { display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 12, marginBottom: 6, cursor: "pointer", background: dn ? "linear-gradient(90deg,#e3f1ff,#f2f9ff)" : "#f7fafe", border: "1px solid " + (dn ? "rgba(63,134,216,0.45)" : "rgba(120,165,225,0.25)") } },
-            h("div", { style: { flexShrink: 0, width: 22, height: 22, borderRadius: "50%", border: dn ? "none" : "2px solid rgba(120,165,225,0.6)", background: dn ? C.blue : "#fff", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 900 } }, dn ? "✓" : ""),
-            h("div", { style: { flex: 1, fontSize: "0.78rem", color: dn ? C.blue : C.ink, fontWeight: dn ? 800 : 600 } }, q[1]),
-            dn && !mineQ ? h("div", { style: { flexShrink: 0, fontSize: "0.56rem", color: C.sub } }, who(me === "nana" ? "panda" : "nana") + " 点的") : null); })),
       day.tip ? h("div", { style: { background: XM ? "#eef8f1" : "#edf5ff", border: XM ? "1.5px dashed rgba(47,143,91,0.55)" : "1.5px dashed rgba(63,134,216,0.5)", borderRadius: 16, padding: "10px 12px", fontSize: "0.74rem", color: C.ink, lineHeight: 1.7 } }, h("b", { style: { color: C.blue } }, "💡 小贴士 "), day.tip) : null);
   } else if (view === "map") {
     var tot = 0, been = 0, cityBeen = { "东京": 0, "札幌": 0, "函馆": 0 }, tk2 = false;
@@ -17499,7 +17491,7 @@ function HkdTripActivity(_refHK) {
           h("div", { style: { position: "absolute", left: 8, top: 22, height: 3, borderRadius: 2, background: "#fff", width: "calc(" + Math.round(score.pts / (score.tt + score.qt) * 100) + "% - " + Math.round(score.pts / (score.tt + score.qt) * 16) + "px)", transition: "width .6s" } }),
           HKD_DAYS.map(function (d, i) { return h("div", { key: d.id, style: { position: "absolute", left: "calc(8px + " + (i / (HKD_DAYS.length - 1) * 100) + "% - " + Math.round(i / (HKD_DAYS.length - 1) * 16) + "px)", top: 18, width: 10, height: 10, marginLeft: -5, borderRadius: "50%", background: "#fff", border: "2px solid #3f86d8" } }); }),
           h("div", { "data-k": "hkd-train", style: { position: "absolute", left: "calc(8px + " + Math.round(score.pts / (score.tt + score.qt) * 100) + "% - " + Math.round(score.pts / (score.tt + score.qt) * 16) + "px)", top: -4, marginLeft: -12, fontSize: 22, transform: "scaleX(-1)", transition: "left .6s", animation: "bfFloat 2.4s ease-in-out infinite" } }, "🚂")),
-        h("div", { style: { display: "flex", justifyContent: "space-between", fontSize: "0.56rem", opacity: 0.9, marginTop: 4 } }, h("span", null, "集章 " + score.st + " / " + score.tt), h("span", null, "小任务 " + score.q + " / " + score.qt))),
+        h("div", { style: { fontSize: "0.56rem", opacity: 0.9, marginTop: 4 } }, "集章 " + score.st + " / " + score.tt)),
       h("div", { "data-k": "hkd-map", style: { background: "#fff", borderRadius: 20, border: "1px solid " + C.line, padding: "12px 12px 10px", marginBottom: 10, boxShadow: SOFT } },
         h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline" } },
           h("div", { style: { fontWeight: 400, fontFamily: CUTE, fontSize: "1.04rem", color: C.ink } }, "我们的集章地图"),
@@ -17541,7 +17533,7 @@ function HkdTripActivity(_refHK) {
     });
     body = total ? h("div", null,
       h("div", { style: { textAlign: "center", fontFamily: CUTE, fontSize: "1.1rem", color: C.ink } }, "我们的冬天 ❄️"),
-      h("div", { style: { textAlign: "center", fontSize: "0.7rem", color: C.sub, margin: "4px 0 14px" } }, "一共记了 " + total + " 站 · " + allPhotos.length + " 张照片 · 完成 " + score.q + " 个小任务 · " + HKD_LV[score.lv][1] + " " + HKD_LV[score.lv][2]),
+      h("div", { style: { textAlign: "center", fontSize: "0.7rem", color: C.sub, margin: "4px 0 14px" } }, "一共记了 " + total + " 站 · " + allPhotos.length + " 张照片 · " + HKD_LV[score.lv][1] + " " + HKD_LV[score.lv][2]),
       pages.map(function (pg) { var d = pg[0];
         return h("div", { key: d.id, style: { position: "relative", background: "#fbfdff", borderRadius: 18, padding: "20px 14px 16px", marginBottom: 18, boxShadow: "0 8px 20px rgba(60,120,200,0.16)", border: "1px solid rgba(150,190,240,0.5)", backgroundImage: "radial-gradient(rgba(120,170,235,0.2) 1.2px, transparent 1.4px)", backgroundSize: "14px 14px" } },
           h("div", { style: { position: "absolute", left: "50%", top: -9, width: 84, height: 20, marginLeft: -42, transform: "rotate(-2deg)", background: "repeating-linear-gradient(45deg, rgba(120,180,245,0.85) 0 7px, rgba(255,255,255,0.9) 7px 14px)", boxShadow: "0 2px 4px rgba(0,0,0,0.12)" } }),
