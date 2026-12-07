@@ -30726,6 +30726,8 @@ function XmasTreeOpening(_refXT) {
     // 树脚下的光圈
     var RING = []; for (i = 0; i < 150; i++) RING.push({ a: rnd(0, 6.283), r: rnd(1.05, 1.9), s: rnd(2, 4.2), k: Math.random() < 0.6 ? "gold" : "white", tw: rnd(0, 6.283) });
     var SNOW = []; for (i = 0; i < 90; i++) SNOW.push({ x: Math.random(), y: Math.random(), s: rnd(1.5, 4.5), v: rnd(0.04, 0.11), w: rnd(0, 6.283) });
+    // 烟花：先一颗火星升上去，到了高处炸成一团，慢慢往下落、变暗
+    var FW = [], nextFw = 2.3, lastT = 0, FWC = ["gold", "red", "pink", "blue", "white", "g2", "gold"];
     var ease = function (x) { x = x < 0 ? 0 : (x > 1 ? 1 : x); return 1 - Math.pow(1 - x, 3); };
     var t0 = 0;
     var star = function (cx, cy, R, rot) { ctx.beginPath(); for (var k = 0; k < 10; k++) { var ang = rot + k * Math.PI / 5 - Math.PI / 2, rad = k % 2 ? R * 0.42 : R; if (k) ctx.lineTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad); else ctx.moveTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad); } ctx.closePath(); };
@@ -30736,6 +30738,15 @@ function XmasTreeOpening(_refXT) {
       ctx.globalCompositeOperation = "lighter";
       // 雪
       for (i = 0; i < SNOW.length; i++) { var f = SNOW[i]; f.y += f.v * 0.016; if (f.y > 1.05) { f.y = -0.05; f.x = Math.random(); } var fx = (f.x + Math.sin(T * 0.7 + f.w) * 0.015) * W; ctx.globalAlpha = 0.5; ctx.drawImage(SP.white, fx - f.s, f.y * H - f.s, f.s * 2, f.s * 2); }
+      // 烟花（画在树的后面）
+      var dt = Math.min(0.05, Math.max(0, T - lastT)); lastT = T;
+      if (T > nextFw && T < 7.1) { nextFw = T + rnd(0.28, 0.55); var fxp = (FW.length % 2 ? rnd(0.06, 0.34) : rnd(0.66, 0.94)); if (Math.random() < 0.22) fxp = rnd(0.3, 0.7); FW.push({ x: fxp * W, y: H * 0.98, ty: rnd(0.1, 0.4) * H, v: H * rnd(0.95, 1.2), k: FWC[Math.floor(Math.random() * FWC.length)], k2: FWC[Math.floor(Math.random() * FWC.length)], ps: null, age: 0 }); }
+      for (i = FW.length - 1; i >= 0; i--) { var w = FW[i];
+        if (!w.ps) { w.y -= w.v * dt; ctx.globalAlpha = 0.85; ctx.drawImage(SP.white, w.x - 3, w.y - 3, 6, 6); ctx.globalAlpha = 0.35; ctx.drawImage(SP[w.k], w.x - 4, w.y + 4, 8, 16);
+          if (w.y <= w.ty) { w.ps = []; var nn = 90, base = Math.min(W, H) * rnd(0.42, 0.62); for (var j = 0; j < nn; j++) { var aa = rnd(0, 6.283), sv = base * (Math.random() < 0.6 ? rnd(0.85, 1) : rnd(0.25, 0.85)); w.ps.push({ x: w.x, y: w.y, vx: Math.cos(aa) * sv, vy: Math.sin(aa) * sv, s: rnd(3.4, 6.4), k: Math.random() < 0.7 ? w.k : w.k2, tw: rnd(0, 6.283) }); } } }
+        else { w.age += dt; var life = 1.9, fa = 1 - w.age / life; if (fa <= 0) { FW.splice(i, 1); continue; } var drag = Math.pow(0.2, dt);
+          for (var j2 = 0; j2 < w.ps.length; j2++) { var u = w.ps[j2]; u.vx *= drag; u.vy = u.vy * drag + H * 0.09 * dt; u.x += u.vx * dt; u.y += u.vy * dt; ctx.globalAlpha = Math.max(0, Math.min(1, Math.sqrt(fa) * (0.8 + 0.3 * Math.sin(T * 14 + u.tw)))); var us = u.s * (0.6 + 0.6 * fa); ctx.drawImage(SP[u.k], u.x - us, u.y - us, us * 2, us * 2); }
+          if (w.age < 0.18) { ctx.globalAlpha = 0.7 * (1 - w.age / 0.18); ctx.drawImage(SP[w.k], w.x - 80, w.ty - 80, 160, 160); } } }
       // 地上的光圈
       var ga = ease((T - 1.6) / 1.4);
       for (i = 0; i < RING.length; i++) { var q = RING[i], an = q.a - T * 0.3 * (q.r > 1.45 ? 1 : -1), dz = Math.sin(an); ctx.globalAlpha = ga * (0.35 + 0.3 * Math.sin(T * 2 + q.tw)) * (0.7 + 0.3 * dz); var qs = q.s * (0.8 + 0.25 * dz); ctx.drawImage(SP[q.k], cx + Math.cos(an) * q.r * R - qs, top + TH + dz * q.r * R * tilt - qs, qs * 2, qs * 2); }
