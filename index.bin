@@ -8161,10 +8161,12 @@ function NanaLightbox(_refLB) {
 }
 
 // ── 💕 我们的小本本（Supabase 共享存储，双人互看）──────────────
-var NANA_VER = "v2026.8.2-376";
+var NANA_VER = "v2026.8.2-377";
 // 🌴 小屋皮肤：baker = 贝克街 221B（原来的样子）；sunset = 日落海滨霓虹（原创的配色和图案）。存在本机，「更多」里能切。
 // 预览：网址加 ?skin=sunset / ?skin=baker
 var NANA_SKIN = function () {
+  // 圣诞小屋是这个冬天的默认皮肤：每台手机自动换过去一次，之后手动选的不再动
+  try { if (localStorage.getItem("nana-skin-once") !== "santa26") { localStorage.setItem("nana-skin-once", "santa26"); localStorage.setItem("nana-skin", "santa"); } } catch (_) {}
   try { var q = (location.search || "").match(/[?&]skin=(\w+)/); if (q) return q[1] === "sunset" || q[1] === "santa" ? q[1] : "baker"; var sv = localStorage.getItem("nana-skin"); return sv === "sunset" || sv === "santa" ? sv : "baker"; } catch (_) { return "baker"; }
 };
 var nanaSkinSet = function (v) { try { localStorage.setItem("nana-skin", v === "sunset" || v === "santa" ? v : "baker"); } catch (_) {} try { window.dispatchEvent(new Event("nana-skin")); } catch (_) {} };
