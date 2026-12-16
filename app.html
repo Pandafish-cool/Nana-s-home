@@ -8165,9 +8165,9 @@ var NANA_VER = "v2026.8.2-375";
 // 🌴 小屋皮肤：baker = 贝克街 221B（原来的样子）；sunset = 日落海滨霓虹（原创的配色和图案）。存在本机，「更多」里能切。
 // 预览：网址加 ?skin=sunset / ?skin=baker
 var NANA_SKIN = function () {
-  try { var q = (location.search || "").match(/[?&]skin=(\w+)/); if (q) return q[1] === "sunset" ? "sunset" : "baker"; return localStorage.getItem("nana-skin") === "sunset" ? "sunset" : "baker"; } catch (_) { return "baker"; }
+  try { var q = (location.search || "").match(/[?&]skin=(\w+)/); if (q) return q[1] === "sunset" || q[1] === "santa" ? q[1] : "baker"; var sv = localStorage.getItem("nana-skin"); return sv === "sunset" || sv === "santa" ? sv : "baker"; } catch (_) { return "baker"; }
 };
-var nanaSkinSet = function (v) { try { localStorage.setItem("nana-skin", v === "sunset" ? "sunset" : "baker"); } catch (_) {} try { window.dispatchEvent(new Event("nana-skin")); } catch (_) {} };
+var nanaSkinSet = function (v) { try { localStorage.setItem("nana-skin", v === "sunset" || v === "santa" ? v : "baker"); } catch (_) {} try { window.dispatchEvent(new Event("nana-skin")); } catch (_) {} };
 var NANA_SYNC = {
   url: "https://vwmipebmpicsjcccqcxs.supabase.co",
   key: "sb_publishable_vJHQBa2qc12NvnoRRwaa8g_h4pI75Wl"
@@ -26818,8 +26818,10 @@ function BottomNav(_ref135) {
     style: { textAlign: "center", fontSize: "0.56rem", color: "rgba(150,120,110,0.45)", margin: "10px 0 6px", fontWeight: 700 }
   }, "\uD83C\uDFE1 \u5C0F\u5C4B\u7248\u672C " + NANA_VER + (function () { try { return " · 返航" + (localStorage.getItem("nana-voyage-seen") === "2" ? "已看" : "未看") + " · home=" + (localStorage.getItem("nana-home") || "自动") + " · " + (localStorage.getItem("nana-author") || "?"); } catch (_) { return ""; } })()),
   /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", margin: "0 0 8px" } },
-    /*#__PURE__*/React.createElement("button", { "data-k": "skinswitch", onClick: function () { nanaSkinSet(NANA_SKIN() === "sunset" ? "baker" : "sunset"); try { window.dispatchEvent(new Event("nana-upd")); } catch (_) {} }, style: { border: "1px solid rgba(150,120,110,0.35)", background: "rgba(255,255,255,0.8)", color: "#8a6a64", borderRadius: 999, padding: "5px 14px", fontFamily: "inherit", fontSize: "0.66rem", fontWeight: 800, cursor: "pointer" } },
-      NANA_SKIN() === "sunset" ? "🏠 换回贝克街 221B" : "🌴 换成日落海滨")),
+    /*#__PURE__*/React.createElement("button", { "data-k": "skinswitch", onClick: function () { nanaSkinSet(NANA_SKIN() === "baker" ? "sunset" : "baker"); try { window.dispatchEvent(new Event("nana-upd")); } catch (_) {} }, style: { border: "1px solid rgba(150,120,110,0.35)", background: "rgba(255,255,255,0.8)", color: "#8a6a64", borderRadius: 999, padding: "5px 14px", fontFamily: "inherit", fontSize: "0.66rem", fontWeight: 800, cursor: "pointer" } },
+      NANA_SKIN() === "baker" ? "🌴 换成日落海滨" : "🏠 换回贝克街 221B"),
+    /*#__PURE__*/React.createElement("button", { "data-k": "skinswitch2", onClick: function () { nanaSkinSet(NANA_SKIN() === "santa" ? "sunset" : "santa"); try { window.dispatchEvent(new Event("nana-upd")); } catch (_) {} }, style: { border: "1px solid rgba(150,120,110,0.35)", background: "rgba(255,255,255,0.8)", color: "#8a6a64", borderRadius: 999, padding: "5px 14px", fontFamily: "inherit", fontSize: "0.66rem", fontWeight: 800, cursor: "pointer", marginLeft: 8 } },
+      NANA_SKIN() === "santa" ? "🌴 换成日落海滨" : "🎅 换成圣诞小屋")),
   /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", fontSize: "0.56rem", color: "rgba(150,120,110,0.6)", margin: "0 0 8px", fontWeight: 700, lineHeight: 1.6, padding: "0 16px" } },
     nanaUpdLine(), " ",
     /*#__PURE__*/React.createElement("button", { onClick: function () { try { window.nanaCheckUpdate(); } catch (_) {} }, style: { border: "1px solid rgba(150,120,110,0.35)", background: "rgba(255,255,255,0.7)", color: "#8a6a64", borderRadius: 999, padding: "3px 10px", fontFamily: "inherit", fontSize: "0.56rem", fontWeight: 800, cursor: "pointer", marginLeft: 4, verticalAlign: "middle" } },
@@ -26831,9 +26833,9 @@ function BottomNav(_ref135) {
       transform: "translateX(-50%)",
       width: "100%",
       maxWidth: navW > 600 ? "none" : 600,
-      background: navSkin === "sunset" ? "linear-gradient(180deg, rgba(255,236,242,0.94), rgba(255,218,214,0.94))" : "rgba(255,248,247,0.90)",
+      background: navSkin === "sunset" ? "linear-gradient(180deg, rgba(255,236,242,0.94), rgba(255,218,214,0.94))" : navSkin === "santa" ? "linear-gradient(180deg, rgba(255,251,248,0.95), rgba(255,230,226,0.95))" : "rgba(255,248,247,0.90)",
       backdropFilter: "blur(20px)",
-      borderTop: navSkin === "sunset" ? "1.5px solid rgba(255,130,185,0.6)" : "1px solid rgba(213,194,196,0.4)",
+      borderTop: navSkin === "sunset" ? "1.5px solid rgba(255,130,185,0.6)" : navSkin === "santa" ? "1.5px solid rgba(214,51,47,0.5)" : "1px solid rgba(213,194,196,0.4)",
       display: "flex",
       alignItems: "stretch",
       zIndex: 100,
@@ -28642,6 +28644,7 @@ function BakerFacade(_refBF) {
   var _skn = useState(NANA_SKIN); var skin = _skn[0], setSkin = _skn[1];
   useEffect(function () { var on = function () { setSkin(NANA_SKIN()); }; window.addEventListener("nana-skin", on); return function () { window.removeEventListener("nana-skin", on); }; }, []);
   var SUN = skin === "sunset";
+  var XMS = skin === "santa";   // 圣诞老人的小屋：在贝克街的房子上改
   var XD = nanaXmasDay();
   var _xg = useState(false); var giftView = _xg[0], setGiftView = _xg[1];
   var _xgm = useState(""); var giftMsg = _xgm[0], setGiftMsg = _xgm[1];
@@ -28774,6 +28777,8 @@ function BakerFacade(_refBF) {
   var skyText = isNight || isDusk || isDawn ? BK_CREAM : "#4a3f44";
   // 日落皮肤：天一直是晚霞——上面紫，中间玫红，贴着地平线是橘；夜里整体压深
   if (SUN) { sky = isNight ? ["#170a36", "#4a1a70", "#b23a86"] : ["#3a1c78", "#c9458f", "#ffb07a"]; skyText = BK_CREAM; }
+  // 圣诞小屋：冬天的天——白天是淡淡的冰蓝，傍晚粉紫，夜里深蓝
+  if (XMS) { sky = isNight ? ["#0c1838", "#1d3568", "#4d67a6"] : isDusk ? ["#3d4486", "#a878b4", "#f6c4b8"] : isDawn ? ["#5a6aa8", "#c4b0d6", "#fbe0d2"] : ["#bcdcf4", "#dcedfa", "#f4faff"]; skyText = isNight || isDusk || isDawn ? BK_CREAM : "#3f5878"; }
   var justHome = (function () { try { return ldBackHome() && now < new Date("2026-10-03T00:00:00+08:00"); } catch (_) { return false; } })();
   // 下面那句每次打开、每次切回小屋都换一句
   var _fs = useState(function () { return Math.random(); }); var funSeed = _fs[0], setFunSeed = _fs[1];
@@ -29131,6 +29136,88 @@ function BakerFacade(_refBF) {
   var roofDeck = !SUN ? null : h("g", { "data-k": "roofdeck", style: { pointerEvents: "none" } },
     h("path", { d: "M279 70 L283 60 L287 70 M283 60 V70", fill: "none", stroke: "#8a6a48", strokeWidth: 0.9, strokeLinecap: "round" }),
     h("g", { transform: "rotate(-32 283 59)" }, h("rect", { x: 275, y: 56.6, width: 17, height: 4.4, rx: 1.4, fill: "#3f5f78" }), h("rect", { x: 288.6, y: 55.8, width: 3.6, height: 6, rx: 1, fill: "#d8b784" }), h("rect", { x: 273, y: 57.6, width: 3, height: 2.4, rx: 0.8, fill: "#2f4a60" })));
+  // ── 圣诞老人的小屋：几块盖在贝克街房子上的东西
+  // 帽身：画在二楼的窗、路牌后面。烟囱在帽身后面露出一截
+  var santaHat = !XMS ? null : h("g", { "data-k": "santahat", style: { pointerEvents: "none" } },
+    h("defs", null, h("pattern", { id: "xmCane", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(40)" }, h("rect", { width: 6, height: 6, fill: "#ffffff" }), h("rect", { width: 6, height: 2.8, fill: "#e0352c" })),
+      h("linearGradient", { id: "xmHat", x1: "0", y1: "0", x2: "1", y2: "1" }, h("stop", { offset: "0%", stopColor: "#e8463f" }), h("stop", { offset: "60%", stopColor: "#d6332f" }), h("stop", { offset: "100%", stopColor: "#bf2826" }))),
+    // 烟囱：红砖、顶上一层雪，里面露出一双靴子，冒着爱心
+    h("g", null,
+      [0, 1, 2].map(function (i) { return h("text", { key: "xsm" + i, x: 297, y: 34, textAnchor: "middle", fontSize: 8, fill: "#ffb3c4", opacity: 0.85, style: { transformOrigin: "297px 30px", animation: "bkSmoke 3.6s linear " + (i * 1.2) + "s infinite" } }, "♥"); }),
+      h("g", { style: { transformOrigin: "297px 56px", animation: "bfSwing 2.6s ease-in-out infinite" } }, h("rect", { x: 288.6, y: 47, width: 7, height: 9, fill: "#d6332f" }), h("rect", { x: 298.4, y: 47, width: 7, height: 9, fill: "#d6332f" }),
+        h("path", { d: "M288 48 V38 Q288 34 292 34 H296 V48 Z M298 48 V34 H302 Q306 34 306 38 V48 Z", fill: "#2a2228" }), h("path", { d: "M288 38 Q282.6 37 283 33 Q286 31 291 34 Z M306 38 Q311.4 37 311 33 Q308 31 303 34 Z", fill: "#2a2228" }),
+        h("rect", { x: 286.8, y: 45, width: 10.4, height: 4.2, rx: 2.1, fill: "#ffffff" }), h("rect", { x: 296.8, y: 45, width: 10.4, height: 4.2, rx: 2.1, fill: "#ffffff" })),
+      h("rect", { x: 284, y: 58, width: 26, height: 62, fill: "#c2553f" }), [66, 74, 82, 90, 98].map(function (y, i) { return h("path", { key: "cb" + i, d: "M284 " + y + " H310 M" + (i % 2 ? 292 : 300) + " " + (y - 8) + " V" + y, stroke: "#e8b8a6", strokeWidth: 0.8, fill: "none" }); }),
+      h("rect", { x: 280, y: 52, width: 34, height: 9, rx: 4.5, fill: "#ffffff" })),
+    // 帽尖：歪到右边，尾巴上挂一个会晃的绒球
+    h("path", { d: "M166 32 C180 4 224 -2 248 18 C258 26 264 38 264 50 C252 38 236 33 220 35 C206 37 196 34 188 28 Z", fill: "#c22a28" }),
+    h("g", { style: { transformOrigin: "264px 46px", animation: "bfSwing 4.4s ease-in-out infinite" } }, [[265, 56, 11], [256, 51, 5.4], [274, 51, 5.4], [258, 63, 5.4], [272, 63, 5.4]].map(function (c, i) { return h("circle", { key: "pp" + i, cx: c[0], cy: c[1], r: c[2], fill: "#ffffff" }); }), h("circle", { cx: 261.4, cy: 52.4, r: 3.2, fill: "#eef3f9" })),
+    // 帽身
+    h("path", { d: "M4 216 C24 150 44 100 96 72 C128 54 150 42 168 30 C178 23 190 22 198 28 C214 40 236 54 264 72 C316 100 336 150 356 216 Z", fill: "url(#xmHat)" }),
+    h("path", { d: "M40 150 C58 112 84 90 118 72 C140 60 158 50 172 40", fill: "none", stroke: "#f47a70", strokeWidth: 3, strokeLinecap: "round", opacity: 0.55 }),
+    h("path", { d: "M220 35 C236 33 252 38 264 50", fill: "none", stroke: "#a82220", strokeWidth: 1.2, opacity: 0.6 }),
+    // 帽身上一圈白色的缝线
+    h("path", { d: "M22 196 C40 148 58 110 104 84 C134 68 154 56 172 44 C180 39 188 38 194 42 C210 54 232 68 256 82 C302 110 320 148 338 196", fill: "none", stroke: "#ffffff", strokeWidth: 1.2, strokeDasharray: "1 5", strokeLinecap: "round", opacity: 0.75 }),
+    // 帽顶的小圆窗，上面一小枝冬青
+    h("circle", { cx: 180, cy: 80, r: 13, fill: "#ffffff" }), h("circle", { cx: 180, cy: 80, r: 10, fill: lit && !dimAll ? "url(#bfWarm)" : (isNight ? "url(#bfNight)" : "url(#bfDay)") }),
+    h("path", { d: "M170 80 H190 M180 70 V90", stroke: "#ffffff", strokeWidth: 1.4 }),
+    h("path", { d: "M180 66 q-7 -5 -10 0 q4 3 10 0 Z M180 66 q7 -5 10 0 q-4 3 -10 0 Z", fill: "#2f8a5a" }), h("circle", { cx: 180, cy: 66.4, r: 1.6, fill: "#e0352c" }),
+    // 两扇窗：圆圆的雪檐 + 绿色百叶窗（中间一颗小白心）
+    [68, 236].map(function (x, i) { return h("g", { key: "xw" + i },
+      [x - 13, x + 57].map(function (sx, j) { return h("g", { key: "sh" + j }, h("rect", { x: sx, y: 113, width: 12, height: 76, rx: 2, fill: "#2f8a5a", stroke: "#1c5c3e", strokeWidth: 0.8 }), [122, 131, 140, 166, 175].map(function (y) { return h("rect", { key: "sl" + y, x: sx + 2, y: y, width: 8, height: 1.2, rx: 0.6, fill: "#1c5c3e", opacity: 0.6 }); }), h("path", { d: "M" + (sx + 6) + " 152.4 c-1.6 -3 -5.2 -0.8 -3.2 2 l3.2 3.2 l3.2 -3.2 c2 -2.8 -1.6 -5 -3.2 -2 Z", fill: "#ffffff" })); }),
+      h("path", { d: "M" + (x - 8) + " 112 Q" + (x - 6) + " 101 " + (x + 8) + " 102 Q" + (x + 28) + " 93 " + (x + 48) + " 102 Q" + (x + 62) + " 101 " + (x + 64) + " 112 Z", fill: "#ffffff" }), h("path", { d: "M" + (x - 6) + " 112.6 H" + (x + 62), stroke: "rgba(90,110,150,0.2)", strokeWidth: 1.2 })); }));
+  // 帽檐：一圈圆滚滚的白毛，盖在二楼和一楼之间；一楼的墙角是两根拐杖糖
+  var santaBrim = !XMS ? null : h("g", { "data-k": "santabrim", style: { pointerEvents: "none" } },
+    h("rect", { x: 30, y: 223, width: 300, height: 118, fill: "none", stroke: "#ead9cc", strokeWidth: 1.6 }),
+    [[29.5, 0], [323.5, 1]].map(function (q) { return h("rect", { key: "cn" + q[1], x: q[0], y: 222, width: 7, height: 119, rx: 3.5, fill: "url(#xmCane)", stroke: "#e9d6d2", strokeWidth: 0.5 }); }),
+    h("rect", { x: 30, y: 333, width: 300, height: 8, fill: "#d6332f", opacity: 0.9 }), h("rect", { x: 30, y: 332, width: 300, height: 1.4, fill: "#ffffff" }),
+    h("rect", { x: -4, y: 207, width: 368, height: 16, rx: 8, fill: "#ffffff" }),
+    Array.apply(null, Array(22)).map(function (_, i) { return h("circle", { key: "bt" + i, cx: 2 + i * 17, cy: 208.4 + (i % 2) * 1.4, r: 7.4 + (i % 3) * 0.7, fill: "#ffffff" }); }),
+    Array.apply(null, Array(21)).map(function (_, i) { return h("circle", { key: "bb" + i, cx: 10.5 + i * 17, cy: 222.4, r: 4.8, fill: "#ffffff" }); }),
+    h("path", { d: "M10 226.4 H350", stroke: "rgba(90,110,150,0.2)", strokeWidth: 1.8, strokeLinecap: "round" }),
+    [158, 172, 262, 284, 304].map(function (x, i) { var hgt = 5 + (i * 7) % 5; return h("path", { key: "icl" + i, d: "M" + (x - 2) + " 226 L" + x + " " + (226 + hgt) + " L" + (x + 2) + " 226 Z", fill: "#eaf4fc" }); }));
+  // 拱门：白色的门框、一圈拐杖糖条纹、墨绿的门洞
+  var santaDoor = !XMS ? null : h("g", { "data-k": "santadoor", style: { pointerEvents: "none" } },
+    h("path", { d: "M174 341 V284 A46 46 0 0 1 266 284 V341 Z", fill: "#ffffff", stroke: "#ead9cc", strokeWidth: 1 }),
+    h("path", { d: "M180.5 341 V284 A39.5 39.5 0 0 1 259.5 284 V341", fill: "none", stroke: "url(#xmCane)", strokeWidth: 6 }),
+    h("path", { d: "M188 341 V282 A32 32 0 0 1 252 282 V341 Z", fill: "#174a32" }),
+    h("path", { d: "M220 236.4 l1.9 4 l4.4 0.5 l-3.3 3 l0.9 4.4 l-3.9 -2.2 l-3.9 2.2 l0.9 -4.4 l-3.3 -3 l4.4 -0.5 Z", fill: "#ffd84a", stroke: "#f2b81e", strokeWidth: 0.5, style: lit ? { filter: "drop-shadow(0 0 3px rgba(255,220,100,0.95))" } : null }));
+  // 地上：路沿的雪堆、河面的冰纹、一直下的雪；没有饭车的时候路边停着雪橇和驯鹿
+  var santaGround = !XMS ? null : h("g", { "data-k": "santaground", style: { pointerEvents: "none" } },
+    h("path", { d: "M-700 356 " + Array.apply(null, Array(60)).map(function (_, i) { var x = -700 + i * 36; return "Q" + (x + 9) + " " + (350 - (i % 3) * 1.4) + " " + (x + 18) + " 354 T" + (x + 36) + " 356"; }).join(" ") + " V353 H-700 Z", fill: "#ffffff" }),
+    [[-20, 371, 20], [148, 372.5, 13], [330, 372, 17], [392, 371.5, 14]].map(function (p, i) { return h("ellipse", { key: "sp" + i, cx: p[0], cy: p[1], rx: p[2], ry: 4.2, fill: "#ffffff" }); }),
+    [[20, 392, 46], [120, 404, 34], [236, 396, 52], [330, 408, 30], [-60, 406, 40], [420, 394, 44]].map(function (p, i) { return h("path", { key: "ic" + i, d: "M" + p[0] + " " + p[1] + " h" + p[2], stroke: "rgba(255,255,255,0.75)", strokeWidth: 1.4, strokeLinecap: "round" }); }),
+    fzTruck ? null : h("g", { "data-k": "sleigh" },
+      h("ellipse", { cx: 78, cy: 373.4, rx: 46, ry: 2.2, fill: "rgba(60,90,130,0.2)" }),
+      // 雪橇：红色车身、金色滑板，后面一袋礼物
+      h("path", { d: "M36 372 Q30 372 30 366 M36 372 H74 Q80 372 81 367", fill: "none", stroke: "url(#bfBrass)", strokeWidth: 1.8, strokeLinecap: "round" }),
+      h("path", { d: "M42 372 V367 M66 372 V367", stroke: "url(#bfBrass)", strokeWidth: 1.4 }),
+      h("path", { d: "M36 353 Q34 367 46 367 H72 Q79 367 78 358 Q70 362 62 358 Q58 349 48 350 Q41 350 36 353 Z", fill: "#d6332f" }), h("path", { d: "M38 356 Q44 352 52 353", fill: "none", stroke: "#ffd98a", strokeWidth: 1.1, strokeLinecap: "round" }),
+      h("path", { d: "M42 351 Q39 340 47 338 Q55 337 55 348 Q49 347 42 351 Z", fill: "#b98a52" }), h("rect", { x: 45.4, y: 336, width: 5.4, height: 2.6, rx: 1.2, fill: "#e0352c" }),
+      h("rect", { x: 54, y: 346, width: 6.4, height: 5.6, rx: 0.8, fill: "#2f8a5a" }), h("rect", { x: 56.6, y: 346, width: 1.2, height: 5.6, fill: "#ffd98a" }),
+      h("path", { d: "M78 360 Q86 356 94 358", fill: "none", stroke: "#8a5a34", strokeWidth: 0.8 }),
+      // 驯鹿：圆圆的身子，红鼻子会亮
+      h("g", { style: { transformOrigin: "104px 372px", animation: "bfFloat 3.4s ease-in-out infinite" } },
+        h("path", { d: "M96 372 V364 M101 372 V365 M109 372 V365 M114 372 V364", stroke: "#8a5a34", strokeWidth: 2.2, strokeLinecap: "round" }),
+        h("ellipse", { cx: 105, cy: 360, rx: 11, ry: 6.6, fill: "#b07a48" }), h("ellipse", { cx: 104, cy: 362.6, rx: 7, ry: 3, fill: "#d9b48a" }),
+        h("path", { d: "M94 358 q-3 -2 -2.6 -5", fill: "none", stroke: "#b07a48", strokeWidth: 2, strokeLinecap: "round" }),
+        h("path", { d: "M113 357 Q114 350 117 347", fill: "none", stroke: "#b07a48", strokeWidth: 4.6, strokeLinecap: "round" }),
+        h("ellipse", { cx: 120, cy: 345, rx: 6, ry: 5, fill: "#b07a48" }), h("ellipse", { cx: 124.4, cy: 346.6, rx: 3.4, ry: 2.8, fill: "#d9b48a" }),
+        h("path", { d: "M116 341 l-2.6 -3.4 M118 340 q-1 -5 -4 -7 M117.4 336 l-3.4 -0.6 M121 340 q1 -5 4 -7 M122.2 336 l3.6 -1 M123 341 l2.8 -3", fill: "none", stroke: "#7a4a28", strokeWidth: 1.1, strokeLinecap: "round" }),
+        h("circle", { cx: 121.4, cy: 343.8, r: 0.9, fill: "#2a2228" }),
+        h("circle", { cx: 127.2, cy: 346, r: 1.9, fill: "#ff3b30", style: { filter: "drop-shadow(0 0 3px rgba(255,80,60,0.95))", animation: "bkLamp 1.8s ease-in-out infinite" } }),
+        h("path", { d: "M113.4 352.4 q3 2.4 6.6 0.6", fill: "none", stroke: "#e0352c", strokeWidth: 1.8, strokeLinecap: "round" }), h("circle", { cx: 116.4, cy: 354.6, r: 1.3, fill: "#ffd98a" }))),
+    // 雪
+    Array.apply(null, Array(22)).map(function (_, i) { var x = -20 + (i * 53) % 400, r = 1 + (i % 3) * 0.55; return h("circle", { key: "sf" + i, cx: x, cy: -8, r: r, fill: "#ffffff", opacity: 0.9, style: { animation: "bfSnowFall " + (8 + (i % 5) * 1.6) + "s linear " + (-(i * 1.37) % 12) + "s infinite" } }); }));
+  // 宽屏时房子两边：落着雪的松树，左边多一个雪人
+  var santaSide = !(XMS && SIDE >= 18) ? null : (function () {
+    var W0 = barOn ? 429 : 353, LC = (7 - SIDE + 28) / 2, RC = (332 + W0 + SIDE) / 2, out = [];
+    var pine = function (x, y, k, key) { return h("g", { key: key, transform: "translate(" + x + " " + y + ") scale(" + k + ")" }, h("rect", { x: -2, y: 0, width: 4, height: 8, fill: "#6a4a32" }), h("path", { d: "M0 -40 L11 -24 H6 L15 -10 H9 L19 4 H-19 L-9 -10 H-15 L-6 -24 H-11 Z", fill: "#2a7d5c" }), h("path", { d: "M0 -40 L5.6 -31.6 Q0 -29 -5.6 -31.6 Z M-9.6 -21.6 Q0 -27 9.6 -21.6 L6 -24 H-6 Z M-12.6 -7.2 Q0 -14 12.6 -7.2 L9 -10 H-9 Z", fill: "#ffffff" })); };
+    out.push(pine(LC - 8, 344, 1.25, "sp1"), pine(LC + 12, 346, 0.85, "sp2"));
+    if (!barOn) out.push(pine(RC + 8, 344, 1.3, "sp3"), pine(RC - 12, 346, 0.9, "sp4"));
+    if (SIDE >= 40) out.push(h("g", { key: "ssm", transform: "translate(" + (LC - 22) + " 340)" }, h("circle", { cx: 0, cy: 0, r: 9, fill: "#ffffff", stroke: "#cfe2f7", strokeWidth: 0.8 }), h("circle", { cx: 0, cy: -12.4, r: 6.2, fill: "#ffffff", stroke: "#cfe2f7", strokeWidth: 0.8 }), h("path", { d: "M-6 -8.4 Q0 -5.4 6 -8.4", fill: "none", stroke: "#e0352c", strokeWidth: 2.4, strokeLinecap: "round" }), h("circle", { cx: -2.2, cy: -13.6, r: 0.8, fill: "#2a2228" }), h("circle", { cx: 2.2, cy: -13.6, r: 0.8, fill: "#2a2228" }), h("path", { d: "M0 -12 L5 -11 L0 -10.2 Z", fill: "#ff9a3c" })));
+    return h("g", { "data-k": "santaside", style: { pointerEvents: "none" } }, out);
+  })();
   var building = h("svg", { viewBox: barOn ? "7 0 422 420" : "7 0 346 420", style: { width: "100%", display: "block", overflow: "visible" } },
     h("defs", null,
       h("linearGradient", { id: "bfWarm", x1: "0", y1: "0", x2: "0", y2: "1" }, h("stop", { offset: "0%", stopColor: "#ffe9b8" }), h("stop", { offset: "100%", stopColor: "#f0b65e" })),
@@ -29198,13 +29285,13 @@ function BakerFacade(_refBF) {
       [271, 278, 285, 319, 326, 333].map(function (xx, i) { return h("rect", { key: "ow" + i, x: xx, y: 21, width: 2.2, height: 4, rx: 1.1, fill: lit ? "#ffe9a8" : "#c9d6e2" }); }),
       h("rect", { x: 299.6, y: 21, width: 4.8, height: 5.5, rx: 2.4, fill: lit ? "#ffe9a8" : "#b9c8d6" })),
       h("g", { transform: "translate(12 216) scale(1 1)", style: { transformOrigin: "0 0" } }, h("path", { d: "M0 0 C2 -50 -6 -110 8 -168", fill: "none", stroke: "#2a0f4a", strokeWidth: 5, strokeLinecap: "round" }), ["M8 -168 C-12 -186 -36 -184 -52 -166 C-34 -174 -14 -172 8 -168 Z","M8 -168 C-6 -196 -30 -206 -50 -198 C-30 -196 -10 -186 8 -168 Z","M8 -168 C10 -198 28 -214 48 -212 C30 -204 16 -190 8 -168 Z","M8 -168 C28 -188 54 -188 68 -172 C50 -178 30 -176 8 -168 Z","M8 -168 C30 -170 50 -158 58 -140 C44 -152 26 -160 8 -168 Z","M8 -168 C-10 -166 -30 -152 -36 -134 C-24 -148 -8 -158 8 -168 Z"].map(function (d, i) { return h("path", { key: i, d: d, fill: "#2a0f4a" }); }))) : null,
-    sideFx,
+    sideFx, santaSide,
     // 烟囱 + 烟囱管帽 + 烟
-    SUN ? null : [44, 294].map(function (cx, i) { return h("g", { key: "ch" + i },
+    SUN || XMS ? null : [44, 294].map(function (cx, i) { return h("g", { key: "ch" + i },
       h("rect", { x: cx, y: 26, width: 24, height: 50, fill: wallFill }), h("rect", { x: cx - 2.5, y: 22, width: 29, height: 3.4, fill: "#ece6da" }), h("rect", { x: cx - 1.5, y: 25.4, width: 27, height: 2.2, fill: "#d8d0c0" }),
       [cx + 3.5, cx + 13.5].map(function (px, j) { return h("g", { key: "pt" + j }, h("path", { d: "M" + px + " 22 l0.8 -8 h5.4 l0.8 8 Z", fill: "#b5653f" }), h("rect", { x: px - 0.3, y: 12.4, width: 7.6, height: 2, rx: 0.6, fill: "#a2552f" })); })); }),
-    SUN ? null : [0, 1, 2].map(function (i) { return h("text", { key: "sm" + i, x: 311, y: 14, textAnchor: "middle", fontSize: 8, fill: "#f0a0b0", opacity: 0.8, style: { transformOrigin: "311px 10px", animation: "bkSmoke 3.6s linear " + (i * 1.2) + "s infinite" } }, "♥"); }),
-    SUN ? null : h("text", { x: 56, y: 10, textAnchor: "middle", fontSize: 11 }, "🕊️"),
+    SUN || XMS ? null : [0, 1, 2].map(function (i) { return h("text", { key: "sm" + i, x: 311, y: 14, textAnchor: "middle", fontSize: 8, fill: "#f0a0b0", opacity: 0.8, style: { transformOrigin: "311px 10px", animation: "bkSmoke 3.6s linear " + (i * 1.2) + "s infinite" } }, "♥"); }),
+    SUN || XMS ? null : h("text", { x: 56, y: 10, textAnchor: "middle", fontSize: 11 }, "🕊️"),
     // 屋顶：石板坡 + 老虎窗（?roof=flat 时换成平顶女儿墙 + 三角山花，方便对比）
     SUN ? h("g", null,
       // 顶层的玻璃小屋：落地玻璃 + 细窗框，上面一片薄薄的出挑屋顶板
@@ -29226,7 +29313,7 @@ function BakerFacade(_refBF) {
     h("ellipse", { cx: 180, cy: 41.5, rx: 13.5, ry: 10.5, fill: "#f8f4ec", stroke: "#d8cdb6", strokeWidth: 0.6 }),
     h("ellipse", { cx: 180, cy: 41.5, rx: 10.5, ry: 8, fill: lit && !dimAll ? "url(#bfWarm)" : (isNight ? "url(#bfNight)" : "url(#bfDay)") }),
     h("line", { x1: 169.5, y1: 41.5, x2: 190.5, y2: 41.5, stroke: "#f8f4ec", strokeWidth: 1 }), h("line", { x1: 180, y1: 33.5, x2: 180, y2: 49.5, stroke: "#f8f4ec", strokeWidth: 1 })
-    ) : h("g", null,
+    ) : XMS ? null : h("g", null,
       h("polygon", { points: "30,74 180,36 330,74", fill: "url(#bfSlate)" }),
       h("polygon", { points: "30,74 180,36 330,74", fill: "none", stroke: "#3b434c", strokeWidth: 2 }),
       h("rect", { x: 152, y: 44, width: 56, height: 32, fill: "#f4efe5" }),
@@ -29239,11 +29326,12 @@ function BakerFacade(_refBF) {
       h("text", { x: 180, y: 26, textAnchor: "middle", fontSize: 18, fontStyle: "italic", fontWeight: "bold", fill: "#ffd3ec", fontFamily: "'Caveat','Brush Script MT',cursive", style: { filter: "drop-shadow(0 0 2px #ff5fc8) drop-shadow(0 0 6px #ff3fb0)" } }, "Nana's"),
       h("path", { d: "M222 12 l1.6 3.4 3.6 0.4 -2.7 2.4 0.8 3.6 -3.3 -1.9 -3.3 1.9 0.8 -3.6 -2.7 -2.4 3.6 -0.4 Z", fill: "#fff2a8", transform: "translate(-2 0) scale(0.75)", style: { transformOrigin: "222px 16px", filter: "drop-shadow(0 0 3px #ffd84a)" } })) : null,
     // 檐口：奶白石带 + 齿饰
-    h("rect", { x: 24, y: 74, width: 312, height: 10, fill: SUN ? "#fff6f2" : "#e9e2d2" }), SUN ? h("rect", { x: 24, y: 82.2, width: 312, height: 1.8, fill: "#c9a27a" }) : null,
-    h("rect", { x: 24, y: 84, width: 312, height: 3, fill: "rgba(0,0,0,0.28)" }),
+    XMS ? null : h("rect", { x: 24, y: 74, width: 312, height: 10, fill: SUN ? "#fff6f2" : "#e9e2d2" }), SUN ? h("rect", { x: 24, y: 82.2, width: 312, height: 1.8, fill: "#c9a27a" }) : null,
+    XMS ? null : h("rect", { x: 24, y: 84, width: 312, height: 3, fill: "rgba(0,0,0,0.28)" }),
+    santaHat,
     // 上层：砖墙 + 两扇高窗 + 花箱
-    h("rect", { x: 30, y: 91, width: 300, height: 122, fill: wallFill }), wallPainted ? h("rect", { x: 30, y: 91, width: 300, height: 122, fill: "url(#bfRust2)" }) : null,
-    h("rect", { x: 30, y: 91, width: 7, height: 122, fill: SUN ? "#f6f3ee" : "#efe8da" }), h("rect", { x: 323, y: 91, width: 7, height: 122, fill: SUN ? "#f6f3ee" : "#efe8da" }),
+    XMS ? null : h("rect", { x: 30, y: 91, width: 300, height: 122, fill: wallFill }), wallPainted && !XMS ? h("rect", { x: 30, y: 91, width: 300, height: 122, fill: "url(#bfRust2)" }) : null,
+    XMS ? null : h("rect", { x: 30, y: 91, width: 7, height: 122, fill: SUN ? "#f6f3ee" : "#efe8da" }), XMS ? null : h("rect", { x: 323, y: 91, width: 7, height: 122, fill: SUN ? "#f6f3ee" : "#efe8da" }),
     // 日落皮肤：两扇窗之间是一整面竖条木格栅
     SUN ? h("g", null, h("rect", { x: 133, y: 91, width: 94, height: 122, fill: "url(#bfSlat)" }), h("rect", { x: 133, y: 91, width: 94, height: 122, fill: "none", stroke: "#8f6540", strokeWidth: 0.8 })) : null,
     win(68, 112, 56, 78, lit && !dimAll, "u0", h("g", null,
@@ -29260,7 +29348,7 @@ function BakerFacade(_refBF) {
     SUN ? [68, 236].map(function (x) { return h("g", { key: "eb" + x },
       // 窗楣换成一道平的「眉毛」遮阳板
       h("rect", { x: x - 11, y: 102.4, width: 78, height: 5, rx: 2.5, fill: "#fff6f2" }), h("rect", { x: x - 11, y: 106.2, width: 78, height: 1.6, rx: 0.8, fill: "#d8b784" }), h("rect", { x: x - 8, y: 108, width: 72, height: 1, fill: "rgba(0,0,0,0.12)" })); }) :
-    [68, 236].map(function (x) { return h("g", { key: "pd" + x },
+    XMS ? null : [68, 236].map(function (x) { return h("g", { key: "pd" + x },
       h("polygon", { points: (x - 9) + ",106 " + (x + 28) + ",95 " + (x + 65) + ",106", fill: "#f4efe5", stroke: "#d8cdb6", strokeWidth: 0.8 }),
       h("rect", { x: x - 10, y: 105.6, width: 76, height: 2.6, fill: "#efe8da" }), h("rect", { x: x - 10, y: 108.2, width: 76, height: 0.8, fill: "rgba(0,0,0,0.12)" })); }),
     // 日落皮肤：屋顶两角垂下来的三角梅，屋檐下一串暖色小灯泡
@@ -29307,13 +29395,14 @@ function BakerFacade(_refBF) {
       h("rect", { x: 163, y: 159, width: 34, height: 8.4, rx: 1.6, fill: "url(#bfBrass)", stroke: "#8a6a2a", strokeWidth: 0.4 }),
       h("text", { x: 180, y: 164.7, textAnchor: "middle", fontSize: 4.4, fontWeight: "bold", fill: "#3a2a10", fontFamily: "'PingFang SC',sans-serif" }, LD_BOOK + " →")),
     // 楼层线
-    h("rect", { x: 24, y: 213, width: 312, height: 8, fill: SUN ? "#fff6f2" : "#e9e2d2" }), SUN ? h("rect", { x: 24, y: 219.2, width: 312, height: 1.8, fill: "#d8b784" }) : null, h("rect", { x: 24, y: 221, width: 312, height: 2.5, fill: "rgba(0,0,0,0.28)" }),
+    XMS ? null : h("rect", { x: 24, y: 213, width: 312, height: 8, fill: SUN ? "#fff6f2" : "#e9e2d2" }), SUN ? h("rect", { x: 24, y: 219.2, width: 312, height: 1.8, fill: "#d8b784" }) : null, XMS ? null : h("rect", { x: 24, y: 221, width: 312, height: 2.5, fill: "rgba(0,0,0,0.28)" }),
     // 底层：灰白抹灰墙，一道道水平线
-    h("rect", { x: 30, y: 223, width: 300, height: 118, fill: SUN ? "url(#bfTrav)" : "url(#bfStucco)" }),
-    SUN ? null : h("rect", { x: 30, y: 223, width: 300, height: 118, fill: "url(#bfRust)" }),
-    h("rect", { x: 30, y: 91, width: 300, height: 250, fill: "none", stroke: "#d8cdb6", strokeWidth: 2 }),
+    h("rect", { x: 30, y: 223, width: 300, height: 118, fill: SUN ? "url(#bfTrav)" : (XMS ? "#fdf5ec" : "url(#bfStucco)") }),
+    SUN || XMS ? null : h("rect", { x: 30, y: 223, width: 300, height: 118, fill: "url(#bfRust)" }),
+    XMS ? null : h("rect", { x: 30, y: 91, width: 300, height: 250, fill: "none", stroke: "#d8cdb6", strokeWidth: 2 }),
+    santaBrim,
     // 左边墙角一枝攀援玫瑰
-    h("g", null,
+    XMS ? null : h("g", null,
       h("path", { d: "M36 212 q6 -22 -1 -44 q-5 -18 6 -36 q6 -12 18 -20", fill: "none", stroke: "#6d5640", strokeWidth: 1.2, strokeLinecap: "round" }),
       [[38, 200, 30], [34, 184, -30], [39, 166, 20], [36, 150, -25], [43, 134, 30], [50, 120, -10], [58, 113, 40]].map(function (l, i) { return h("ellipse", { key: "rl" + i, cx: l[0], cy: l[1], rx: 3.4, ry: 1.8, fill: i % 2 ? "#5f8c5d" : "#4f7a52", transform: "rotate(" + l[2] + " " + l[0] + " " + l[1] + ")" }); }),
       [[37, 176], [41, 142], [54, 116]].map(function (r, i) { return h("g", { key: "rs" + i }, h("circle", { cx: r[0], cy: r[1], r: 2.6, fill: "#b8323a" }), h("circle", { cx: r[0], cy: r[1], r: 1.4, fill: "#d24b52" }), h("circle", { cx: r[0] + 0.3, cy: r[1] - 0.3, r: 0.6, fill: "#e8767b" })); })),
@@ -29337,13 +29426,13 @@ function BakerFacade(_refBF) {
           h("radialGradient", { id: "nkFGlow" }, h("stop", { offset: "0%", stopColor: "#fff4d6", stopOpacity: 0.95 }), h("stop", { offset: "100%", stopColor: "#ffe2a8", stopOpacity: 0 })),
           h("clipPath", { id: "nkFClip" }, h("rect", { x: 40, y: 248, width: 100, height: 56 }))),
         // 条纹遮阳篷 + 店招
-        SUN ? h("g", null, h("rect", { x: 28, y: 226, width: 124, height: 4.6, rx: 0.8, fill: "#ffffff" }), h("rect", { x: 28, y: 230, width: 124, height: 1.4, fill: "#d8b784" }), h("rect", { x: 32, y: 231.4, width: 116, height: 2.4, fill: "rgba(0,0,0,0.14)" })) : h("rect", { x: 32, y: 225, width: 116, height: 4, rx: 1, fill: "#14171c" }),
-        SUN ? null : Array.apply(null, Array(8)).map(function (_, i) { var t0 = 40 + i * 100 / 8, t1 = t0 + 100 / 8, b0 = 33 + i * 114 / 8, b1 = b0 + 114 / 8; return h("polygon", { key: "aw" + i, points: t0 + ",229 " + t1 + ",229 " + b1 + ",241 " + b0 + ",241", fill: i % 2 ? "#f4ecdc" : "#23443a" }); }),
-        SUN ? null : Array.apply(null, Array(8)).map(function (_, i) { var b0 = 33 + i * 114 / 8, r = 114 / 16; return h("path", { key: "as" + i, d: "M" + b0 + " 241 a" + r + " " + (r * 0.6) + " 0 0 0 " + (2 * r) + " 0 Z", fill: i % 2 ? "#f4ecdc" : "#23443a" }); }),
+        SUN ? h("g", null, h("rect", { x: 28, y: 226, width: 124, height: 4.6, rx: 0.8, fill: "#ffffff" }), h("rect", { x: 28, y: 230, width: 124, height: 1.4, fill: "#d8b784" }), h("rect", { x: 32, y: 231.4, width: 116, height: 2.4, fill: "rgba(0,0,0,0.14)" })) : h("rect", { x: 32, y: 225, width: 116, height: 4, rx: 1, fill: XMS ? "#ffffff" : "#14171c" }),
+        SUN ? null : Array.apply(null, Array(8)).map(function (_, i) { var t0 = 40 + i * 100 / 8, t1 = t0 + 100 / 8, b0 = 33 + i * 114 / 8, b1 = b0 + 114 / 8; return h("polygon", { key: "aw" + i, points: t0 + ",229 " + t1 + ",229 " + b1 + ",241 " + b0 + ",241", fill: i % 2 ? (XMS ? "#ffffff" : "#f4ecdc") : (XMS ? "#d6332f" : "#23443a") }); }),
+        SUN ? null : Array.apply(null, Array(8)).map(function (_, i) { var b0 = 33 + i * 114 / 8, r = 114 / 16; return h("path", { key: "as" + i, d: "M" + b0 + " 241 a" + r + " " + (r * 0.6) + " 0 0 0 " + (2 * r) + " 0 Z", fill: i % 2 ? (XMS ? "#ffffff" : "#f4ecdc") : (XMS ? "#d6332f" : "#23443a") }); }),
         h("rect", { x: 63, y: SUN ? 233.4 : 230.5, width: 54, height: 8.5, rx: SUN ? 2.4 : 1.6, fill: SUN ? "#1f1430" : "#f6efe2", stroke: SUN ? "#5ff3ff" : "#c9a45a", strokeWidth: 0.6, style: SUN ? { filter: "drop-shadow(0 0 2px rgba(95,243,255,0.8))" } : null }),
-        h("text", { x: 90, y: SUN ? 239.7 : 236.8, textAnchor: "middle", fontSize: 5.4, fontWeight: "bold", fill: SUN ? "#ffd3ec" : "#23443a", fontFamily: "Georgia,serif", letterSpacing: 0.6, style: SUN ? { filter: "drop-shadow(0 0 1.5px #ff5fc8)" } : null }, "NANA'S NOOK"),
+        h("text", { x: 90, y: SUN ? 239.7 : 236.8, textAnchor: "middle", fontSize: 5.4, fontWeight: "bold", fill: SUN ? "#ffd3ec" : (XMS ? "#b8221e" : "#23443a"), fontFamily: "Georgia,serif", letterSpacing: 0.6, style: SUN ? { filter: "drop-shadow(0 0 1.5px #ff5fc8)" } : null }, "NANA'S NOOK"),
         // 深橄榄绿木窗框
-        h("rect", { x: 35, y: 243.5, width: 110, height: 65.5, rx: 1.5, fill: SUN ? "#f6f0e6" : "#23443a" }),
+        h("rect", { x: 35, y: 243.5, width: 110, height: 65.5, rx: XMS ? 7 : 1.5, fill: SUN ? "#f6f0e6" : (XMS ? "#d6332f" : "#23443a") }),
         SUN ? h("g", { clipPath: "url(#nkFClip)" },
           h("rect", { x: 36, y: 244, width: 108, height: 64, fill: dimAll ? "#2c3040" : "#f6f0e6" }),
           h("rect", { x: 36, y: 297, width: 108, height: 11, fill: dimAll ? "#242733" : "#dcc6a4" }), h("rect", { x: 36, y: 297, width: 108, height: 0.8, fill: "rgba(0,0,0,0.12)" }),
@@ -29440,11 +29529,11 @@ function BakerFacade(_refBF) {
       h("rect", { x: 180, y: 236, width: 80, height: 105, fill: SDOOR.rec }),
       [181.5, 251.5].map(function (xx, i) { return h("g", { key: "sd" + i }, h("rect", { x: xx, y: 237.5, width: 7, height: 103.5, fill: dimAll ? "#2a2f3a" : (lit || glowDoor) ? "url(#bfWarm)" : "#cfe3ee" }), h("rect", { x: xx, y: 237.5, width: 7, height: 103.5, fill: "none", stroke: "#d8b784", strokeWidth: 0.7 })); }),
       (lit || glowDoor) && !dimAll ? h("g", null, h("ellipse", { cx: 200, cy: 236, rx: 9, ry: 5, fill: "#ffe7ad", opacity: 0.55, style: { filter: "blur(2px)" } }), h("ellipse", { cx: 240, cy: 236, rx: 9, ry: 5, fill: "#ffe7ad", opacity: 0.55, style: { filter: "blur(2px)" } })) : null
-    ) : h("g", null,
+    ) : XMS ? santaDoor : h("g", null,
     h("rect", { x: 170, y: 234, width: 100, height: 12, fill: "#e9e2d2" }), h("rect", { x: 166, y: 230, width: 108, height: 5, fill: "#f2ece0" }), h("rect", { x: 170, y: 246, width: 100, height: 2.5, fill: "rgba(0,0,0,0.25)" }),
     h("rect", { x: 176, y: 248, width: 12, height: 93, fill: "#e9e2d2" }), h("rect", { x: 252, y: 248, width: 12, height: 93, fill: "#e9e2d2" }),
     h("rect", { x: 174, y: 248, width: 16, height: 6, fill: "#ddd5c3" }), h("rect", { x: 250, y: 248, width: 16, height: 6, fill: "#ddd5c3" })),
-    h("rect", { x: 188, y: 248, width: 64, height: 93, fill: SUN ? SDOOR.rec : "#121418" }),
+    h("rect", { x: 188, y: 248, width: 64, height: 93, fill: SUN ? SDOOR.rec : (XMS ? "none" : "#121418") }),
     // 日落皮肤：扇形气窗换成一整块长方形的玻璃亮子
     SUN ? h("g", { style: glowDoor ? { filter: "drop-shadow(0 0 8px rgba(255,220,140,0.95))" } : null }, sunDoor(238, 47, false)) : h("g", null,
     h("path", { d: "M191 282 a29 29 0 0 1 58 0 Z", fill: dimAll ? "#2a2f3a" : (lit || glowDoor) ? "url(#bfWarm)" : "#b8c6d2", style: glowDoor ? { filter: "drop-shadow(0 0 8px rgba(255,220,140,0.95))" } : null }),
@@ -29454,9 +29543,9 @@ function BakerFacade(_refBF) {
     // 门：黑漆门，六块门板、门环、信箱口、门把（221B 写在门口邮筒上）
     h("g", { onClick: goIn, style: { cursor: "pointer" } },
       h("g", { style: { transformOrigin: "191px 313px", transform: doorOpen ? "scaleX(0.1)" : "scaleX(1)", transition: "transform 0.55s cubic-bezier(.4,0,.2,1)" } },
-        h("rect", { x: 191, y: 285, width: 58, height: 56, fill: SUN ? SDOOR.fill : "#1a1d22", style: (knock || doorShake) ? { animation: "bkKnock 0.5s ease" } : null }),
+        h("rect", { x: 191, y: 285, width: 58, height: 56, fill: SUN ? SDOOR.fill : (XMS ? "#2a8256" : "#1a1d22"), style: (knock || doorShake) ? { animation: "bkKnock 0.5s ease" } : null }),
         SUN ? sunDoor(285, 56, true) : [[195, 289, 22, 12], [223, 289, 22, 12], [195, 305, 22, 14], [223, 305, 22, 14], [195, 323, 22, 14], [223, 323, 22, 14]].map(function (p, i) {
-          return h("g", { key: "pn" + i }, h("rect", { x: p[0], y: p[1], width: p[2], height: p[3], rx: 0.6, fill: "#22262d", stroke: "#0e1013", strokeWidth: 1 }), h("rect", { x: p[0] + 1.2, y: p[1] + 1.2, width: 1, height: p[3] - 2.4, fill: "rgba(255,255,255,0.09)" }));
+          return h("g", { key: "pn" + i }, h("rect", { x: p[0], y: p[1], width: p[2], height: p[3], rx: XMS ? 2 : 0.6, fill: XMS ? "#33966a" : "#22262d", stroke: XMS ? "#1c5c3e" : "#0e1013", strokeWidth: 1 }), h("rect", { x: p[0] + 1.2, y: p[1] + 1.2, width: 1, height: p[3] - 2.4, fill: "rgba(255,255,255,0.09)" }));
         }),
         h("g", holdProps(PG.knock),
           h("circle", { cx: 220, cy: 311, r: 6, fill: "rgba(0,0,0,0.01)" }),
@@ -29465,7 +29554,7 @@ function BakerFacade(_refBF) {
         h("circle", { cx: 243, cy: 314, r: 1.9, fill: "url(#bfBrass)" })),
       doorOpen ? h("rect", { x: 191, y: 285, width: 58, height: 56, fill: "url(#bfWarm)", opacity: 0.85 }) : null),
     // 门边挂灯（日落皮肤：换成一道细长的壁灯）
-    SUN ? null : h("g", null,
+    SUN || XMS ? null : h("g", null,
       h("rect", { x: 262, y: 234, width: 10, height: 2, fill: "#141821" }), h("rect", { x: 270, y: 234, width: 1.6, height: 8, fill: "#141821" }),
       h("polygon", { points: "266,242 276,242 278,246 264,246", fill: "#141821" }),
       h("rect", { x: 265, y: 246, width: 12, height: 14, rx: 1, fill: dimAll ? "#3a3f4a" : (lit || glowDoor) ? BK_WARM : "#cfd9e2", stroke: "#141821", strokeWidth: 1.2, style: (lit || glowDoor) && !dimAll ? { filter: "drop-shadow(0 0 7px rgba(255,220,140,0.95))", animation: "bkLamp 1.8s ease-in-out infinite" } : null }),
@@ -29506,8 +29595,8 @@ function BakerFacade(_refBF) {
       h("circle", { cx: px + 7, cy: 316, r: 7.2, fill: "#4f6e48" }), h("circle", { cx: px + 5, cy: 313.6, r: 3.6, fill: "#5f8256" }), h("circle", { cx: px + 9.4, cy: 318.4, r: 2.6, fill: "#46633f" }),
       h("rect", { x: px + 1, y: 330, width: 12, height: 12, fill: SUN ? "#ffffff" : "#1f2328" }), h("rect", { x: px, y: 328.5, width: 14, height: 2.5, fill: SUN ? "#f3ede3" : "#2c3238" }), h("rect", { x: px + 1, y: 340, width: 12, height: 2, fill: SUN ? "#e2d9cb" : "#16191d" })); }),
     // 栏杆：黑铁、金尖
-    [[30, 168], [270, 330]].map(function (seg, gi) { var out = []; for (var x = seg[0] + 5; x < seg[1]; x += 13) { out.push(h("rect", { key: "p" + x, x: x, y: 322, width: 1.5, height: 30, fill: SUN ? "#fbf7f0" : "#0a0c10" })); out.push(h("circle", { key: "q" + x, cx: x + 0.75, cy: 321, r: 1.4, fill: "url(#bfBrass)" })); }
-      return h("g", { key: "rail" + gi }, h("rect", { x: seg[0], y: 327, width: seg[1] - seg[0], height: 1.8, fill: SUN ? "#fbf7f0" : "#0a0c10" }), h("rect", { x: seg[0], y: 346, width: seg[1] - seg[0], height: 1.8, fill: SUN ? "#fbf7f0" : "#0a0c10" }), out); }),
+    [[30, 168], [270, 330]].map(function (seg, gi) { var out = []; for (var x = seg[0] + 5; x < seg[1]; x += 13) { out.push(h("rect", { key: "p" + x, x: x, y: 322, width: 1.5, height: 30, fill: SUN ? "#fbf7f0" : (XMS ? "#fbf7f0" : "#0a0c10") })); out.push(h("circle", { key: "q" + x, cx: x + 0.75, cy: 321, r: 1.4, fill: "url(#bfBrass)" })); }
+      return h("g", { key: "rail" + gi }, h("rect", { x: seg[0], y: 327, width: seg[1] - seg[0], height: 1.8, fill: SUN ? "#fbf7f0" : (XMS ? "#fbf7f0" : "#0a0c10") }), h("rect", { x: seg[0], y: 346, width: seg[1] - seg[0], height: 1.8, fill: SUN ? "#fbf7f0" : (XMS ? "#fbf7f0" : "#0a0c10") }), out); }),
     // ✉️ 门口人行道上的红色邮筒（英国老式圆柱邮筒，小小一只，挂一块 221B 黄铜牌）：有新信就从投信口露出一截信尾，轻轻晃
     h("g", { "data-k": "postbox", onClick: nanaGo221B, style: { cursor: "pointer" } },
       h("ellipse", { cx: 159, cy: 360.5, rx: 13, ry: 2.1, fill: "rgba(0,0,0,0.3)" }),
@@ -29626,7 +29715,8 @@ h("g", null,
           return h("rect", { key: "hpbr" + i, x: x, y: y, width: 30, height: 22, rx: SUN ? 3 : 1.5, fill: SUN ? ((r + c) % 2 ? "#ffb3cd" : "#9fe6dc") : "#8a4a3a", stroke: SUN ? "#ffffff" : "#5a2e22", strokeWidth: 1.4, style: { transformOrigin: (x + 15) + "px " + (y + 11) + "px", animation: "hpBrick" + (c ? "R" : "L") + " 1.6s cubic-bezier(.5,0,.8,.4) " + (0.15 + r * 0.06) + "s both" } }); }),
         ["#ffd98a", "#c9a0ff", "#8ff5d0", "#ff9fd0", "#fff3c4", "#c9a0ff", "#8ff5d0", "#ffd98a"].map(function (c, i) { return h("circle", { key: "hpz" + i, cx: 374, cy: 220, r: 3, fill: c, style: { filter: "drop-shadow(0 0 4px " + c + ")", transformOrigin: "374px 220px", animation: "hpBurst 1.8s ease-out " + (0.2 + i * 0.08) + "s both", "--a": (i * 45) + "deg" } }); })) : null) : null,
     // 人行道 + 路
-    h("rect", { x: -700, y: 353, width: (barOn ? 430 : 360) + 1400, height: 22, fill: "#4d535f" }), h("rect", { x: -700, y: 353, width: (barOn ? 430 : 360) + 1400, height: 3, fill: "#5f6572" }),
+    h("rect", { x: -700, y: 353, width: (barOn ? 430 : 360) + 1400, height: 22, fill: XMS ? "#dbe7f2" : "#4d535f" }), h("rect", { x: -700, y: 353, width: (barOn ? 430 : 360) + 1400, height: 3, fill: XMS ? "#f6fafe" : "#5f6572" }),
+    santaGround,
     // 送完信等着的帕丁顿（画在栏杆、邮筒、人行道后面，才不会被挡住）
     newLetter && PADV !== "fly" ? h("g", { style: { pointerEvents: "none", opacity: 0, animation: "bfPadShow .35s ease-out 4.3s forwards" } }, PADV === "sit" ? padSit() : padHat()) : null,
     // 日落皮肤：门口路边停一辆粉色小跑车（低矮的楔形车身，晚上亮车灯和一圈青色底灯）
@@ -29640,7 +29730,7 @@ h("g", null,
       h("rect", { x: 275, y: 363.4, width: 3, height: 1.8, rx: 0.9, fill: "#ff3d5a", style: lit ? { filter: "drop-shadow(0 0 2px #ff3d5a)" } : null }),
       [211, 263].map(function (cx, i) { return h("g", { key: "cw" + i }, h("circle", { cx: cx, cy: 369.6, r: 5.2, fill: "#1d1f26" }), h("circle", { cx: cx, cy: 369.6, r: 2.6, fill: "#d9dee4" }), h("circle", { cx: cx, cy: 369.6, r: 0.9, fill: "#1d1f26" })); })) : null,
     // 楼前一条运河：整条都是水，人行道下面一圈木头码头边
-    h("rect", { x: -700, y: 375, width: (barOn ? 430 : 360) + 1400, height: 45, fill: SUN ? "url(#bfPool)" : "url(#bfWater)" }),
+    h("rect", { x: -700, y: 375, width: (barOn ? 430 : 360) + 1400, height: 45, fill: SUN ? "url(#bfPool)" : (XMS ? "#a8d4ea" : "url(#bfWater)") }),
     h("rect", { x: -700, y: 380, width: (barOn ? 430 : 360) + 1400, height: 40, fill: "url(#bfWaves)" }),
     h("rect", { x: -700, y: 375, width: (barOn ? 430 : 360) + 1400, height: 5, fill: SUN ? "#fbf7f0" : "#8a6a48" }), h("rect", { x: -700, y: 380, width: (barOn ? 430 : 360) + 1400, height: 2, fill: SUN ? "#19a3bd" : "rgba(0,0,0,0.3)" }),
     // 日落皮肤：水是泳池——白色池沿、一排小瓷砖、池边扶梯、水上漂一只粉色泳圈
@@ -29690,7 +29780,7 @@ h("g", null,
         h("line", { x1: 276, y1: 390, x2: 276, y2: 372, stroke: "#4a3a30", strokeWidth: 1.4 }), h("path", { d: "M277 373 L293 380 L277 387 Z", fill: "#f0c46a" }),
         h("text", { x: 300, y: 409, textAnchor: "middle", fontSize: 4.6, fill: "rgba(253,246,232,0.85)", fontFamily: "Georgia,serif", letterSpacing: 1 }, "LONDON"))),
       h("line", { x1: 232, y1: 384, x2: 264, y2: 400, stroke: "#c9a24a", strokeWidth: 1 }),
-      h("rect", { x: 229, y: 379, width: 5, height: 7, rx: 1, fill: SUN ? "#fbf7f0" : "#0a0c10" }),
+      h("rect", { x: 229, y: 379, width: 5, height: 7, rx: 1, fill: SUN ? "#fbf7f0" : (XMS ? "#fbf7f0" : "#0a0c10") }),
       // 牌子
       h("rect", { x: 324, y: 370, width: 2.4, height: 10, fill: "#5a4230" }),
       h("rect", { x: 294, y: 355, width: 62, height: 16, rx: 2, fill: "#f1e4c4", stroke: "#8a6a48", strokeWidth: 1 }),
@@ -29699,14 +29789,14 @@ h("g", null,
     // 🎄 圣诞倒数：12 月 1 日起，每天多一样（XD = 今天是第几天）
     XD ? h("g", { "data-k": "xmas" },
       XD >= 1 ? h("g", null, h("circle", { cx: 220, cy: 298, r: 9, fill: "none", stroke: "#2f7a4a", strokeWidth: 4.5 }), h("circle", { cx: 220, cy: 298, r: 9, fill: "none", stroke: "#4a9a60", strokeWidth: 1.98, strokeDasharray: "4.5 4.5" }), [[228.3,301.5],[219.2,307.0],[211.2,300.0],[215.4,290.3],[225.9,291.2]].map(function (p, i) { return h("circle", { key: "wb" + i, cx: p[0], cy: p[1], r: 1.4, fill: "#e0352c" }); }), h("g", { transform: "translate(220 307.0) scale(0.82)" }, h("path", { d: "M0 0 L-6 -3.6 L-6 3.6 Z M0 0 L6 -3.6 L6 3.6 Z", fill: "#d6332f" }), h("path", { d: "M-1 1 L-3.6 7 M1 1 L3.6 7", stroke: "#b8282a", strokeWidth: 1.6, strokeLinecap: "round" }), h("circle", { cx: 0, cy: 0, r: 1.6, fill: "#f06a60" }))) : null,
-      XD >= 1 ? h("g", null, h("path", { d: "M32 87 Q70 95 108 87 Q146 95 184 87 Q222 95 260 87 Q296 95 328 87", fill: "none", stroke: "#3a5a40", strokeWidth: 0.7 }), [40,54,68,82,96,116,130,144,158,172,192,206,220,234,248,268,282,296,310,322].map(function (x, i) { var u = ((x - 32) % 76) / 76, y = 87 + 4 * 4 * u * (1 - u) + 1.8; var c = ["#ff5a5a", "#ffd84a", "#5ad08a", "#6ab8ff"][i % 4]; return h("circle", { key: "xl" + i, cx: x, cy: y, r: 1.9, fill: c, style: { filter: "drop-shadow(0 0 2px " + c + ")", animation: "bkLamp " + (1.6 + (i % 3) * 0.6) + "s ease-in-out " + (i * 0.17) + "s infinite" } }); })) : null,
+      XD >= 1 && !XMS ? h("g", null, h("path", { d: "M32 87 Q70 95 108 87 Q146 95 184 87 Q222 95 260 87 Q296 95 328 87", fill: "none", stroke: "#3a5a40", strokeWidth: 0.7 }), [40,54,68,82,96,116,130,144,158,172,192,206,220,234,248,268,282,296,310,322].map(function (x, i) { var u = ((x - 32) % 76) / 76, y = 87 + 4 * 4 * u * (1 - u) + 1.8; var c = ["#ff5a5a", "#ffd84a", "#5ad08a", "#6ab8ff"][i % 4]; return h("circle", { key: "xl" + i, cx: x, cy: y, r: 1.9, fill: c, style: { filter: "drop-shadow(0 0 2px " + c + ")", animation: "bkLamp " + (1.6 + (i % 3) * 0.6) + "s ease-in-out " + (i * 0.17) + "s infinite" } }); })) : null,
       XD >= 2 ? h("path", { d: "M150.4 319.4 Q151.6 313.4 159 313.2 Q166.4 313.4 167.6 319.4 Q164.6 321 161.6 319.4 Q159.2 321.6 156.4 319.6 Q153.4 321 150.4 319.4 Z", fill: "#ffffff", stroke: "#e6edf4", strokeWidth: 0.4 }) : null,
       XD >= 7 ? h("g", { transform: "translate(151 118)" }, h("path", { d: "M0 0 q-6 -2 -9 2 q2 1 3 0 q0 3 3 2 q-1 2 3 1 Z", fill: "#2f8a5a" }), h("path", { d: "M0 0 q2 -6 7 -6 q0 2 -1 3 q3 0 2 3 q2 0 0 3 Z", fill: "#3f9a5a" }), h("circle", { cx: 0, cy: 0.4, r: 1.5, fill: "#e0352c" }), h("circle", { cx: 2.2, cy: 1.8, r: 1.3, fill: "#e0352c" }), h("circle", { cx: -1.6, cy: 2.2, r: 1.3, fill: "#c82a26" })) : null,
       XD >= 3 ? h("g", null, h("rect", { x: 302, y: 334, width: 4, height: 8, fill: "#7a5236" }), h("path", { d: "M304 300 L292 316 H298 L288 328 H296 L286 338 H322 L312 328 H320 L310 316 H316 Z", fill: "#2f7a4a" }), h("path", { d: "M304 300 L296 312 M304 300 L300 322", stroke: "#4a9a60", strokeWidth: 1.2, strokeLinecap: "round" }), h("rect", { x: 297, y: 341, width: 14, height: 6, rx: 1.5, fill: "#c0553c" })) : null,
       XD >= 4 ? [[78, 130, 9], [113, 150, 7], [86, 174, 8]].map(function (p, i) { return h("text", { key: "sf" + i, x: p[0], y: p[1], fontSize: p[2], textAnchor: "middle", fill: "#ffffff", opacity: 0.9 }, "\u2744"); }) : null,
       XD >= 5 ? h("g", null, h("rect", { x: 149, y: 324.2, width: 20, height: 3.4, rx: 1.4, fill: "#2f8a5a" }), [152, 157, 162].map(function (x, i) { return h("rect", { key: "sc" + i, x: x, y: 324.2, width: 2, height: 3.4, fill: "#ffffff" }); }), h("path", { d: "M165 327 q3 4 1 10 l-3.6 -0.6 q1.4 -5 -0.6 -9 Z", fill: "#2f8a5a" }), h("rect", { x: 162.2, y: 333.4, width: 3.8, height: 1.4, fill: "#ffffff" })) : null,
       XD >= 6 ? h("g", { transform: "translate(281 267) scale(0.8)" }, h("path", { d: "M0 0 L-6 -3.6 L-6 3.6 Z M0 0 L6 -3.6 L6 3.6 Z", fill: "#d6332f" }), h("path", { d: "M-1 1 L-3.6 7 M1 1 L3.6 7", stroke: "#b8282a", strokeWidth: 1.6, strokeLinecap: "round" }), h("circle", { cx: 0, cy: 0, r: 1.6, fill: "#f06a60" })) : null,
-      XD >= 1 ? h("path", { d: "M24 76 Q28 69 36 71 Q44 66 54 70 Q66 65 78 70 Q92 66 104 71 Q118 66 132 70 Q146 66 160 71 Q174 66 188 70 Q202 66 216 71 Q230 66 244 70 Q258 66 272 71 Q286 66 298 70 Q310 66 320 70 Q330 68 336 76 Q330 80 322 77 Q318 83 312 77 Q300 80 290 77 Q286 84 280 77 Q262 80 246 77 Q242 82 236 77 Q214 80 196 77 Q192 83 186 77 Q160 80 138 77 Q134 82 128 77 Q104 80 84 77 Q80 83 74 77 Q54 80 40 77 Q32 80 24 76 Z", fill: "#ffffff", opacity: 0.96 }) : null,
+      XD >= 1 && !XMS ? h("path", { d: "M24 76 Q28 69 36 71 Q44 66 54 70 Q66 65 78 70 Q92 66 104 71 Q118 66 132 70 Q146 66 160 71 Q174 66 188 70 Q202 66 216 71 Q230 66 244 70 Q258 66 272 71 Q286 66 298 70 Q310 66 320 70 Q330 68 336 76 Q330 80 322 77 Q318 83 312 77 Q300 80 290 77 Q286 84 280 77 Q262 80 246 77 Q242 82 236 77 Q214 80 196 77 Q192 83 186 77 Q160 80 138 77 Q134 82 128 77 Q104 80 84 77 Q80 83 74 77 Q54 80 40 77 Q32 80 24 76 Z", fill: "#ffffff", opacity: 0.96 }) : null,
       XD >= 8 ? h("g", null, h("rect", { x: 247.4, y: 176, width: 3.2, height: 10, rx: 0.8, fill: "#fff3dc" }), h("path", { d: "M249 168 q-2.6 4 0 7.6 q2.6 -3.6 0 -7.6 Z", fill: "#ffcf5a", style: { transformOrigin: "249px 175px", animation: "bkLamp 1.3s ease-in-out infinite", filter: "drop-shadow(0 0 4px rgba(255,200,90,1))" } }), h("rect", { x: 245, y: 186, width: 8, height: 1.6, rx: 0.8, fill: "#c9a45a" })) : null,
       XD >= 9 ? [[58, "#d6332f"], [78, "#2f8a5a"], [98, "#d6332f"]].map(function (p, i) { return h("g", { key: "stk" + i, transform: "translate(" + p[0] + " 315)" }, h("path", { d: "M0 0 V1.6", stroke: "#8a6a48", strokeWidth: 0.6 }), h("path", { d: "M-2.4 1.6 H2.4 V8 Q2.4 9.4 4 9.6 Q7 10 6.6 12 Q6 13.6 2 13.4 Q-2.4 13.2 -2.4 10 Z", fill: p[1] }), h("rect", { x: -2.8, y: 1.6, width: 5.6, height: 2.6, rx: 1, fill: "#ffffff" })); }) : null,
       XD >= 10 ? h("g", null, h("rect", { x: 254, y: 342, width: 11, height: 9, rx: 1, fill: "#d6332f" }), h("rect", { x: 258.6, y: 342, width: 1.8, height: 9, fill: "#ffe08a" }), h("rect", { x: 254, y: 345.6, width: 11, height: 1.6, fill: "#ffe08a" }), h("rect", { x: 265.5, y: 345, width: 8, height: 6, rx: 1, fill: "#2f8a5a" }), h("rect", { x: 268.7, y: 345, width: 1.6, height: 6, fill: "#ffffff" })) : null,
@@ -29717,9 +29807,9 @@ h("g", null,
       XD >= 15 ? h("g", { transform: "translate(220 " + (SUN ? 247 : 250) + ")" }, h("path", { d: "M0 0 V4", stroke: "#8a6a48", strokeWidth: 0.7 }), h("path", { d: "M0 4 q-7 2 -8 9 q6 -1 8 -9 Z M0 4 q7 2 8 9 q-6 -1 -8 -9 Z M0 4 q-2 6 0 11 q2 -5 0 -11 Z", fill: "#3f9a5a" }), h("circle", { cx: -1.6, cy: 6, r: 1.1, fill: "#ffffff" }), h("circle", { cx: 1.6, cy: 6.4, r: 1.1, fill: "#ffffff" }), h("circle", { cx: 0, cy: 8, r: 1, fill: "#ffffff" }), h("rect", { x: -2.6, y: 3, width: 5.2, height: 1.8, rx: 0.9, fill: "#d6332f" })) : null,
       XD >= 16 ? h("g", { transform: "translate(18.5 272) scale(0.75)" }, h("path", { d: "M0 0 L-6 -3.6 L-6 3.6 Z M0 0 L6 -3.6 L6 3.6 Z", fill: "#d6332f" }), h("path", { d: "M-1 1 L-3.6 7 M1 1 L3.6 7", stroke: "#b8282a", strokeWidth: 1.6, strokeLinecap: "round" }), h("circle", { cx: 0, cy: 0, r: 1.6, fill: "#f06a60" })) : null,
       XD >= 17 ? [[300, 312, "#ffd84a"], [296, 322, "#ff5a5a"], [309, 324, "#6ab8ff"], [292, 333, "#ff9fd0"], [304, 334, "#ffd84a"], [315, 334, "#ff5a5a"], [306, 316, "#5ad0ff"]].map(function (p, i) { return h("circle", { key: "ob" + i, cx: p[0], cy: p[1], r: 1.7, fill: p[2], style: { animation: "bkLamp " + (1.8 + (i % 3) * 0.5) + "s ease-in-out " + (i * 0.2) + "s infinite" } }); }) : null,
-      XD >= 18 ? h("text", { x: 86, y: SUN ? 70 : 60, fontSize: 17, textAnchor: "middle" }, "\uD83E\uDD8C") : null,
+      XD >= 18 ? h("text", { x: XMS ? 22 : 86, y: SUN ? 70 : (XMS ? 205 : 60), fontSize: 17, textAnchor: "middle" }, "\uD83E\uDD8C") : null,
       XD >= 19 ? h("path", { d: "M304 291 l2.2 4.6 l5 0.6 l-3.7 3.4 l1 5 l-4.5 -2.5 l-4.5 2.5 l1 -5 l-3.7 -3.4 l5 -0.6 Z", fill: "#ffe066", stroke: "#f2b81e", strokeWidth: 0.5, style: { filter: "drop-shadow(0 0 3px #ffd84a)", transformOrigin: "304px 298px", animation: "bkLamp 2s ease-in-out infinite" } }) : null,
-      XD >= 20 ? h("text", { x: 110, y: SUN ? 70 : 54, fontSize: 15, textAnchor: "middle" }, "\uD83D\uDEF7") : null,
+      XD >= 20 ? h("text", { x: XMS ? 43 : 110, y: SUN ? 70 : (XMS ? 205 : 54), fontSize: 15, textAnchor: "middle" }, "\uD83D\uDEF7") : null,
       XD >= 21 ? h("g", null, h("path", { d: "M270 328 Q285 336 300 328 Q315 336 330 328", fill: "none", stroke: "#2f7a4a", strokeWidth: 3, strokeLinecap: "round" }), h("path", { d: "M30 328 Q53 336 76 328 Q99 336 122 328 Q138 334 148 328", fill: "none", stroke: "#2f7a4a", strokeWidth: 3, strokeLinecap: "round" }), [53, 99, 285, 315].map(function (x, i) { return h("circle", { key: "gb" + i, cx: x, cy: 332, r: 1.6, fill: "#e0352c" }); }), h("rect", { x: 243, y: 344, width: 9, height: 7, rx: 1, fill: "#6ab8ff" }), h("rect", { x: 246.7, y: 344, width: 1.6, height: 7, fill: "#ffffff" })) : null,
       XD >= 22 ? h("g", { style: { pointerEvents: "none" } }, [20, 46, 74, 98, 126, 150, 178, 204, 230, 256, 282, 306, 330, 62, 190, 268, 342, 112].map(function (x, i) { return h("circle", { key: "sn" + i, cx: x, cy: -6, r: 1.2 + (i % 3) * 0.5, fill: "#ffffff", opacity: 0.9, style: { animation: "bfSnowFall " + (7 + (i % 5) * 1.6) + "s linear " + (-(i * 1.3)) + "s infinite" } }); })) : null,
       XD >= 23 ? h("text", { x: SUN ? 300 : 306, y: SUN ? 70 : 24, fontSize: 15, textAnchor: "middle", style: { transformOrigin: (SUN ? 300 : 306) + "px " + (SUN ? 70 : 24) + "px", animation: "bfFloat 3s ease-in-out infinite" } }, "\uD83C\uDF85") : null,
@@ -29734,9 +29824,9 @@ h("g", null,
         nanaXmasGiftOpenable() ? [0, 1, 2].map(function (i) { return h("text", { key: "gs" + i, x: 316 + i * 14, y: 318 - (i % 2) * 5, fontSize: 7, textAnchor: "middle", style: { animation: "bkLamp " + (1.2 + i * 0.4) + "s ease-in-out infinite" } }, "\u2728"); }) : null) : null,
       XD >= 25 ? h("g", { style: { transformOrigin: "180px 96px", animation: "bfSwing 4s ease-in-out infinite" } }, h("path", { d: "M70 92 H290 L284 98 L290 104 H70 L76 98 Z", fill: "#d6332f" }), h("path", { d: "M70 92 H290 M70 104 H290", stroke: "#ffe08a", strokeWidth: 0.8 }), h("text", { x: 180, y: 101.4, textAnchor: "middle", fontSize: 8.4, fontWeight: "bold", fill: "#fff6dc", fontFamily: "Georgia,serif", letterSpacing: 1.4 }, "MERRY CHRISTMAS, NANA")) : null) : null,
     // 煤气灯：细杆、横臂、尖顶灯罩
-    h("rect", { x: 17, y: 262, width: 3, height: 92, fill: SUN ? "#f4efe6" : "#0a0c10" }), h("rect", { x: 11, y: 296, width: 15, height: 1.6, fill: SUN ? "#f4efe6" : "#0a0c10" }),
-    h("polygon", { points: "12,252 26,252 19,244", fill: SUN ? "#d8b784" : "#0a0c10" }),
-    h("rect", { x: 12.5, y: 252, width: 13, height: 12, rx: 1, fill: dimAll ? "#3a3f4a" : lit ? BK_WARM : "#cfd9e2", stroke: SUN ? "#d8b784" : "#0a0c10", strokeWidth: 1, style: lit && !dimAll ? { filter: "drop-shadow(0 0 8px rgba(255,220,140,0.9))", animation: "bkLamp 1.8s ease-in-out infinite" } : null }),
+    h("rect", { x: 17, y: 262, width: 3, height: 92, fill: SUN ? "#f4efe6" : (XMS ? "#fbf7f0" : "#0a0c10") }), h("rect", { x: 11, y: 296, width: 15, height: 1.6, fill: SUN ? "#f4efe6" : (XMS ? "#fbf7f0" : "#0a0c10") }),
+    h("polygon", { points: "12,252 26,252 19,244", fill: SUN ? "#d8b784" : (XMS ? "#fbf7f0" : "#0a0c10") }),
+    h("rect", { x: 12.5, y: 252, width: 13, height: 12, rx: 1, fill: dimAll ? "#3a3f4a" : lit ? BK_WARM : "#cfd9e2", stroke: SUN ? "#d8b784" : (XMS ? "#fbf7f0" : "#0a0c10"), strokeWidth: 1, style: lit && !dimAll ? { filter: "drop-shadow(0 0 8px rgba(255,220,140,0.9))", animation: "bkLamp 1.8s ease-in-out infinite" } : null }),
     h("circle", { cx: 19, cy: 242, r: 1.5, fill: "url(#bfBrass)" }),
     h("g", holdProps(PG.bad),
       h("rect", { x: 4, y: 236, width: 30, height: 120, fill: "rgba(0,0,0,0.01)" }),
@@ -29809,6 +29899,7 @@ h("g", null,
       "@keyframes bfFlip{0%{transform:rotateX(90deg);opacity:.2}100%{transform:none;opacity:1}}" +
       "@keyframes bfTicker{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}" +
       "@keyframes bfSwing{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}" +
+      "@keyframes bfSnowFall{0%{transform:translate(0,0)}50%{transform:translate(10px,215px)}100%{transform:translate(-4px,430px)}}" +
       "@keyframes bfDrift{0%,100%{transform:translateX(-7px)}50%{transform:translateX(9px)}}@keyframes bfBeam{0%,100%{opacity:.12;transform:rotate(-7deg)}50%{opacity:.5;transform:rotate(9deg)}}" +
       "@keyframes bfBoat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}" +
       "@keyframes bfFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}" +
@@ -29821,7 +29912,7 @@ h("g", null,
     // 问候
     h("div", { style: colSt({ position: "relative", zIndex: 1, padding: "calc(22px + env(safe-area-inset-top,0px)) 18px 0" }, "top") },
       h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } },
-        h("div", { style: { color: BK_GOLD, fontSize: "0.58rem", fontWeight: 800, letterSpacing: 3, fontFamily: "Georgia,serif" } }, SUN ? "SUNSET BAY · NANA'S" : "221B BAKER STREET"),
+        h("div", { style: { color: BK_GOLD, fontSize: "0.58rem", fontWeight: 800, letterSpacing: 3, fontFamily: "Georgia,serif" } }, SUN ? "SUNSET BAY · NANA'S" : XMS ? "SANTA'S COTTAGE · NANA'S" : "221B BAKER STREET"),
         h("div", { style: { display: "flex", gap: 6, alignItems: "center" } }, h(RewardsWallet, null))),
       topCard,
       h("div", { style: { height: 4 } })),
