@@ -17272,11 +17272,11 @@ var HKD_REF = {"d1b":[["soupcurry","鸡腿蔬菜汤咖喱：带骨鸡腿炖得�
 var hkdRefImg = function (h, name, cap, key) { return h("div", { key: key, style: { marginBottom: 8 } }, h("img", { src: "ld/hkd/" + name + ".jpg", loading: "lazy", alt: cap, style: { width: "100%", display: "block", borderRadius: 12, background: "#e3f0ff" } }), h("div", { style: { fontSize: "0.62rem", color: "#7c91ae", lineHeight: 1.5, marginTop: 3 } }, cap)); };
 var HKD_EATP = {"帝王蟹":"kani","汤咖喱":"soupcurry","拉面":"miso","成吉思汗烤羊肉":"jingisukan","幸运小丑汉堡":"burger","鲜奶油甜品":"crepe","LeTAO 原味双层芝士蛋糕":"letao"};
 // ── 🛬 新千岁机场的吃喝清单：12/24 落地后在国内线航站楼就能吃到喝到的，都在安检外 ──
-// 每一组：[小标题, 楼层, [[配图, 名字, 位置和营业时间, 一句说明], ...]]。营业时间和价格 2026/12/19 查自机场官网
+// 每一组：[小标题, 楼层, [[配图, 名字, 位置和营业时间, 一句说明, 可选的 [链接文字, 网址]], ...]]。营业时间和价格 2026/12/19 查自机场官网
 var HKD_NCTS = [
   ["🍺 喝一杯", "国内线 2F、3F", [
+    ["sorachi", "Sorachi 1984 · 落地先喝这杯", "2F · BEER STAND SORACHI · 10:00–20:00（店内最后点单 19:45）", "用北海道培育的 Sorachi Ace 啤酒花，带柠檬和草本的香气。点机场限定的白色铝杯，500ml 1,600 日元，可以拿着在机场里边走边喝，喝完杯子带回家留念。玻璃杯 330ml 950 日元。只收卡和电子支付，不收现金", ["看实物照", "https://beerstandsorachi.com/"]],
     ["classic", "札幌 Classic 生啤", "3F · 乡土料理 ユック · 11:00–19:30（最后点单 19:00）", "只在北海道卖的札幌啤酒。吃饭的店多半也有，点餐时问一句"],
-    ["sorachi", "Sorachi 1984", "2F · BEER STAND SORACHI · 10:00–20:00（店内最后点单 19:45）", "用北海道培育的 Sorachi Ace 啤酒花，带柠檬和草本的香气。机场限定铝杯 500ml 1,600 日元，玻璃杯 330ml 950 日元。只收卡和电子支付，不收现金"],
     ["sake", "北海道清酒", "3F · 乡土料理 ユック · 11:00–19:30（最后点单 19:00）", "和 Classic 在同一家，还有千岁的精酿啤酒和北海道烧酒，可以各点一杯换着尝"]]],
   ["🍴 吃一顿", "国内线 3F", [
     ["jingisukan", "松尾成吉思汗", "3F · 10:00–21:00（最后点单 20:30）", "腌过的羊肉放在圆顶铁锅上烤，特上羊肉套餐一人 2,900 日元。12/25 中午的啤酒园也吃这个，想换口味就留给别家"],
@@ -17288,6 +17288,8 @@ var HKD_NCTS = [
     ["tart", "KINOTOYA きのとや", "2F · 8:00–20:00", "现烤芝士挞 270 日元一个。极上牛乳软冰淇淋 590 日元"],
     ["parlor", "雪印 Parlor", "2F · 8:00–20:00", "雪印的老牌冰淇淋店，招牌是 Snow Royal 香草冰淇淋。「雪印咖啡」软冰淇淋 490 日元"]]]
 ];
+// 回来以后想把哪一项的插画换成自己拍的照片：把照片放进 ld/hkd/，在这里写 配图名: "文件名（不带 .jpg）"，比如 sorachi: "my-sorachi"
+var HKD_NCTS_PHOTO = {};
 // 清单的配图：自己画的小插画，不用店家的照片
 var hkdNctsPic = function (h, k) {
   var p = function (d, fill, more) { var o = { d: d, fill: fill }; if (more) { for (var q in more) o[q] = more[q]; } return h("path", o); };
@@ -17307,13 +17309,20 @@ var hkdNctsPic = function (h, k) {
     c(31, 16, 6, "#fff"), c(40, 13, 7, "#fff"), c(50, 16, 6, "#fff"), r(27, 15, 27, 7, 3.5, "#fff"), c(28, 22, 3, "#fff"),
     c(35, 38, 1.2, "#fff", 0.8), c(43, 31, 1, "#fff", 0.8), c(49, 42, 1.2, "#fff", 0.8));
   else if (k === "sorachi") art = h("g", null,
-    e(36, 53, 16, 3, "rgba(60,110,60,0.16)"),
-    p("M24 18 h24 l-3 34 h-18 Z", "#c9d3df"), p("M24 18 h8 l-1 34 h-4 Z", "#e9eef4"), p("M44 18 h4 l-3 34 h-3 Z", "#aab7c6"),
-    c(28, 16, 4.6, "#fff"), c(36, 14, 5.6, "#fff"), c(44, 16, 4.6, "#fff"), r(24, 15, 24, 5, 2.5, "#fff"),
+    e(36, 54, 17, 3, "rgba(60,110,60,0.16)"),
+    // 白色的铝杯：自己画的样子，不照着店家的图案
+    c(28, 14, 5, "#fff"), c(36, 11.6, 6, "#fff"), c(44, 14, 5, "#fff"),
+    p("M22 17 h28 l-3.6 36 h-20.8 Z", "#fdfdff"), p("M44.6 17 h5.4 l-3.6 36 h-4.6 Z", "#dfe6ee"), p("M22 17 h4.4 l1.8 36 h-2.6 Z", "#f1f4f8"),
+    r(21, 15.2, 30, 4, 2, "#eef2f7"), r(21, 15.2, 30, 4, 2, "none", { stroke: "#cfd8e3", strokeWidth: 0.8 }),
+    p("M23.2 28 h25.6 M24.4 41 h23.2", "none", { stroke: "#dfe6ee", strokeWidth: 1 }),
+    h("text", { x: 35, y: 38.4, fontSize: 10, fill: "#8fbdf0", textAnchor: "middle" }, "\u2744"),
+    // 小吊牌：杯子可以带回家
+    p("M49 19 q9 0 11 8", "none", { stroke: "#b98f3a", strokeWidth: 1, strokeLinecap: "round" }),
+    r(55, 26, 15, 9, 2.4, "#f7c948", { transform: "rotate(16 62 30)" }), c(58.6, 28.4, 1.1, "#fff"),
+    p("M61.4 31.6 h6 M61 34 h4.4", "none", { stroke: "#fff", strokeWidth: 1.1, strokeLinecap: "round", transform: "rotate(16 62 30)" }),
     // 一颗啤酒花
-    p("M62 22 q3 -5 7 -6", "none", { stroke: "#5c9a4c", strokeWidth: 1.8, strokeLinecap: "round" }),
-    e(62, 30, 7.5, 8, "#8cc56b"), e(62, 37, 6.4, 7, "#79b85a"), e(62, 43, 4.6, 5.4, "#68a94b"),
-    p("M55 29 q7 5 14 0 M56.5 36 q5.5 4 11 0 M58.5 42 q3.5 3 7 0", "none", { stroke: "#4f8d3f", strokeWidth: 1.1, strokeLinecap: "round", opacity: 0.75 }));
+    e(68, 45, 5, 5.4, "#8cc56b"), e(68, 49.4, 4, 4.4, "#79b85a"), p("M63.4 44 q4.6 3.4 9.2 0 M64.6 48.6 q3.4 2.6 6.8 0", "none", { stroke: "#4f8d3f", strokeWidth: 0.9, strokeLinecap: "round", opacity: 0.75 }),
+    p("M68 40 q1.6 -3.4 4.4 -4", "none", { stroke: "#5c9a4c", strokeWidth: 1.4, strokeLinecap: "round" }));
   else if (k === "sake") art = h("g", null,
     e(42, 53, 24, 3, "rgba(60,90,140,0.16)"),
     // 酒壶
@@ -17661,7 +17670,7 @@ function HkdTripActivity(_refHK) {
       sec("📝 还要确认或预订", HKD_INFO.todo.map(li)),
       sec("🚶 札幌站 ↔ 格兰大酒店", [h("div", { key: "g", style: { display: "flex", gap: 8 } }, h("div", { style: { flex: 1 } }, hkdRefImg(h, "walk1", "图 1 南口往地下通道的扶梯方向", "a")), h("div", { style: { flex: 1 } }, hkdRefImg(h, "walk2", "图 2 通道里的大「8」", "b")))].concat(HKD_INFO.walk.map(li))),
       sec("🧤 行李与注意事项", HKD_INFO.pack.map(li)),
-      sec("🛬 新千岁机场 · 落地先吃点喝点", [h("div", { key: "n", style: { fontSize: "0.66rem", color: C.sub, lineHeight: 1.6, marginBottom: 2 } }, "12/24 11:45 落地。这几家都在国内线航站楼的安检外，到达后上楼就到。营业时间和价格是 12/19 在机场官网查的，年末以当天为准。")].concat(HKD_NCTS.map(function (g, gi) { return h("div", { key: "g" + gi, "data-k": "hkd-ncts-" + gi }, h("div", { style: { display: "flex", alignItems: "baseline", gap: 8, margin: "12px 0 4px" } }, h("div", { style: { fontFamily: CUTE, fontSize: "0.9rem", color: C.ink } }, g[0]), h("div", { style: { fontSize: "0.62rem", color: C.lav, fontWeight: 800 } }, g[1])), g[2].map(function (r, i) { return h("div", { key: i, style: { padding: "7px 0", borderTop: "1px solid " + C.line, fontSize: "0.74rem", color: C.ink, lineHeight: 1.6, display: "flex", gap: 10, alignItems: "center" } }, h("div", { style: { flex: 1, minWidth: 0 } }, h("b", null, r[1]), h("div", { style: { color: C.lav, fontSize: "0.66rem" } }, r[2]), h("div", { style: { color: C.sub } }, r[3])), hkdNctsPic(h, r[0])); })); })).concat([li("冰淇淋是冰的。Nana 不吃生冷，可以点一份分着尝，再配一个现烤的芝士挞", "z"), h("div", { key: "m", style: { marginTop: 8 } }, h("a", { "data-k": "hkd-ncts-go", href: hkdNavUrl("新千歳空港 国内線ターミナル", navApp), target: "_blank", rel: "noopener", style: { display: "inline-block", textDecoration: "none", border: "1.5px solid " + C.line, background: "#fff", color: C.ink, borderRadius: 999, padding: "7px 12px", fontWeight: 800, fontSize: "0.72rem" } }, "📍 新千岁机场 国内线航站楼"))])),
+      sec("🛬 新千岁机场 · 落地先吃点喝点", [h("div", { key: "n", style: { fontSize: "0.66rem", color: C.sub, lineHeight: 1.6, marginBottom: 2 } }, "12/24 11:45 落地。这几家都在国内线航站楼的安检外，到达后上楼就到。营业时间和价格是 12/19 在机场官网查的，年末以当天为准。")].concat(HKD_NCTS.map(function (g, gi) { return h("div", { key: "g" + gi, "data-k": "hkd-ncts-" + gi }, h("div", { style: { display: "flex", alignItems: "baseline", gap: 8, margin: "12px 0 4px" } }, h("div", { style: { fontFamily: CUTE, fontSize: "0.9rem", color: C.ink } }, g[0]), h("div", { style: { fontSize: "0.62rem", color: C.lav, fontWeight: 800 } }, g[1])), g[2].map(function (r, i) { return h("div", { key: i, style: { padding: "7px 0", borderTop: "1px solid " + C.line, fontSize: "0.74rem", color: C.ink, lineHeight: 1.6, display: "flex", gap: 10, alignItems: "center" } }, h("div", { style: { flex: 1, minWidth: 0 } }, h("b", null, r[1]), h("div", { style: { color: C.lav, fontSize: "0.66rem" } }, r[2]), h("div", { style: { color: C.sub } }, r[3]), r[4] ? h("a", { "data-k": "hkd-ncts-link-" + r[0], href: r[4][1], target: "_blank", rel: "noopener", style: { display: "inline-block", marginTop: 4, color: C.blue, fontWeight: 800, fontSize: "0.68rem", textDecoration: "none" } }, "📷 " + r[4][0] + " →") : null), HKD_NCTS_PHOTO[r[0]] ? h("img", { src: "ld/hkd/" + HKD_NCTS_PHOTO[r[0]] + ".jpg", loading: "lazy", alt: r[1], style: { flexShrink: 0, width: 84, height: 60, objectFit: "cover", borderRadius: 10, background: "#e3f0ff" } }) : hkdNctsPic(h, r[0])); })); })).concat([li("冰淇淋是冰的。Nana 不吃生冷，可以点一份分着尝，再配一个现烤的芝士挞", "z"), h("div", { key: "m", style: { marginTop: 8 } }, h("a", { "data-k": "hkd-ncts-go", href: hkdNavUrl("新千歳空港 国内線ターミナル", navApp), target: "_blank", rel: "noopener", style: { display: "inline-block", textDecoration: "none", border: "1.5px solid " + C.line, background: "#fff", color: C.ink, borderRadius: 999, padding: "7px 12px", fontWeight: 800, fontSize: "0.72rem" } }, "📍 新千岁机场 国内线航站楼"))])),
       sec("🍽 想吃的都在这儿", HKD_INFO.eat.map(function (r, i) { return h("div", { key: i, style: { padding: "6px 0", borderTop: i ? "1px solid " + C.line : "none", fontSize: "0.74rem", color: C.ink, lineHeight: 1.6, display: "flex", gap: 10, alignItems: "center" } }, h("div", { style: { flex: 1, minWidth: 0 } }, h("b", null, r[0] + " " + r[1]), h("div", { style: { color: C.sub } }, r[2])), HKD_EATP[r[1]] ? h("img", { src: "ld/hkd/" + HKD_EATP[r[1]] + ".jpg", loading: "lazy", alt: r[1], style: { flexShrink: 0, width: 84, height: 60, objectFit: "cover", borderRadius: 10, background: "#e3f0ff" } }) : null); })),
       sec("🍨 夜芭菲 · Parfaiteria PaL", [h("div", { key: "g", style: { maxWidth: 220, margin: "0 auto" } }, hkdRefImg(h, "pal", "店门口的海报", "a"))].concat(HKD_INFO.pal.map(li))),
       sec("📱 网友推荐的店", [h("div", { key: "n", style: { fontSize: "0.66rem", color: C.sub, lineHeight: 1.6, marginBottom: 4 } }, "只留了札幌和函馆顺路的。评分是 Google 地图的 5 分制，12 月初查询。"), h("div", { key: "g", style: { display: "flex", gap: 8 } }, h("div", { style: { flex: 1 } }, hkdRefImg(h, "sama", "SAMA 的鸡腿蔬菜汤咖喱", "a")), h("div", { style: { flex: 1 } }, hkdRefImg(h, "rokkatei", "六花亭五棱郭店的窗景", "b")))].concat(HKD_INFO.picks.map(function (r, i) { return h("div", { key: i, style: { padding: "6px 0", borderTop: "1px solid " + C.line, fontSize: "0.74rem", color: C.ink, lineHeight: 1.6 } }, h("b", null, r[0]), h("div", { style: { color: C.lav, fontSize: "0.66rem" } }, r[1]), h("div", { style: { color: C.sub } }, r[2])); }))),
