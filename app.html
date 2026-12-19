@@ -17271,6 +17271,107 @@ var HKD_DAYS = [
 var HKD_REF = {"d1b":[["soupcurry","鸡腿蔬菜汤咖喱：带骨鸡腿炖得软，配莲藕、南瓜和米饭"]],"d1c":[["walk1","南口往地下通道的扶梯方向"],["walk2","通道里的大「8」，酒店专用入口在旁边"]],"d1e":[["market","入口的彩灯和亮着暖光的木屋摊位"],["odori","大通公园彩灯：蓝白灯海的后面就是札幌电视塔"]],"d1f":[["kani","烤帝王蟹腿，菜单名「本タラバかに足一本焼き」"]],"d2a":[["jingu","雪中的参道和木色神门"]],"d2b":[["shiroi","这是亮灯后的样子；上午去看到的是白天"]],"d2c":[["beer","积雪衬着红砖墙，看得出老厂房的样子"],["jingisukan","成吉思汗烤羊肉：圆顶铁锅中间烤肉，边缘烤蔬菜"]],"d2e":[["moiwa","天还没全黑时，雪地和城市灯光都看得见"]],"d2f":[["miso","札幌味噌拉面：浓味噌汤配叉烧；不吃溏心蛋可请店家去掉"]],"d3b":[["burger","中华鸡腿汉堡：甜咸酱炸鸡，夹生菜和蛋黄酱"]],"d3c":[["kanemori","沿港口的一排红砖仓库与水面倒影"],["hachiman","八幡坂：从坡上朝港口拍，纵深最好看；积雪后留意脚下"]],"d3d":[["hakodateyama","从山顶看，两侧是海，中间是雪地和城市灯火"]],"d4b":[["monkey","蒸汽里的猴群，在植物园的温泉池"]],"d4c":[["goryokaku","白天从高处看，积雪会把星形城郭勾得很清楚"],["shio","函馆盐味拉面：清亮的盐味汤底（あじさい，五棱郭午餐备选）"]],"d4d":[["asaichi","室内市场的活海鲜区"],["hotate","烤扇贝：认准带壳现烤，点餐时说明要全熟"]],"d5a":[["kaminarimon","先认这盏大红灯笼；往里走就是仲见世"]],"d5c":[["shibuyasky","日落后的橙色天际线。云量会影响能见度"]],"d6c":[["ameyoko","高架旁的商店街，先认入口上方的招牌"]],"d6e":[["marunouchi","丸之内仲通：香槟金灯串沿整排树亮起来"]]};
 var hkdRefImg = function (h, name, cap, key) { return h("div", { key: key, style: { marginBottom: 8 } }, h("img", { src: "ld/hkd/" + name + ".jpg", loading: "lazy", alt: cap, style: { width: "100%", display: "block", borderRadius: 12, background: "#e3f0ff" } }), h("div", { style: { fontSize: "0.62rem", color: "#7c91ae", lineHeight: 1.5, marginTop: 3 } }, cap)); };
 var HKD_EATP = {"帝王蟹":"kani","汤咖喱":"soupcurry","拉面":"miso","成吉思汗烤羊肉":"jingisukan","幸运小丑汉堡":"burger","鲜奶油甜品":"crepe","LeTAO 原味双层芝士蛋糕":"letao"};
+// ── 🛬 新千岁机场的吃喝清单：12/24 落地后在国内线航站楼就能吃到喝到的，都在安检外 ──
+// 每一组：[小标题, 楼层, [[配图, 名字, 位置和营业时间, 一句说明], ...]]。营业时间和价格 2026/12/19 查自机场官网
+var HKD_NCTS = [
+  ["🍺 喝一杯", "国内线 2F、3F", [
+    ["classic", "札幌 Classic 生啤", "3F · 乡土料理 ユック · 11:00–19:30（最后点单 19:00）", "只在北海道卖的札幌啤酒。吃饭的店多半也有，点餐时问一句"],
+    ["sorachi", "Sorachi 1984", "2F · BEER STAND SORACHI · 10:00–20:00（店内最后点单 19:45）", "用北海道培育的 Sorachi Ace 啤酒花，带柠檬和草本的香气。机场限定铝杯 500ml 1,600 日元，玻璃杯 330ml 950 日元。只收卡和电子支付，不收现金"],
+    ["sake", "北海道清酒", "3F · 乡土料理 ユック · 11:00–19:30（最后点单 19:00）", "和 Classic 在同一家，还有千岁的精酿啤酒和北海道烧酒，可以各点一杯换着尝"]]],
+  ["🍴 吃一顿", "国内线 3F", [
+    ["jingisukan", "松尾成吉思汗", "3F · 10:00–21:00（最后点单 20:30）", "腌过的羊肉放在圆顶铁锅上烤，特上羊肉套餐一人 2,900 日元。12/25 中午的啤酒园也吃这个，想换口味就留给别家"],
+    ["curry", "汤咖喱 GARAKU", "3F · 9:00–21:00（最后点单 20:30）", "和行程里中午要去的札幌站店是同一家，在这里吃了就不用赶那边 15:00 的截止点单。鸡腿蔬菜汤咖喱 1,950 日元，辣度自选"],
+    ["don", "きくよ食堂", "3F · 11:00–20:30（最后点单 20:00）", "函馆来的海鲜盖饭店。招牌「巴丼」是生的海鲜，不吃生食就点烤红鲑鱼腹定食，2,080 日元"],
+    ["ramen", "北海道拉面道场", "3F · 多数店 9:00–21:00（最后点单 20:30）", "十家北海道拉面店排成一条街：一幻的虾汤、けやき的味噌、梅光轩的旭川酱油、あじさい的函馆盐味。热门的几家要排队"]]],
+  ["🍦 牛奶和甜品", "国内线 2F", [
+    ["soft", "札幌农学校", "2F · 9:00–20:00", "酪农牛奶软冰淇淋 572 日元。这家是工厂店，还有现烤的酪农芝士蛋糕"],
+    ["tart", "KINOTOYA きのとや", "2F · 8:00–20:00", "现烤芝士挞 270 日元一个。极上牛乳软冰淇淋 590 日元"],
+    ["parlor", "雪印 Parlor", "2F · 8:00–20:00", "雪印的老牌冰淇淋店，招牌是 Snow Royal 香草冰淇淋。「雪印咖啡」软冰淇淋 490 日元"]]]
+];
+// 清单的配图：自己画的小插画，不用店家的照片
+var hkdNctsPic = function (h, k) {
+  var p = function (d, fill, more) { var o = { d: d, fill: fill }; if (more) { for (var q in more) o[q] = more[q]; } return h("path", o); };
+  var c = function (x, y, r, fill, op) { return h("circle", { cx: x, cy: y, r: r, fill: fill, opacity: op === undefined ? 1 : op }); };
+  var e = function (x, y, rx, ry, fill, op) { return h("ellipse", { cx: x, cy: y, rx: rx, ry: ry, fill: fill, opacity: op === undefined ? 1 : op }); };
+  var r = function (x, y, w, ht, rx, fill, more) { var o = { x: x, y: y, width: w, height: ht, rx: rx, fill: fill }; if (more) { for (var q in more) o[q] = more[q]; } return h("rect", o); };
+  var steam = function (x, y, col) { return h("g", { fill: "none", stroke: col || "#fff", strokeWidth: 1.6, strokeLinecap: "round", opacity: 0.85 }, h("path", { d: "M" + x + " " + y + " q-3 -4 0 -7 q3 -3 0 -6" }), h("path", { d: "M" + (x + 8) + " " + (y + 1) + " q-3 -4 0 -7 q3 -3 0 -5" })); };
+  // 一只碗：口在上面，里面的东西画在 kids 里
+  var bowl = function (col, rim, inner, kids) { return h("g", null, e(42, 53, 24, 3, "rgba(60,90,140,0.16)"), p("M16 31 q2 21 26 21 q24 0 26 -21 Z", col), e(42, 31, 26, 7.5, rim), e(42, 31, 23, 5.6, inner), kids); };
+  var bg = { classic: "#ffe6ae", sorachi: "#e6f4dc", sake: "#e6efff", jingisukan: "#ffe6d6", curry: "#fff0d2", don: "#ffe9e2", ramen: "#fff3d9", soft: "#e3f0ff", tart: "#fff3d6", parlor: "#e9f1ff" }[k] || "#e3f0ff";
+  var art = null;
+  if (k === "classic") art = h("g", null,
+    e(41, 53, 20, 3, "rgba(120,90,20,0.16)"),
+    p("M53 24 h7 q6 0 6 7 v7 q0 7 -6 7 h-7", "none", { stroke: "#fff8e6", strokeWidth: 4, strokeLinejoin: "round" }),
+    r(27, 17, 27, 35, 4, "#f4b12f"), r(27, 17, 27, 35, 4, "none", { stroke: "#fff", strokeWidth: 2.4, opacity: 0.9 }),
+    r(32, 24, 3.4, 23, 1.7, "#ffd774"), r(39, 24, 3.4, 23, 1.7, "#ffd774"), r(46, 24, 3.4, 23, 1.7, "#ffd774"),
+    c(31, 16, 6, "#fff"), c(40, 13, 7, "#fff"), c(50, 16, 6, "#fff"), r(27, 15, 27, 7, 3.5, "#fff"), c(28, 22, 3, "#fff"),
+    c(35, 38, 1.2, "#fff", 0.8), c(43, 31, 1, "#fff", 0.8), c(49, 42, 1.2, "#fff", 0.8));
+  else if (k === "sorachi") art = h("g", null,
+    e(36, 53, 16, 3, "rgba(60,110,60,0.16)"),
+    p("M24 18 h24 l-3 34 h-18 Z", "#c9d3df"), p("M24 18 h8 l-1 34 h-4 Z", "#e9eef4"), p("M44 18 h4 l-3 34 h-3 Z", "#aab7c6"),
+    c(28, 16, 4.6, "#fff"), c(36, 14, 5.6, "#fff"), c(44, 16, 4.6, "#fff"), r(24, 15, 24, 5, 2.5, "#fff"),
+    // 一颗啤酒花
+    p("M62 22 q3 -5 7 -6", "none", { stroke: "#5c9a4c", strokeWidth: 1.8, strokeLinecap: "round" }),
+    e(62, 30, 7.5, 8, "#8cc56b"), e(62, 37, 6.4, 7, "#79b85a"), e(62, 43, 4.6, 5.4, "#68a94b"),
+    p("M55 29 q7 5 14 0 M56.5 36 q5.5 4 11 0 M58.5 42 q3.5 3 7 0", "none", { stroke: "#4f8d3f", strokeWidth: 1.1, strokeLinecap: "round", opacity: 0.75 }));
+  else if (k === "sake") art = h("g", null,
+    e(42, 53, 24, 3, "rgba(60,90,140,0.16)"),
+    // 酒壶
+    p("M27 14 h10 v6 q9 6 9 17 v9 q0 6 -6 6 h-16 q-6 0 -6 -6 v-9 q0 -11 9 -17 Z", "#fdfdff"),
+    p("M18 36 q14 5 28 0 v6 q-14 5 -28 0 Z", "#5c93dc"), c(25, 40.5, 1.3, "#fff"), c(32, 41.6, 1.3, "#fff"), c(39, 40.5, 1.3, "#fff"),
+    r(26, 12, 12, 3.6, 1.8, "#dfe8f6"),
+    // 小酒杯
+    p("M52 38 h16 q-1 12 -8 12 q-7 0 -8 -12 Z", "#fdfdff"), e(60, 38, 8, 2.4, "#dfe8f6"), e(60, 38.2, 6, 1.5, "#cfe6ff"), r(56.5, 49.4, 7, 2.6, 1.3, "#5c93dc"));
+  else if (k === "jingisukan") art = h("g", null,
+    e(42, 53, 27, 3, "rgba(120,60,30,0.16)"),
+    e(42, 43, 29, 8.5, "#3c3a45"), e(42, 41.4, 26, 6.6, "#55525f"),
+    p("M24 40 q18 -27 36 0 Z", "#2f2d37"),
+    p("M33 31 q9 -10 18 0 M29 36 q13 -13 26 0", "none", { stroke: "#55525f", strokeWidth: 1.2 }),
+    r(33, 24, 9, 5.4, 2.6, "#b4573c", { transform: "rotate(-18 37 27)" }), r(43, 23, 9, 5.4, 2.6, "#c7674a", { transform: "rotate(14 47 26)" }), r(38, 30, 9, 5.4, 2.6, "#a84d34"),
+    // 锅边的蔬菜
+    c(20, 42, 3.2, "#f0a23a"), c(64, 42, 3.2, "#f0a23a"), e(27, 46, 4.4, 2.2, "#7cbf5e"), e(57, 46, 4.4, 2.2, "#7cbf5e"), e(42, 47.6, 5, 2, "#f6ecd2"),
+    steam(38, 18, "#fff"));
+  else if (k === "curry") art = bowl("#fdfdff", "#eef2f8", "#c9682a", h("g", null,
+    // 鸡腿、莲藕、南瓜、青椒
+    p("M30 30 q2 -7 10 -6 q7 1 6 6 q-2 4 -9 3 Z", "#e7b06a"), r(43, 25, 9, 2.4, 1.2, "#fbf3e2", { transform: "rotate(-24 43 26)" }), c(52, 21.6, 2, "#fbf3e2"),
+    c(54, 31, 4, "#f3e6cf"), c(52.6, 30, 0.8, "#c9682a"), c(55.4, 30, 0.8, "#c9682a"), c(54, 32.6, 0.8, "#c9682a"),
+    p("M24 31 q3 -5 8 -3 l-1 4 Z", "#f0a23a"), e(40, 34, 4.6, 1.7, "#6fb556"), c(47, 34.4, 1.4, "#e2473c"),
+    steam(36, 20, "#fff")));
+  else if (k === "don") art = bowl("#2f4466", "#3f5a86", "#fdfdff", h("g", null,
+    // 三种海鲜各占一块：鲑鱼籽、扇贝、海胆
+    p("M42 31 L20 31 q2 -5 22 -5.4 Z", "#ffe3d6"), p("M42 31 L64 31 q-2 -5 -22 -5.4 Z", "#fff6e6"), p("M42 31 L26 35.6 q16 2.4 32 0 Z", "#f7c35a"),
+    c(27, 29.6, 1.5, "#f0683a"), c(31, 28.2, 1.5, "#f0683a"), c(35, 29.6, 1.5, "#f0683a"), c(31.4, 30.8, 1.5, "#f57a48"), c(38, 28, 1.4, "#f57a48"),
+    e(50, 29, 3.4, 1.8, "#fbe9cf"), e(57, 30, 3.2, 1.7, "#f6dcb9"),
+    e(38, 34, 3, 1.2, "#ee9d2e"), e(45, 34.6, 3, 1.2, "#ee9d2e"), e(42, 31, 1.8, 1, "#6fb556")));
+  else if (k === "ramen") art = bowl("#e0564a", "#f07a6c", "#f1c376", h("g", null,
+    p("M24 31 q4 -3 8 0 t8 0 t8 0 t8 0 M27 33.6 q4 -3 8 0 t8 0 t8 0", "none", { stroke: "#fbe6a8", strokeWidth: 1.5, strokeLinecap: "round" }),
+    e(33, 29.6, 5.4, 2.6, "#c98558"), e(33, 29.6, 3.4, 1.4, "#e0a57c"),
+    c(50, 30, 3.4, "#fff"), p("M48.4 30 q1.6 -2 3.2 0 q-1.6 2 -2 0.4", "none", { stroke: "#f28aa6", strokeWidth: 0.9 }),
+    c(41, 33.6, 1.1, "#6fb556"), c(44, 28.4, 1.1, "#6fb556"), c(38, 27.6, 1.1, "#6fb556"), r(55, 27, 6, 4, 1, "#33443a"),
+    p("M56 12 L47 30 M61 13 L50 31", "none", { stroke: "#a9743f", strokeWidth: 1.8, strokeLinecap: "round" }),
+    steam(30, 20, "#fff")));
+  else if (k === "soft") art = h("g", null,
+    e(42, 55, 13, 2.4, "rgba(60,90,140,0.16)"),
+    p("M33 33 h18 l-9 21 Z", "#e9b565"), p("M35.6 37 l11.6 4 M34 34 l14.6 5.6 M48.6 35 l-10 9.6 M45 34 l-8 7", "none", { stroke: "#c98e3e", strokeWidth: 0.9 }),
+    e(42, 32, 11.6, 5.4, "#fff"), e(42, 25.6, 9.4, 5, "#fff"), e(42, 19.6, 7, 4.4, "#fff"), p("M37 16 q5 -9 9 -1 q-3 3 -9 1 Z", "#fff"),
+    p("M32 31 q10 5 20 0 M34.4 25 q7.6 4 15.2 0 M36.6 19 q5.4 3 10.8 0", "none", { stroke: "#dbe6f5", strokeWidth: 1.2, strokeLinecap: "round" }),
+    h("text", { x: 17, y: 24, fontSize: 11, fill: "#9cc4f2", textAnchor: "middle" }, "\u2744"), h("text", { x: 67, y: 42, fontSize: 9, fill: "#9cc4f2", textAnchor: "middle" }, "\u2744"));
+  else if (k === "tart") art = h("g", null,
+    e(42, 51, 26, 3.4, "rgba(120,90,20,0.16)"),
+    p("M17 33 q0 15 25 15 q25 0 25 -15 Z", "#d99a4e"), p("M21 36 v8 M27 37 v10 M33 38 v10 M39 38 v10 M45 38 v10 M51 38 v10 M57 37 v10 M63 36 v8", "none", { stroke: "#c2813a", strokeWidth: 1.1 }),
+    e(42, 33, 25, 8, "#e9b565"), e(42, 32.4, 20.6, 6, "#f7d57e"), e(40, 31.6, 13, 3.4, "#fbe39c"), e(49, 33.6, 5, 1.6, "#eebf5e", 0.8),
+    steam(38, 21, "#fff"));
+  else if (k === "parlor") art = h("g", null,
+    e(42, 54, 15, 2.6, "rgba(60,90,140,0.16)"),
+    // 高脚杯里的两球冰淇淋
+    r(40.6, 40, 2.8, 11, 1.4, "#bcd3f0"), e(42, 52, 9, 2.2, "#bcd3f0"),
+    c(36, 26, 8, "#fff"), c(48.6, 26.6, 7.6, "#fff7e6"), c(42, 19, 7, "#fff"),
+    p("M26 30 h32 q-1 12 -16 12 q-15 0 -16 -12 Z", "#c9dffa", { opacity: 0.92 }), p("M26 30 h32", "none", { stroke: "#fff", strokeWidth: 2, strokeLinecap: "round" }),
+    c(44, 12.4, 2.6, "#e2473c"), p("M44 10 q2 -5 5 -5", "none", { stroke: "#5c9a4c", strokeWidth: 1.1, strokeLinecap: "round" }),
+    r(52, 12, 2.6, 15, 1.3, "#f0c987", { transform: "rotate(20 53 20)" }),
+    h("text", { x: 16, y: 26, fontSize: 11, fill: "#9cc4f2", textAnchor: "middle" }, "\u2744"), h("text", { x: 69, y: 44, fontSize: 9, fill: "#9cc4f2", textAnchor: "middle" }, "\u2744"));
+  return h("svg", { viewBox: "0 0 84 60", width: 84, height: 60, role: "img", style: { flexShrink: 0, display: "block", borderRadius: 10, background: bg } }, art);
+};
 // 每一站大概什么时候去合适；只有 HKD_FIX 里的是订好时间、不能随意挪的
 var HKD_P = {"d0a":"晚上","d1a":"早上","d1b":"中午","d1c":"下午","d1d":"下午","d1e":"傍晚","d1f":"晚上","d2a":"早上","d2b":"早上","d2c":"中午","d2d":"下午","d2e":"傍晚","d2f":"晚上","d3a":"早上","d3b":"中午","d3c":"下午","d3d":"傍晚","d3e":"晚上","d4a":"早上","d4b":"早上","d4c":"中午","d4d":"下午","d4e":"傍晚","d4f":"晚上","d4g":"晚上","d5a":"早上","d5b":"中午","d5f":"下午","d5c":"傍晚","d5d":"傍晚","d5e":"晚上","d6a":"早上","d6b":"早上","d6g":"中午","d6c":"中午","d6d":"下午","d6e":"傍晚","d6f":"晚上","d7a":"这一天"};
 var HKD_FIX = {"d1a":"10:15","d1f":"18:15","d3a":"08:43","d4f":"19:05"};
@@ -17560,6 +17661,7 @@ function HkdTripActivity(_refHK) {
       sec("📝 还要确认或预订", HKD_INFO.todo.map(li)),
       sec("🚶 札幌站 ↔ 格兰大酒店", [h("div", { key: "g", style: { display: "flex", gap: 8 } }, h("div", { style: { flex: 1 } }, hkdRefImg(h, "walk1", "图 1 南口往地下通道的扶梯方向", "a")), h("div", { style: { flex: 1 } }, hkdRefImg(h, "walk2", "图 2 通道里的大「8」", "b")))].concat(HKD_INFO.walk.map(li))),
       sec("🧤 行李与注意事项", HKD_INFO.pack.map(li)),
+      sec("🛬 新千岁机场 · 落地先吃点喝点", [h("div", { key: "n", style: { fontSize: "0.66rem", color: C.sub, lineHeight: 1.6, marginBottom: 2 } }, "12/24 11:45 落地。这几家都在国内线航站楼的安检外，到达后上楼就到。营业时间和价格是 12/19 在机场官网查的，年末以当天为准。")].concat(HKD_NCTS.map(function (g, gi) { return h("div", { key: "g" + gi, "data-k": "hkd-ncts-" + gi }, h("div", { style: { display: "flex", alignItems: "baseline", gap: 8, margin: "12px 0 4px" } }, h("div", { style: { fontFamily: CUTE, fontSize: "0.9rem", color: C.ink } }, g[0]), h("div", { style: { fontSize: "0.62rem", color: C.lav, fontWeight: 800 } }, g[1])), g[2].map(function (r, i) { return h("div", { key: i, style: { padding: "7px 0", borderTop: "1px solid " + C.line, fontSize: "0.74rem", color: C.ink, lineHeight: 1.6, display: "flex", gap: 10, alignItems: "center" } }, h("div", { style: { flex: 1, minWidth: 0 } }, h("b", null, r[1]), h("div", { style: { color: C.lav, fontSize: "0.66rem" } }, r[2]), h("div", { style: { color: C.sub } }, r[3])), hkdNctsPic(h, r[0])); })); })).concat([li("冰淇淋是冰的。Nana 不吃生冷，可以点一份分着尝，再配一个现烤的芝士挞", "z"), h("div", { key: "m", style: { marginTop: 8 } }, h("a", { "data-k": "hkd-ncts-go", href: hkdNavUrl("新千歳空港 国内線ターミナル", navApp), target: "_blank", rel: "noopener", style: { display: "inline-block", textDecoration: "none", border: "1.5px solid " + C.line, background: "#fff", color: C.ink, borderRadius: 999, padding: "7px 12px", fontWeight: 800, fontSize: "0.72rem" } }, "📍 新千岁机场 国内线航站楼"))])),
       sec("🍽 想吃的都在这儿", HKD_INFO.eat.map(function (r, i) { return h("div", { key: i, style: { padding: "6px 0", borderTop: i ? "1px solid " + C.line : "none", fontSize: "0.74rem", color: C.ink, lineHeight: 1.6, display: "flex", gap: 10, alignItems: "center" } }, h("div", { style: { flex: 1, minWidth: 0 } }, h("b", null, r[0] + " " + r[1]), h("div", { style: { color: C.sub } }, r[2])), HKD_EATP[r[1]] ? h("img", { src: "ld/hkd/" + HKD_EATP[r[1]] + ".jpg", loading: "lazy", alt: r[1], style: { flexShrink: 0, width: 84, height: 60, objectFit: "cover", borderRadius: 10, background: "#e3f0ff" } }) : null); })),
       sec("🍨 夜芭菲 · Parfaiteria PaL", [h("div", { key: "g", style: { maxWidth: 220, margin: "0 auto" } }, hkdRefImg(h, "pal", "店门口的海报", "a"))].concat(HKD_INFO.pal.map(li))),
       sec("📱 网友推荐的店", [h("div", { key: "n", style: { fontSize: "0.66rem", color: C.sub, lineHeight: 1.6, marginBottom: 4 } }, "只留了札幌和函馆顺路的。评分是 Google 地图的 5 分制，12 月初查询。"), h("div", { key: "g", style: { display: "flex", gap: 8 } }, h("div", { style: { flex: 1 } }, hkdRefImg(h, "sama", "SAMA 的鸡腿蔬菜汤咖喱", "a")), h("div", { style: { flex: 1 } }, hkdRefImg(h, "rokkatei", "六花亭五棱郭店的窗景", "b")))].concat(HKD_INFO.picks.map(function (r, i) { return h("div", { key: i, style: { padding: "6px 0", borderTop: "1px solid " + C.line, fontSize: "0.74rem", color: C.ink, lineHeight: 1.6 } }, h("b", null, r[0]), h("div", { style: { color: C.lav, fontSize: "0.66rem" } }, r[1]), h("div", { style: { color: C.sub } }, r[2])); }))),
