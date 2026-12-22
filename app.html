@@ -28694,10 +28694,10 @@ function nanaWxWall(o) {
   return o.t >= 30 ? "blue" : "butter";
 }
 // 🎁 圣诞礼物：平安夜（12 月 24 日零点）出现在门口的小圣诞树下，当天就能拆。里面是几张卡片，一张张翻：两件礼物的手绘图，最后是一封信。
-// 内容写在这里：type 可以是 art（一张手绘图，art 填 NANA_XMAS_ART 里的名字）、note（一封信）、photo（一张图，src 填图片文件名）、coupon（一张兑换券）
+// 内容写在这里：type 可以是 art（一张手绘图，art 填 NANA_XMAS_ART 里的名字；note 是图下面用虚线隔开的一两句话，写这件礼物的意思）、note（一封信）、photo（一张图，src 填图片文件名）、coupon（一张兑换券）
 var NANA_XMAS_GIFT = [
   { type: "art", art: "tie", title: "礼物一 · 一条领带", text: "米色的底，红色的笔触，灰褐色的花和叶子。" },
-  { type: "art", art: "pin", title: "礼物二 · 一枚胸针", text: "一只小手，牵着一颗星星。" },
+  { type: "art", art: "pin", title: "礼物二 · 一枚胸针", text: "一只小手，牵着一颗星星。", note: "它的牌子叫 Fable，是寓言的意思。\n这一枚讲的是：星星再远，也有一只手牵着。" },
   { type: "note", title: "Nana：", text: "小屋门口从十二月一号起，每天多一样东西。今天是第二十四天，树下多了这只盒子。\n\n盒子里的两样，是我给你挑的。挑的时候，想的是你戴上它们的样子。\n\n今年的平安夜在北海道。雪大也没关系，我们慢慢走。\n\n平安夜快乐。", sign: "熊猫鱼", date: "2026 年平安夜" }
 ];
 // 两件礼物的手绘图：自己画的（笔触的抖动事先算好，写成静态路径），不用商品照片，也不带牌子的标志
@@ -28736,7 +28736,8 @@ function XmasGiftOverlay(_refXG) {
       h("div", { style: { borderRadius: 8, background: "#fffaf0", border: "1px solid #efe2cc", padding: c.art === "tie" ? "8px 0 4px" : "20px 8px", display: "flex", justifyContent: "center" } },
         h("div", { style: { width: c.art === "tie" ? "58%" : "100%", maxWidth: c.art === "tie" ? "27vh" : "52vh", lineHeight: 0 }, dangerouslySetInnerHTML: { __html: NANA_XMAS_ART[c.art] || "" } })),
       h("div", { style: { marginTop: 12, textAlign: "center", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif", fontSize: "1.04rem", color: "#7a4a3a" } }, c.title),
-      c.text ? h("div", { style: { marginTop: 4, textAlign: "center", fontSize: "0.76rem", color: "#9a7a66", lineHeight: 1.6 } }, c.text) : null);
+      c.text ? h("div", { style: { marginTop: 4, textAlign: "center", fontSize: "0.76rem", color: "#9a7a66", lineHeight: 1.6 } }, c.text) : null,
+      c.note ? h("div", { style: { marginTop: 10, paddingTop: 9, borderTop: "1.5px dashed #e6d3b8", textAlign: "center", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif", fontSize: "0.88rem", color: "#b02a26", lineHeight: 1.75, whiteSpace: "pre-wrap" } }, c.note) : null);
     else card = h("div", { style: { background: "#fffaf0", borderRadius: 16, padding: "20px 22px 18px", boxShadow: "0 16px 40px rgba(0,0,0,0.35)", borderTop: "8px solid #d6332f", maxHeight: "68vh", overflowY: "auto", WebkitOverflowScrolling: "touch" } },
       h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } },
         h("div", { style: { fontWeight: 900, fontSize: "1.16rem", color: "#b02a26", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif" } }, c.title),
