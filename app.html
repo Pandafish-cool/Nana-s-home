@@ -28596,7 +28596,7 @@ function nanaWxWall(o) {
 var NANA_XMAS_GIFT = [
   { type: "art", art: "tie", title: "礼物一 · 一条领带", text: "米色的底上落着几笔红，开着灰褐色的花。", note: "骑士出征前，总要系上一件信物。\n元旦那天，你去赴新的职位，\n这一笔红，就是我系在你领口的那一件。" },
   { type: "art", art: "pin", title: "礼物二 · 一枚胸针", text: "一只小手，牵着一颗星星。", note: "它姓 Fable，寓言里有一只「国王之手」。\n新的位置，由这只手执掌；\n手里牵着的那颗星，替你照路。" },
-  { type: "note", title: "Nana：", text: "十二月的小屋，一天添一样东西。\n花环，雪帽，窗上的雪花……\n添到第二十四天，树下多了一只盒子。\n\n盒子里，一笔红，一颗星。\n红的，是骑士出征前系上的信物；\n星星，握在一只「国王之手」里。\n元旦起，新的位置由你执掌，\n我替你牵马，替你掌灯。\n\n今年的平安夜，落在北海道。\n雪再大也不要紧，\n我们并肩，慢慢走出两行脚印。\n\n平安夜快乐。", sign: "熊猫鱼", date: "2026 年平安夜" }
+  { type: "note", title: "Nana：", text: "十二月的小屋，一天添一样东西。\n花环，雪帽，窗上的雪花……\n一样一样地添，是我在数着日子。\n数到第二十四天，树下多了一只盒子。\n\n盒子里，一笔红，一颗星。\n红的，是骑士出征前系上的信物；\n星星，握在一只「国王之手」里。\n元旦起，新的位置由你执掌。\n累了就回头看一眼，\n我在你身后，替你牵马，替你掌灯。\n\n今年的平安夜，落在北海道。\n雪再大也不要紧，\n把手放进我的口袋，\n我们慢慢走出两行脚印。\n\n有你在的冬天，是暖的。\n平安夜快乐。", sign: "熊猫鱼", date: "2026 年平安夜" }
 ];
 // 两件礼物的手绘图：自己画的（笔触的抖动事先算好，写成静态路径），不用商品照片，也不带牌子的标志
 var NANA_XMAS_ART = {
@@ -28636,11 +28636,11 @@ function XmasGiftOverlay(_refXG) {
       h("div", { style: { marginTop: 12, textAlign: "center", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif", fontSize: "1.04rem", color: "#7a4a3a" } }, c.title),
       c.text ? h("div", { style: { marginTop: 4, textAlign: "center", fontSize: "0.76rem", color: "#9a7a66", lineHeight: 1.6 } }, c.text) : null,
       c.note ? h("div", { style: { marginTop: 10, paddingTop: 9, borderTop: "1.5px dashed #e6d3b8", textAlign: "center", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif", fontSize: "0.88rem", color: "#b02a26", lineHeight: 1.75, whiteSpace: "pre-wrap" } }, c.note) : null);
-    else card = h("div", { style: { background: "#fffaf0", borderRadius: 16, padding: "20px 22px 18px", boxShadow: "0 16px 40px rgba(0,0,0,0.35)", borderTop: "8px solid #d6332f", maxHeight: "72vh", overflowY: "auto", WebkitOverflowScrolling: "touch" } },
+    else card = h("div", { style: { background: "#fffaf0", borderRadius: 16, padding: "20px 22px 18px", boxShadow: "0 16px 40px rgba(0,0,0,0.35)", borderTop: "8px solid #d6332f", maxHeight: "76vh", overflowY: "auto", WebkitOverflowScrolling: "touch" } },
       h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } },
         h("div", { style: { fontWeight: 900, fontSize: "1.16rem", color: "#b02a26", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif" } }, c.title),
         h("div", { style: { fontSize: 20, lineHeight: 1 } }, "\uD83C\uDF84")),
-      h("div", { style: { marginTop: 8, fontSize: 15, color: "#4a2a26", lineHeight: "30px", whiteSpace: "pre-wrap", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif", backgroundImage: "linear-gradient(transparent 29px, rgba(214,51,47,0.14) 29px)", backgroundSize: "100% 30px" } }, c.text),
+      h("div", { style: { marginTop: 8, fontSize: 15, color: "#4a2a26", lineHeight: "26px", whiteSpace: "pre-wrap", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif", backgroundImage: "linear-gradient(transparent 25px, rgba(214,51,47,0.14) 25px)", backgroundSize: "100% 26px" } }, c.text),
       c.sign ? h("div", { style: { marginTop: 14, textAlign: "right", fontSize: "0.86rem", color: "#2f8a5a", fontWeight: 800, fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif" } }, "\u2014\u2014 " + c.sign) : null,
       c.date ? h("div", { style: { marginTop: 2, textAlign: "right", fontSize: "0.66rem", color: "#b08a6a" } }, c.date) : null);
   }
