@@ -17694,7 +17694,10 @@ function HkdTripActivity(_refHK) {
               h("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 } }, HKD_GEO[s.id].map(function (g, gi) { return h("a", { key: gi, href: hkdNavUrl(g[1], navApp), target: "_blank", rel: "noopener", style: { textDecoration: "none", border: "1.5px solid " + C.line, background: "#fff", color: C.ink, borderRadius: 999, padding: "7px 12px", fontWeight: 800, fontSize: "0.72rem" } }, "📍 " + g[0]); }))) : null,
             (o.chk || {})[me === "nana" ? "panda" : "nana"] ? h("div", { style: { fontSize: "0.66rem", color: C.sub, marginBottom: 8 } }, (HKD_IC[s.id] || "👣") + " " + who(me === "nana" ? "panda" : "nana") + " 也在这里盖过章啦") : null,
             h("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, h("span", { style: { fontSize: "0.7rem", fontWeight: 800, color: C.ink } }, "喜欢多少"), stars(mine.s || 0, function (k) { rate(s.id, k); })),
-            other && (other.s || other.c) ? h("div", { style: { marginTop: 6, fontSize: "0.72rem", color: C.sub, lineHeight: 1.6 } }, who(me === "nana" ? "panda" : "nana") + "：", other.s ? stars(other.s, null, 12) : null, other.c ? " 「" + other.c + "」" : "") : null,
+            // 两个人写的话都显示成一行。以前只显示对方的，自己写的只留在输入框里，
+            // 所以各自都看不见自己发的。自己这一行只在写了话时出现（雪花上面那排已经有了），
+            // 样子和对方看到的一样。
+            ["nana", "panda"].map(function (a) { var r = o.rate[a]; return r && (a === me ? r.c : (r.s || r.c)) ? h("div", { key: "say-" + a, "data-k": "hkd-say-" + s.id + "-" + a, style: { marginTop: 6, fontSize: "0.72rem", color: C.sub, lineHeight: 1.6 } }, who(a) + "：", r.s ? stars(r.s, null, 12) : null, r.c ? " 「" + r.c + "」" : "") : null; }),
             h("div", { style: { display: "flex", gap: 6, marginTop: 8 } },
               h("input", { value: draft, onChange: function (e) { setDraft(e.target.value); }, placeholder: "写一句悄悄话：好不好吃、好不好玩…", maxLength: 80, style: { flex: 1, minWidth: 0, border: "1px solid " + C.line, borderRadius: 10, padding: "8px 10px", fontFamily: "inherit", fontSize: "0.78rem", background: "#fff", color: C.ink, outline: "none" } }),
               // 以前存成功了界面一点不变，看着像没发出去。现在：正在存显示「记下中…」，
