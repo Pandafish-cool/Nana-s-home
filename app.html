@@ -17533,15 +17533,48 @@ function HkdTripActivity(_refHK) {
   var _b = useState(""); var busy = _b[0], setBusy = _b[1];
   var _e = useState(""); var err = _e[0], setErr = _e[1];
   var _z = useState(""); var zoom = _z[0], setZoom = _z[1];
-  var pull = function () { hkdLoad(function (e, list) { setRows(list || []); }); };
+  var _nb = useState(""); var noteBusy = _nb[0], setNoteBusy = _nb[1];   // 哪一站的悄悄话正在存（按钮显示「记下中…」）
+  // 刚在这台手机上写过的行。每分钟会从云上重取一次；要是那一趟取回来的还是旧的
+  // （出发得早，或者网慢重试了几轮），不能拿它把刚记下的盖掉，不然看着像没存上。
+  var localRef = useRef({});
+  var pull = function () {
+    var t0 = Date.now();
+    hkdLoad(function (e, list) {
+      if (e) return;   // 没连上：眼前的内容留着（一进来显示的就是本机缓存），不退回旧缓存
+      var out = list || [], loc = localRef.current;
+      for (var id in loc) {
+        if (loc[id].at < t0 - 15000) { delete loc[id]; continue; }   // 这一趟出发前早就写完的，以云上为准
+        (function (row) { out = out.filter(function (x) { return x.id !== row.id; }).concat([row]); })(loc[id].row);
+      }
+      setRows(out);
+    });
+  };
   useEffect(function () { pull(); var id = setInterval(pull, 60000); return function () { clearInterval(id); }; }, []);
   var idx = hkdIndex(rows);
-  var put = function (row) { setRows(function (o) { return o.filter(function (x) { return x.id !== row.id; }).concat([row]); }); };
+  var put = function (row) { localRef.current[row.id] = { row: row, at: Date.now() }; setRows(function (o) { return o.filter(function (x) { return x.id !== row.id; }).concat([row]); }); };
   var rate = function (sid, s, c) {
     var cur = (idx[sid] && idx[sid].rate[me]) || {};
-    var row = { id: "hkd-r-" + sid + "-" + me, who: JSON.stringify({ s: s === undefined ? (cur.s || 0) : s, c: c === undefined ? (cur.c || "") : c, at: Date.now() }) };
+    var id = "hkd-r-" + sid + "-" + me, prev = null;
+    rows.forEach(function (x) { if (x.id === id) prev = x; });
+    var row = { id: id, who: JSON.stringify({ s: s === undefined ? (cur.s || 0) : s, c: c === undefined ? (cur.c || "") : c, at: Date.now() }) };
+    var isNote = c !== undefined;
     put(row); setErr("");
-    nanaPackPut(row, function (e) { if (e) setErr("没存上，网可能不太好，等会儿再点一次"); });
+    if (isNote) setNoteBusy(sid);
+    // 同一个 id 是覆盖写，点几次云上都只有这一行
+    nanaPackPut(row, function (e) {
+      if (isNote) setNoteBusy(function (v) { return v === sid ? "" : v; });
+      if (!e) return;
+      // 没存上：退回原来的样子。界面上亮着的，就该是云上真有的；
+      // 雪花也一样，不然「再点一次」同一片会变成取消。中间又改过别的就不动它。
+      if (localRef.current[id] && localRef.current[id].row === row) delete localRef.current[id];
+      setRows(function (o) {
+        var still = false; o.forEach(function (x) { if (x.id === id && x.who === row.who) still = true; });
+        if (!still) return o;
+        var rest = o.filter(function (x) { return x.id !== id; });
+        return prev ? rest.concat([prev]) : rest;
+      });
+      setErr("没存上，网可能不太好，等会儿再点一次");
+    });
   };
   var pick = function (sid, ev) {
     var f = ev.target.files && ev.target.files[0]; var inp = ev.target;
@@ -17664,7 +17697,12 @@ function HkdTripActivity(_refHK) {
             other && (other.s || other.c) ? h("div", { style: { marginTop: 6, fontSize: "0.72rem", color: C.sub, lineHeight: 1.6 } }, who(me === "nana" ? "panda" : "nana") + "：", other.s ? stars(other.s, null, 12) : null, other.c ? " 「" + other.c + "」" : "") : null,
             h("div", { style: { display: "flex", gap: 6, marginTop: 8 } },
               h("input", { value: draft, onChange: function (e) { setDraft(e.target.value); }, placeholder: "写一句悄悄话：好不好吃、好不好玩…", maxLength: 80, style: { flex: 1, minWidth: 0, border: "1px solid " + C.line, borderRadius: 10, padding: "8px 10px", fontFamily: "inherit", fontSize: "0.78rem", background: "#fff", color: C.ink, outline: "none" } }),
-              h("button", { onClick: function () { rate(s.id, undefined, draft.trim()); }, style: { flexShrink: 0, border: "none", background: C.blue, color: "#fff", borderRadius: 10, padding: "0 12px", fontFamily: "inherit", fontWeight: 800, fontSize: "0.74rem", cursor: "pointer" } }, "记下")),
+              // 以前存成功了界面一点不变，看着像没发出去。现在：正在存显示「记下中…」，
+              // 存好了变成「✓ 已记下」；改了字又变回「记下」。没变化的时候点了不重复发。
+              (function () {
+                var txt = draft.trim(), nb = noteBusy === s.id, same = txt === (mine.c || ""), saved = !nb && same && !!txt;
+                return h("button", { "data-k": "hkd-note-" + s.id, "data-st": nb ? "busy" : (saved ? "saved" : "idle"), onClick: function () { if (nb || same) return; rate(s.id, undefined, txt); }, style: { flexShrink: 0, border: "none", background: saved ? "#dcebfb" : C.blue, color: saved ? C.blue : "#fff", borderRadius: 10, padding: "0 12px", fontFamily: "inherit", fontWeight: 800, fontSize: "0.74rem", whiteSpace: "nowrap", cursor: (nb || saved) ? "default" : "pointer", opacity: nb ? 0.6 : 1 } }, nb ? "记下中…" : (saved ? "✓ 已记下" : "记下"));
+              })()),
             photoGrid(o.photos),
             h("label", { style: { display: "inline-block", marginTop: 10, border: "1.5px dashed " + C.blue, color: C.blue, borderRadius: 10, padding: "7px 12px", fontSize: "0.74rem", fontWeight: 800, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 } }, busy === s.id ? "正在上传…" : "📷 加一张照片",
               h("input", { type: "file", accept: "image/*", onChange: function (e) { pick(s.id, e); }, style: { display: "none" } })),
