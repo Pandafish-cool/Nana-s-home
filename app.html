@@ -17697,7 +17697,7 @@ function HkdTripActivity(_refHK) {
             // 两个人写的话都显示成一行。以前只显示对方的，自己写的只留在输入框里，
             // 所以各自都看不见自己发的。自己这一行只在写了话时出现（雪花上面那排已经有了），
             // 样子和对方看到的一样。
-            ["nana", "panda"].map(function (a) { var r = o.rate[a]; return r && (a === me ? r.c : (r.s || r.c)) ? h("div", { key: "say-" + a, "data-k": "hkd-say-" + s.id + "-" + a, style: { marginTop: 6, fontSize: "0.72rem", color: C.sub, lineHeight: 1.6 } }, who(a) + "：", r.s ? stars(r.s, null, 12) : null, r.c ? " 「" + r.c + "」" : "") : null; }),
+            ["nana", "panda"].map(function (a) { var r = o.rate[a]; return r && (a === me ? r.c : (r.s || r.c)) ? h("div", { key: "say-" + a, "data-k": "hkd-say-" + s.id + "-" + a, style: { marginTop: 6, fontSize: "0.72rem", color: C.sub, lineHeight: 1.6 } }, who(a) + "：", r.s ? stars(r.s, null, 12) : null, r.c ? (r.s ? " " : "") + "「" + r.c + "」" : "") : null; }),
             h("div", { style: { display: "flex", gap: 6, marginTop: 8 } },
               h("input", { value: draft, onChange: function (e) { setDraft(e.target.value); }, placeholder: "写一句悄悄话：好不好吃、好不好玩…", maxLength: 80, style: { flex: 1, minWidth: 0, border: "1px solid " + C.line, borderRadius: 10, padding: "8px 10px", fontFamily: "inherit", fontSize: "0.78rem", background: "#fff", color: C.ink, outline: "none" } }),
               // 以前存成功了界面一点不变，看着像没发出去。现在：正在存显示「记下中…」，
