@@ -17510,16 +17510,17 @@ var hkdIndex = function (rows) {
   (rows || []).forEach(function (r) {
     if (!r || !r.id) return; var v = null; try { v = JSON.parse(r.who); } catch (_) { v = null; } if (!v || v.del) return;
     var p = r.id.split("-"), sid = p[2]; if (!sid) return;
-    var o = m[sid] || (m[sid] = { rate: {}, photos: [], chk: {} });
+    var o = m[sid] || (m[sid] = { rate: {}, photos: [], chk: {}, notes: [] });
     if (p[1] === "r") o.rate[p[3] || "nana"] = v;
+    else if (p[1] === "n" && v.t) o.notes.push({ id: r.id, a: v.a || p[3] || "nana", t: String(v.t), at: v.at || 0 });
     else if (p[1] === "c") o.chk[p[3] || "nana"] = v;
     else if (p[1] === "p" && v.u) o.photos.push({ id: r.id, a: v.a, u: v.u, at: v.at || 0 });
   });
-  for (var k in m) m[k].photos.sort(function (a, b) { return a.at - b.at; });
+  for (var k in m) { m[k].photos.sort(function (a, b) { return a.at - b.at; }); m[k].notes.sort(function (a, b) { return a.at - b.at; }); }
   return m;
 };
 // 这一站算不算「走过了」：有人踩过脚印、打过分、写过话或者传过照片
-var hkdBeen = function (o) { if (!o) return false; var c = o.chk || {}, r = o.rate || {}; return !!(c.nana || c.panda || (o.photos && o.photos.length) || (r.nana && (r.nana.s || r.nana.c)) || (r.panda && (r.panda.s || r.panda.c))); };
+var hkdBeen = function (o) { if (!o) return false; var c = o.chk || {}, r = o.rate || {}; return !!(c.nana || c.panda || (o.photos && o.photos.length) || (o.notes && o.notes.length) || (r.nana && (r.nana.s || r.nana.c)) || (r.panda && (r.panda.s || r.panda.c))); };
 var hkdCityOf = function (d) { return d.id === "d1" || d.id === "d2" ? "札幌" : (d.id === "d3" || d.id === "d4" ? "函馆" : "东京"); };
 function HkdTripActivity(_refHK) {
   var h = React.createElement;
@@ -17534,6 +17535,8 @@ function HkdTripActivity(_refHK) {
   var _e = useState(""); var err = _e[0], setErr = _e[1];
   var _z = useState(""); var zoom = _z[0], setZoom = _z[1];
   var _nb = useState(""); var noteBusy = _nb[0], setNoteBusy = _nb[1];   // 哪一站的悄悄话正在存（按钮显示「记下中…」）
+  var _da = useState(""); var delAsk = _da[0], setDelAsk = _da[1];       // 点了哪一句的 ✕，等再点一次确认
+  var pendRef = useRef(null);   // 上一次没存上的那一句：再点时用同一个 id，免得其实已经到了又存一遍
   // 刚在这台手机上写过的行。每分钟会从云上重取一次；要是那一趟取回来的还是旧的
   // （出发得早，或者网慢重试了几轮），不能拿它把刚记下的盖掉，不然看着像没存上。
   var localRef = useRef({});
@@ -17544,6 +17547,7 @@ function HkdTripActivity(_refHK) {
       var out = list || [], loc = localRef.current;
       for (var id in loc) {
         if (loc[id].at < t0 - 15000) { delete loc[id]; continue; }   // 这一趟出发前早就写完的，以云上为准
+        if (loc[id].del) { (function (gone) { out = out.filter(function (x) { return x.id !== gone; }); })(id); continue; }
         (function (row) { out = out.filter(function (x) { return x.id !== row.id; }).concat([row]); })(loc[id].row);
       }
       setRows(out);
@@ -17557,12 +17561,9 @@ function HkdTripActivity(_refHK) {
     var id = "hkd-r-" + sid + "-" + me, prev = null;
     rows.forEach(function (x) { if (x.id === id) prev = x; });
     var row = { id: id, who: JSON.stringify({ s: s === undefined ? (cur.s || 0) : s, c: c === undefined ? (cur.c || "") : c, at: Date.now() }) };
-    var isNote = c !== undefined;
     put(row); setErr("");
-    if (isNote) setNoteBusy(sid);
     // 同一个 id 是覆盖写，点几次云上都只有这一行
     nanaPackPut(row, function (e) {
-      if (isNote) setNoteBusy(function (v) { return v === sid ? "" : v; });
       if (!e) return;
       // 没存上：退回原来的样子。界面上亮着的，就该是云上真有的；
       // 雪花也一样，不然「再点一次」同一片会变成取消。中间又改过别的就不动它。
@@ -17591,6 +17592,39 @@ function HkdTripActivity(_refHK) {
       });
     });
   };
+  // 悄悄话：点「记下」就发出去 —— 存好了变成卡片里的一行，输入框清空，可以接着写下一句。
+  // 一句一行单独存（和照片一样），不再塞在打分那一行里：想写几句写几句，也不会互相冲掉。
+  // 以前写在打分那一行里的那一句（c）照旧显示。
+  var addNote = function (sid) {
+    var txt = draft.trim(); if (!txt || noteBusy) return;
+    var key = sid + "|" + txt, row;
+    if (pendRef.current && pendRef.current.key === key) row = pendRef.current.row;
+    else { var ts = Date.now(); row = { id: "hkd-n-" + sid + "-" + me + "-" + ts, who: JSON.stringify({ a: me, t: txt, at: ts }) }; }
+    pendRef.current = { key: key, row: row };
+    setNoteBusy(sid); setErr("");
+    nanaPackAdd(row, function (e) {
+      setNoteBusy("");
+      // 409 = 这个 id 云上已经有了：上一次其实到了，只是回信丢了
+      if (e && !/HTTP 409/.test(String(e && e.message))) { setErr("没存上，网可能不太好，等会儿再点一次"); return; }
+      pendRef.current = null;
+      put(row); setDraft(function (d) { return d.trim() === txt ? "" : d; });
+    });
+  };
+  var delNote = function (sid, n) {
+    setErr("");
+    if (!n.id) { rate(sid, undefined, ""); return; }   // 以前存在打分那一行里的那一句
+    var old = null; rows.forEach(function (x) { if (x.id === n.id) old = x; });
+    localRef.current[n.id] = { del: true, at: Date.now() };
+    setRows(function (o) { return o.filter(function (x) { return x.id !== n.id; }); });
+    nanaPackDel(n.id, function (e) {
+      if (!e) return;
+      delete localRef.current[n.id];
+      if (old) setRows(function (o) { return o.filter(function (x) { return x.id !== n.id; }).concat([old]); });
+      setErr("没删掉，网可能不太好，等会儿再点一次");
+    });
+  };
+  // 这个人在这一站写过的话，按先后：以前那一句在最前
+  var says = function (o, a) { var r = (o.rate || {})[a] || {}, list = []; if (r.c) list.push({ id: "", t: r.c }); (o.notes || []).forEach(function (n) { if (n.a === a) list.push(n); }); return list; };
   var HKD_IC = {"d5f":"🎀","d6g":"🛒","d0a":"🧳","d1a":"🛫","d1b":"🍛","d1c":"🏨","d1d":"🛍️","d1e":"🎄","d1f":"🦀","d2a":"⛩️","d2b":"🍫","d2c":"🍺","d2d":"🏙️","d2e":"🚠","d2f":"🍜","d3a":"🚄","d3b":"🍔","d3c":"🧱","d3d":"🌃","d3e":"♨️","d4a":"🛁","d4b":"🐒","d4c":"⭐","d4d":"🦞","d4e":"🚕","d4f":"🛫","d4g":"🏮","d5a":"🏮","d5b":"💿","d5c":"🌇","d5d":"🎧","d5e":"🎷","d6a":"🧺","d6b":"⚔️","d6c":"🍢","d6d":"🎒","d6e":"✨","d6f":"🚝","d7a":"✈️"};
   var HKD_Q = {};   // 每天的小任务已经去掉；以前点过的记录留在云上，不显示也不计分
   var questDone = function (qid) { var o = idx[qid]; return !!(o && o.chk && (o.chk.nana || o.chk.panda)); };
@@ -17669,10 +17703,10 @@ function HkdTripActivity(_refHK) {
         h("a", { "data-k": "hkd-daymap", href: hkdDayMapUrl(day), target: "_blank", rel: "noopener", style: { flex: 1, textAlign: "center", textDecoration: "none", background: "linear-gradient(180deg,#5fa8f0,#3f86d8)", color: "#fff", borderRadius: 12, padding: "9px 0", fontWeight: 800, fontSize: "0.76rem", boxShadow: SOFT } }, "🗺 今天的地点都放到地图上"),
         h("div", { style: { flexShrink: 0, display: "flex", background: "#fff", border: "1px solid " + C.line, borderRadius: 12, padding: 2 } }, [["google", "Google"], ["apple", "苹果"]].map(function (o) { return h("button", { key: o[0], "data-k": "hkd-navapp-" + o[0], onClick: function () { setNavApp(o[0]); }, style: { border: "none", borderRadius: 10, padding: "6px 9px", fontFamily: "inherit", fontSize: "0.66rem", fontWeight: 800, cursor: "pointer", background: navApp === o[0] ? C.blue : "transparent", color: navApp === o[0] ? "#fff" : C.sub } }, o[1]); }))),
       hkdGroup(h, day.stops, function (s) {
-        var o = idx[s.id] || { rate: {}, photos: [], chk: {} }, mine = o.rate[me] || {}, other = o.rate[me === "nana" ? "panda" : "nana"], open = openId === s.id;
+        var o = idx[s.id] || { rate: {}, photos: [], chk: {}, notes: [] }, mine = o.rate[me] || {}, other = o.rate[me === "nana" ? "panda" : "nana"], open = openId === s.id;
         var xc = day.stops.indexOf(s) % 2 ? XG : XR;
         return h("div", { key: s.id, "data-k": "hkd-stop-" + s.id, style: { background: "#fff", borderRadius: 18, border: "1px solid " + (XM ? (xc === XR ? "rgba(226,87,76,0.38)" : "rgba(47,143,91,0.38)") : C.line), marginBottom: 9, overflow: "hidden", boxShadow: XM ? "inset 5px 0 0 " + xc + ", " + SOFT : SOFT } },
-          h("div", { onClick: function () { setOpenId(open ? "" : s.id); setDraft((o.rate[me] || {}).c || ""); setErr(""); }, style: { padding: "11px 14px", cursor: "pointer", display: "flex", gap: 10 } },
+          h("div", { onClick: function () { setOpenId(open ? "" : s.id); setDraft(""); setDelAsk(""); setErr(""); }, style: { padding: "11px 14px", cursor: "pointer", display: "flex", gap: 10 } },
             HKD_FIX[s.id] ? h("div", { style: { flexShrink: 0, width: 54, textAlign: "center", paddingTop: 1 } }, h("div", { style: { fontSize: 15, lineHeight: 1 } }, "📌"), h("div", { style: { fontSize: "0.7rem", fontWeight: 900, color: C.blue, marginTop: 3 } }, HKD_FIX[s.id])) : h("div", { style: { flexShrink: 0, width: 54, textAlign: "center", fontSize: 24, lineHeight: 1.1, paddingTop: 1 } }, HKD_IC[s.id] || "📍"),
             h("div", { style: { flex: 1, minWidth: 0 } },
               h("div", { style: { fontWeight: 400, fontFamily: CUTE, fontSize: "0.98rem", color: C.ink } }, s.t, s.tag ? h("span", { style: { marginLeft: 6, fontSize: "0.52rem", fontFamily: "inherit", background: C.lav, color: "#fff", borderRadius: 999, padding: "1px 7px", verticalAlign: "middle" } }, s.tag) : null),
@@ -17694,17 +17728,24 @@ function HkdTripActivity(_refHK) {
               h("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 } }, HKD_GEO[s.id].map(function (g, gi) { return h("a", { key: gi, href: hkdNavUrl(g[1], navApp), target: "_blank", rel: "noopener", style: { textDecoration: "none", border: "1.5px solid " + C.line, background: "#fff", color: C.ink, borderRadius: 999, padding: "7px 12px", fontWeight: 800, fontSize: "0.72rem" } }, "📍 " + g[0]); }))) : null,
             (o.chk || {})[me === "nana" ? "panda" : "nana"] ? h("div", { style: { fontSize: "0.66rem", color: C.sub, marginBottom: 8 } }, (HKD_IC[s.id] || "👣") + " " + who(me === "nana" ? "panda" : "nana") + " 也在这里盖过章啦") : null,
             h("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, h("span", { style: { fontSize: "0.7rem", fontWeight: 800, color: C.ink } }, "喜欢多少"), stars(mine.s || 0, function (k) { rate(s.id, k); })),
-            // 两个人写的话都显示成一行。以前只显示对方的，自己写的只留在输入框里，
-            // 所以各自都看不见自己发的。自己这一行只在写了话时出现（雪花上面那排已经有了），
-            // 样子和对方看到的一样。
-            ["nana", "panda"].map(function (a) { var r = o.rate[a]; return r && (a === me ? r.c : (r.s || r.c)) ? h("div", { key: "say-" + a, "data-k": "hkd-say-" + s.id + "-" + a, style: { marginTop: 6, fontSize: "0.72rem", color: C.sub, lineHeight: 1.6 } }, who(a) + "：", r.s ? stars(r.s, null, 12) : null, r.c ? (r.s ? " " : "") + "「" + r.c + "」" : "") : null; }),
+            // 两个人写的话都显示出来，一句一行（以前只显示对方的，自己写的只留在输入框里）。
+            // 自己写的每一句后面有个小 ✕：点一下变成「删掉？」，再点一下才删。
+            ["nana", "panda"].map(function (a) {
+              var r = o.rate[a] || {}, list = says(o, a);
+              if (!list.length && !(a !== me && r.s)) return null;   // 自己只有雪花没写话：上面那排已经有了
+              return h("div", { key: "say-" + a, "data-k": "hkd-say-" + s.id + "-" + a, style: { marginTop: 6, fontSize: "0.72rem", color: C.sub, lineHeight: 1.6 } },
+                (list.length ? list : [null]).map(function (n, i) {
+                  var dk = n ? (n.id || "c-" + s.id) : "";
+                  return h("div", { key: dk || "s" }, who(a) + "：", i === 0 && r.s ? stars(r.s, null, 12) : null, n ? (i === 0 && r.s ? " " : "") + "「" + n.t + "」" : "",
+                    n && a === me ? h("span", { "data-k": "hkd-saydel", onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); if (delAsk !== dk) { setDelAsk(dk); return; } setDelAsk(""); delNote(s.id, n); }, style: { marginLeft: 6, padding: "2px 6px", cursor: "pointer", fontSize: "0.66rem", fontWeight: 800, whiteSpace: "nowrap", color: delAsk === dk ? "#c0392b" : "rgba(124,145,174,0.6)" } }, delAsk === dk ? "删掉？" : "\u2715") : null);
+                }));
+            }),
             h("div", { style: { display: "flex", gap: 6, marginTop: 8 } },
               h("input", { value: draft, onChange: function (e) { setDraft(e.target.value); }, placeholder: "写一句悄悄话：好不好吃、好不好玩…", maxLength: 80, style: { flex: 1, minWidth: 0, border: "1px solid " + C.line, borderRadius: 10, padding: "8px 10px", fontFamily: "inherit", fontSize: "0.78rem", background: "#fff", color: C.ink, outline: "none" } }),
-              // 以前存成功了界面一点不变，看着像没发出去。现在：正在存显示「记下中…」，
-              // 存好了变成「✓ 已记下」；改了字又变回「记下」。没变化的时候点了不重复发。
+              // 点了先显示「记下中…」；存好了这句话出现在上面，输入框清空。没存上：红字提示，字还留在框里。
               (function () {
-                var txt = draft.trim(), nb = noteBusy === s.id, same = txt === (mine.c || ""), saved = !nb && same && !!txt;
-                return h("button", { "data-k": "hkd-note-" + s.id, "data-st": nb ? "busy" : (saved ? "saved" : "idle"), onClick: function () { if (nb || same) return; rate(s.id, undefined, txt); }, style: { flexShrink: 0, border: "none", background: saved ? "#dcebfb" : C.blue, color: saved ? C.blue : "#fff", borderRadius: 10, padding: "0 12px", fontFamily: "inherit", fontWeight: 800, fontSize: "0.74rem", whiteSpace: "nowrap", cursor: (nb || saved) ? "default" : "pointer", opacity: nb ? 0.6 : 1 } }, nb ? "记下中…" : (saved ? "✓ 已记下" : "记下"));
+                var txt = draft.trim(), nb = noteBusy === s.id;
+                return h("button", { "data-k": "hkd-note-" + s.id, "data-st": nb ? "busy" : "idle", onClick: function () { addNote(s.id); }, style: { flexShrink: 0, border: "none", background: C.blue, color: "#fff", borderRadius: 10, padding: "0 12px", fontFamily: "inherit", fontWeight: 800, fontSize: "0.74rem", whiteSpace: "nowrap", cursor: (nb || !txt) ? "default" : "pointer", opacity: nb ? 0.6 : (txt ? 1 : 0.45) } }, nb ? "记下中…" : "记下");
               })()),
             photoGrid(o.photos),
             h("label", { style: { display: "inline-block", marginTop: 10, border: "1.5px dashed " + C.blue, color: C.blue, borderRadius: 10, padding: "7px 12px", fontSize: "0.74rem", fontWeight: 800, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 } }, busy === s.id ? "正在上传…" : "📷 加一张照片",
@@ -17764,7 +17805,7 @@ function HkdTripActivity(_refHK) {
           h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 } },
             h("div", { style: { fontWeight: 800, fontSize: "0.8rem", color: C.ink } }, d.e + " " + d.date + " · " + d.t), h("div", { style: { fontSize: "0.62rem", color: nb ? LIT : C.sub, fontWeight: 800 } }, nb + " / " + d.stops.length)),
           h("div", { style: { display: "flex", flexWrap: "wrap", rowGap: 10 } }, d.stops.map(function (s, k) { var b = hkdBeen(idx[s.id]), o2 = idx[s.id] || {};
-            return h("div", { key: s.id, "data-k": "hkd-foot-" + s.id, onClick: function () { setDi(i); setOpenId(s.id); setDraft(((o2.rate || {})[me] || {}).c || ""); setView("plan"); }, style: { width: "25%", textAlign: "center", cursor: "pointer", position: "relative" } },
+            return h("div", { key: s.id, "data-k": "hkd-foot-" + s.id, onClick: function () { setDi(i); setOpenId(s.id); setDraft(""); setDelAsk(""); setView("plan"); }, style: { width: "25%", textAlign: "center", cursor: "pointer", position: "relative" } },
               k % 4 !== 0 ? h("div", { style: { position: "absolute", left: "-50%", right: "50%", top: 15, borderTop: "2px dotted " + (b ? LIT : "rgba(120,150,200,0.4)") } }) : null,
               h("div", { style: { position: "relative", width: 32, height: 32, margin: "0 auto", borderRadius: "50%", background: b ? "#fff" : "#fff", border: b ? "2.5px solid " + LIT : "2px dashed rgba(120,150,200,0.5)", boxShadow: b ? "0 3px 8px rgba(63,143,230,0.45)" : "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: b ? 15 : 11, fontWeight: 800, color: C.sub, transform: b ? "rotate(" + [-8, 6, -4, 9][k % 4] + "deg)" : "none" } }, b ? (HKD_IC[s.id] || "👣") : String(k + 1)),
               b && (o2.chk || {}).nana && (o2.chk || {}).panda ? h("div", { style: { position: "absolute", left: "50%", top: -4, marginLeft: 8, fontSize: 10 } }, "✨") : null,
@@ -17787,7 +17828,7 @@ function HkdTripActivity(_refHK) {
           pg[1].map(function (it) { var s = it[0], o = it[1];
             return h("div", { key: s.id, style: { borderTop: "1.5px dotted rgba(120,170,235,0.6)", paddingTop: 10, marginTop: 10 } },
               h("div", { style: { fontWeight: 400, fontFamily: CUTE, fontSize: "0.96rem", color: C.ink } }, (HKD_IC[s.id] || "👣") + " " + s.t + (((o.chk || {}).nana && (o.chk || {}).panda) ? " ✨" : "")),
-              ["nana", "panda"].map(function (a) { var r = o.rate[a]; return r && (r.s || r.c) ? h("div", { key: a, style: { fontSize: "0.74rem", color: C.sub, marginTop: 4, lineHeight: 1.6 } }, who(a) + " ", r.s ? stars(r.s, null, 12) : null, r.c ? " 「" + r.c + "」" : "") : null; }),
+              ["nana", "panda"].map(function (a) { var r = o.rate[a] || {}, list = says(o, a); return (r.s || list.length) ? h("div", { key: a, style: { fontSize: "0.74rem", color: C.sub, marginTop: 4, lineHeight: 1.6 } }, (list.length ? list : [null]).map(function (n, i) { return h("div", { key: n ? (n.id || "c") : "s" }, who(a) + " ", i === 0 && r.s ? stars(r.s, null, 12) : null, n ? " 「" + n.t + "」" : ""); })) : null; }),
               photoGrid(o.photos, o.photos.length <= 2, true)); }));
       }),
       h("div", { style: { textAlign: "center", fontFamily: CUTE, fontSize: "0.9rem", color: C.blue, margin: "6px 0 10px" } }, "—— 这个冬天，和你一起 ❄️"))
