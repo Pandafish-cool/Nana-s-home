@@ -8161,7 +8161,7 @@ function NanaLightbox(_refLB) {
 }
 
 // ── 💕 我们的小本本（Supabase 共享存储，双人互看）──────────────
-var NANA_VER = "v2026.8.2-384";
+var NANA_VER = "v2026.8.2-385";
 // 🌴 小屋皮肤：baker = 贝克街 221B（原来的样子）；sunset = 日落海滨霓虹（原创的配色和图案）。存在本机，「更多」里能切。
 // 预览：网址加 ?skin=sunset / ?skin=baker
 var NANA_SKIN = function () {
@@ -31894,14 +31894,14 @@ function XmasTreeOpening(_refXT) {
 // 两个小人（nanaFigNana 等）和上面共用同一份
 // ✈️ 旅行开屏：一架黄色小飞机载着两个人，从富士山旁边起飞，路过札幌、函馆，傍晚到东京，
 // 在天上用云写出「Nana」。全部用 canvas 自己画，没有照片。飞机上的两个人和旅行故事里是同一套画法（nanaFig 开头的那些）。
-// 上线那天到 2027 年 1 月 31 日放，两套皮肤都放；之后自动回到各自皮肤原来的开屏。预览：网址加 ?trip=1（完整）或 ?trip=2（短的）
+// 上线那天到 2027 年 1 月 31 日放，两套皮肤都放；之后自动回到各自皮肤原来的开屏。预览：网址加 ?trip=1
 var nanaTripOpenOn = function () {
-  try { if (/[?&]trip=[12]/.test(location.search || "")) return true; if (/[?&]xmas=\d/.test(location.search || "")) return false; } catch (_) {}
+  try { if (/[?&]trip=1/.test(location.search || "")) return true; if (/[?&]xmas=\d/.test(location.search || "")) return false; } catch (_) {}
   return new Date().getTime() < new Date(2027, 1, 1).getTime();
 };
 // Nana 厉害在哪是熊猫鱼 12 月 30 日说的三样：会帮忙吵架处理退书、会看导航、会照顾人，一样一枚奖章
-// 时间点（秒）：WRITE 开始写字（写 WLEN 秒），MED 起每隔 0.62 秒来一枚奖章，POP 蹦出「真的好厉害！」，END 自己退场。看过一次之后从 SHORT 开始放
-var NTO = { FLY: 5.3, WRITE: 5.35, WLEN: 1.75, MED: 7.2, POP: 9.25, END: 12.2, SHORT: 4.5 };
+// 时间点（秒）：WRITE 开始写字（写 WLEN 秒），MED 起每隔 0.62 秒来一枚奖章，POP 蹦出「真的好厉害！」，END 自己退场
+var NTO = { FLY: 5.3, WRITE: 5.35, WLEN: 1.75, MED: 7.2, POP: 9.25, END: 12.2 };
 // 「Nana」四个字母的笔画，每一笔是一串三次贝塞尔：起点，然后每 6 个数一段
 var NTO_PEN = [
   [0, 100, 4, 62, 12, 24, 22, 3, 30, 32, 42, 74, 56, 98, 62, 62, 70, 26, 84, 0],
@@ -32196,31 +32196,31 @@ function TripOpening(_refTO) {
   var cvRef = useRef(null);
   var finish = function () { if (doneRef.current) return; doneRef.current = true; setGone(true); setTimeout(function () { onClose(); }, 700); };
   useEffect(function () {
-    var cv = cvRef.current, raf = 0, alive = true, t0 = 0, last = 0, t = 0;
+    var cv = cvRef.current, raf = 0, alive = true, last = 0, t = 0;
     var ctx = cv && cv.getContext ? cv.getContext("2d") : null;
     if (!ctx) { t = setTimeout(finish, 1200); return function () { clearTimeout(t); }; }
-    // 完整的看过一次，以后只放写名字那一段；手机设了「减少动态效果」的，只给最后那张不动的画面
-    var calm = false, seen = false, force = "";
+    // 每次都从头放完整的（以前看过一次就只放后半段，熊猫鱼说怎么只有一半）；手机设了「减少动态效果」的，只给最后那张不动的画面
+    var calm = false;
     try { calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (_) {}
-    try { force = ((location.search || "").match(/[?&]trip=([12])/) || [])[1] || ""; seen = localStorage.getItem("nana-trip-open") === "1"; } catch (_) {}
-    var from = (force ? force === "2" : seen) ? NTO.SHORT : 0;
     var pen = nanaTripOpenPen(), W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
     var paint = function (T) { try { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); nanaTripOpenDraw(ctx, W, H, T, pen); return true; } catch (_) { finish(); return false; } };
     var fit = function () { W = cv.clientWidth || window.innerWidth; H = cv.clientHeight || window.innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (calm) paint(NTO.END - 1); };
     fit(); window.addEventListener("resize", fit);
-    // 不管动画跑得怎样，到点一定退场，不挡着进门
-    t = setTimeout(finish, calm ? 3200 : (NTO.END - from) * 1000 + 300);
-    var slow = 0, n = 0;
+    // 放到最后一帧自己退场。另有一只保底的钟：万一画面一直不动，亮着屏满 20 秒也退场，不挡着进门；切到后台的时间不算
+    var up = 0;
+    t = calm ? setTimeout(finish, 3200) : setInterval(function () { if (!document.hidden && ++up >= 20) finish(); }, 1000);
+    var slow = 0, n = 0, T = 0;
     var frame = function (now) {
-      if (!alive) return; if (!t0) { t0 = now; last = now; }
+      if (!alive) return; if (!last) last = now;
       // 手机跟不上就把清晰度降一档，先保证顺
-      n++; if (n > 5 && dpr > 1 && now - last > 40 && now - last < 400) { slow++; if (slow > 12) { slow = 0; dpr = Math.max(1, dpr - 0.5); fit(); } } last = now;
-      var T = from + (now - t0) / 1000;
-      if (!seen && !force && T > NTO.POP) { seen = true; try { localStorage.setItem("nana-trip-open", "1"); } catch (_) {} }
+      n++; if (n > 5 && dpr > 1 && now - last > 40 && now - last < 400) { slow++; if (slow > 12) { slow = 0; dpr = Math.max(1, dpr - 0.5); fit(); } }
+      // 画出来一帧才往前走一点，一次最多走 0.1 秒：刚打开时卡住、或者切出去再回来，都从停下的地方接着放，不会跳过一截
+      T += Math.min(100, Math.max(0, now - last)) / 1000; last = now;
+      if (T >= NTO.END) { finish(); return; }
       if (paint(T)) raf = requestAnimationFrame(frame);
     };
     if (!calm) raf = requestAnimationFrame(frame);
-    return function () { alive = false; clearTimeout(t); try { cancelAnimationFrame(raf); } catch (_) {} window.removeEventListener("resize", fit); };
+    return function () { alive = false; clearTimeout(t); clearInterval(t); try { cancelAnimationFrame(raf); } catch (_) {} window.removeEventListener("resize", fit); };
   }, []);
   return h("div", { "data-k": "tripopen", role: "img", "aria-label": "和 Nana 一起的旅行，实在太棒了！Nana 会帮忙吵架，会看导航，会照顾人，真的好厉害！", onClick: finish, style: { position: "fixed", left: 0, top: 0, right: 0, bottom: 0, zIndex: 10000, background: "linear-gradient(180deg,#60aae2,#ffe2c8)", cursor: "pointer", opacity: gone ? 0 : 1, transition: "opacity 0.7s ease", overflow: "hidden" } },
     h("canvas", { ref: cvRef, style: { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", display: "block" } }),
