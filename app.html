@@ -8161,7 +8161,7 @@ function NanaLightbox(_refLB) {
 }
 
 // ── 💕 我们的小本本（Supabase 共享存储，双人互看）──────────────
-var NANA_VER = "v2026.8.2-383";
+var NANA_VER = "v2026.8.2-384";
 // 🌴 小屋皮肤：baker = 贝克街 221B（原来的样子）；sunset = 日落海滨霓虹（原创的配色和图案）。存在本机，「更多」里能切。
 // 预览：网址加 ?skin=sunset / ?skin=baker
 var NANA_SKIN = function () {
@@ -17446,46 +17446,64 @@ var TRIP_SCENES = [
   { id: "bento",   ch: "go",  d: "12/23", ph: "bento",   t: "还没到北海道",       b: "先住羽田旁边。晚饭是便当，炸猪排，和一份咖喱。", hint: "👆 吃", b2: "这时候还不知道，后面几天都是咖喱。", c: 1 },
   // 札幌
   { id: "fuji1",   ch: "spk", d: "12/24", ph: "fuji1",   t: "飞机上的富士山",     b: "去札幌的飞机上，富士山整座都在，一圈云在山腰。", hint: "👆 记住它的样子，后面要考", b2: "记住了。" },
-  { id: "market",  ch: "spk", d: "12/24", ph: "market",  t: "5:32",               b: "平安夜，大通公园的圣诞市集。后面的电视塔上有一个钟。", hint: "👆 过一会儿再看", b2: "5:43。换个地方，又抬头看了一眼。" },
+  { id: "beer",    ch: "spk", d: "12/24", phs: ["sorachi", "cups"], t: "也许会改变世界", b: "到北海道了，先喝一杯。墙上写着：这杯啤酒，也许会改变世界。", hint: "👆 干了", b2: "两只杯子，一只画着飞机，一只画着电车。正好是这一天的路。" },
+  { id: "market",  ch: "spk", d: "12/24", phs: ["tunnel", "odori", "market", "clock", "song"], t: "塔上有一个钟", b: "平安夜，大通公园。先是一条灯做的隧道，再是圣诞市集。电视塔上有一个钟。", hint: ["👆 往前走", "👆 过一会儿再看", "👆 再过一会儿", "👆 吃完饭再路过"], steps: 4, b2: "5:27，5:32，5:43，9:40。最后一次抬头，雪里有人在弹吉他唱歌。" },
+  { id: "dinner",  ch: "spk", d: "12/24", phs: ["mug", "mug", "crab", "haskap"], clink: [1, 125, 96, 1], t: "平安夜，碰一杯", b: "一杯冒着泡，一杯印着一个大胡子。", hint: ["👆 碰一下", "👆 吃", "👆 还有点心"], steps: 3, b2: "烤帝王蟹，还有点心。绿的那盒，已经少了一块。" },
   { id: "spray",   ch: "spk", d: "12/24", ph: "spray",   t: "这俩可以吗",         b: "晚上十点，唐吉诃德，两瓶发胶。", hint: "👆 选一瓶" },
-  { id: "parfait", ch: "spk", d: "12/24",                t: "平安夜，找一份巴菲", b: "在哪个楼啊。", hint: ["👆 太久了，换一家", "👆 这是卖布的。再往隔壁走", "👆 排着"], steps: 3, b2: "十一点多，终于拿到了菜单。" },
-  { id: "duck",    ch: "spk", d: "12/25", ph: "duck",    t: "雪鸭子",             b: "圣诞节，蹲在矮墙边上捏雪。", hint: "👆 再捏一只", steps: 5, b2: "够了，排不下了。" },
-  { id: "curry1",  ch: "spk", d: "12/25", ph: "curry1",  t: "第一顿汤咖喱",       b: "一人一大盘，带骨鸡腿，莲藕，西兰花，配一瓶姜汁汽水。", hint: "👆 吃", b2: "好。", c: 2 },
+  { id: "street",  ch: "spk", d: "12/24", ph: "susukino", t: "好像见过他", b: "出门找巴菲，走到薄野的路口。一整面都是招牌。", hint: "👆 有一块招牌上的人，今天见过，找找看", b2: "大胡子。晚饭的时候，他就在酒杯上。" },
+  { id: "parfait", ch: "spk", d: "12/24",                t: "平安夜，找一份巴菲", b: "在哪个楼啊。", phs: ["", "kanariya", "", "menu", ""], hint: ["👆 太久了，换一家", "👆 这是卖布的。再往隔壁走", "👆 排着", "👆 点好了"], steps: 4, b2: "十一点多，终于拿到了菜单。然后，两个人一个姿势，接着等。" },
+  { id: "caijiao", ch: "spk", d: "12/24", phs: ["plate", "plate", "plate", "plate", "served"], t: "那个彩椒特别好吃", b: "巴菲还没来，先上来三样小菜。里面有彩椒。", hint: ["👆 熊猫鱼先吃一口", "👆 给 Nana 也来一口", "👆 不信？试一下", "👆 巴菲呢"], steps: 4, b2: "我吃到的时候两眼放光，Nana 还不信。她试了一下，也是很惊艳。然后，巴菲来了。" },
+  { id: "duck",    ch: "spk", d: "12/25", phs: ["clip", "duck", "duck", "duck", "duck", ""], t: "雪鸭子", b: "圣诞节，蹲在雪边上夹鸭子。一个绿夹子，一个黄夹子。", hint: ["👆 夹一只", "👆 再夹一只", "👆 再夹一只", "👆 再夹一只", "👆 合个影"], steps: 5, b2: "够了，排不下了。黄夹子站中间。" },
+  { id: "park",    ch: "spk", d: "12/25", phs: ["cats1", "cats2", "mirror"], t: "我在白色恋人", b: "门口的栏杆上，小猫一对一对靠着。", hint: ["👆 进去看看", "👆 再往里走"], steps: 2, b2: "里面的小猫在做饼干。再往里有一面爱心镜子，两张脸刚好挤得下。" },
+  { id: "fall",    ch: "spk", d: "12/25", phs: ["born", "proj", "proj", "choco", "choco"], clink: [4, 160, 72, 2], t: "白色的恋人们飘落下来了", b: "十二月，有个人滑雪回来，路上说了这么一句。后来，这句话成了点心的名字。", hint: ["👆 看它飘下来", "👆 伸手抓一块", "👆 抓不住。去买两块真的", "👆 碰一下"], steps: 4, b2: "饼干碰饼干。" },
+  { id: "curry1",  ch: "spk", d: "12/25", phs: ["drink", "curry1", "curry1"], t: "第一顿汤咖喱", b: "一人一大盘，带骨鸡腿，莲藕，西兰花，配一瓶姜汁汽水。", hint: ["👆 先喝一口", "👆 吃"], steps: 2, b2: "好。", c: 2 },
+  { id: "xmas",    ch: "spk", d: "12/25", ph: "xmas", t: "开始下雪了", b: "圣诞夜，晚上七点多。路灯底下全是雪。", hint: "👆 抬头看", b2: "白色的恋人们，又飘落下来了。" },
   // 函馆
-  { id: "train",   ch: "hkd", d: "12/26",                t: "还没出现",           b: "札幌大雪，等北斗 6 号去函馆。别的车都在屏幕上，就是没有这一班。", hint: ["👆 看一眼屏幕", "👆 再看一眼", "👆 再看一眼"], steps: 3, b2: "8:41，屏幕亮了。上车啦。" },
+  { id: "train",   ch: "hkd", d: "12/26",                t: "还没出现",           b: "札幌大雪，等北斗 6 号去函馆。别的车都在屏幕上，就是没有这一班。", phs: ["snowtrain", "snowtrain", "snowtrain", "board"], hint: ["👆 看一眼屏幕", "👆 再看一眼", "👆 再看一眼"], steps: 3, b2: "8:41，屏幕亮了。上车啦。" },
+  { id: "seat",    ch: "hkd", d: "12/26", phs: ["", "", "legs"], t: "面对面", b: "去函馆的车上，座位原本是一前一后。", hint: ["👆 把椅子转一下", "👆 坐下"], steps: 2, b2: "我把椅子转了一下，就可以面对面了。" },
   { id: "toma",    ch: "hkd", d: "12/26", ph: "sunny",   t: "第一个名字怎么念",   b: "车上看站名，第一个就不会：苫小牧。", hint: "👆 选一个", b2: "shān xiǎo mù，日语念 Tomakomai。到了这里，出太阳啦。" },
   { id: "bear",    ch: "hkd", d: "12/26", ph: "wall",    t: "这些都是谁的签名啊", b: "到啦。KING BEAR 门口排队，前面还有 6 个人。里面一面墙都是签名。", hint: "👆 有一张画了三张脸，找找看", b2: "上面写着：我们是谁呢？ 不知道。先吃汤咖喱。", c: 3 },
+  { id: "cheers",  ch: "hkd", d: "12/26", phs: ["kampai1", "kampai2"], clink: [1, 91, 92, 3], t: "再碰一杯", b: "到函馆的晚上。一大杯粉红色的，一只圆杯子。", hint: "👆 碰一下", b2: "又是酒碰酒。第三次了。" },
   { id: "tv",      ch: "hkd", d: "12/26",                t: "我投的谁家了",       b: "晚上想投屏看电视。手机上搜出来一长串，名字都差不多，每一个都要 code，工作人员也不知道。", hint: ["👆 随便挑一台投", "👆 不是我们家。再挑一台", "👆 也不是。再来"], steps: 3, b2: "投了一个不知道投到谁家了的地方。最后用了 Apple TV。哈哈。" },
   { id: "onsen",   ch: "hkd", d: "函馆",                 t: "一直在房间里泡温泉", b: "最喜欢的就是这个酒店，因为房间里就有私汤。", hint: ["👆 泡进去", "👆 再泡一会儿", "👆 还不想出来"], steps: 3, b2: "特别的舒服！" },
-  { id: "slope",   ch: "hkd", d: "12/27", ph: "slope",   t: "八幡坂",             b: "一条路一直通到海。在这里拍了合影，两个白帽子。", hint: "👆 站一会儿", b2: "头发上都落了雪。" },
+  { id: "sea",     ch: "hkd", d: "函馆", phs: ["sea1", "sea2"], t: "窗外是海", b: "椅子对着一面大玻璃。外面是雪，雪的外面是海。", hint: "👆 等太阳出来", b2: "太阳出来，海面冒着白气。早饭，两杯果汁。" },
+  { id: "slope",   ch: "hkd", d: "12/27", phs: ["sign", "slope", "slope"], t: "八幡坂", b: "路牌上顶着一层雪。往下走，一条路一直通到海。", hint: ["👆 往下走", "👆 站一会儿"], steps: 2, b2: "在这里拍了合影，两个白帽子。头发上都落了雪。" },
   { id: "star",    ch: "hkd", d: "12/27",                t: "雪里有东西",         b: "路边一堆雪，有一点蓝色。", hint: ["👆 拨开一点", "👆 再拨开一点", "👆 快了"], steps: 3, b2: "一颗蓝色的星星。是别人放在雪上的，被我们发现了。" },
   { id: "curry2",  ch: "hkd", d: "12/27", ph: "curry2",  t: "又是汤咖喱",         b: "中午。莲藕，南瓜，茄子，芦笋，两颗鹌鹑蛋。", hint: "👆 吃", b2: "还是好。", c: 4 },
-  { id: "goryo",   ch: "hkd", d: "12/27", ph: "goryo",   t: "在五棱郭",           b: "塔上，两张票。一张是雪，一张是樱花。窗外是雪的那张。", hint: "👆 换成樱花的那张", b2: "春天大概是这样。" },
-  { id: "snack",   ch: "hkd", d: "12/27",                t: "这是什么零食",       b: "函馆机场，飞机晚点。包里的东西一样一样拿出来问。", hint: ["👆 下一样", "👆 再下一样"], steps: 2, b2: "三样都是北海道限定。第一包，是汤咖喱味的。", c: 5 },
+  { id: "goryo",   ch: "hkd", d: "12/27", phs: ["sun1", "goryo", "goryo"], t: "在五棱郭", b: "太阳快下山了，上塔。两张票，一张是雪，一张是樱花。窗外是雪的那张。", hint: ["👆 上塔", "👆 换成樱花的那张"], steps: 2, b2: "春天大概是这样。" },
+  { id: "lights",  ch: "hkd", d: "12/27", phs: ["sun2", "star5"], t: "把星星点亮", b: "太阳落到函馆山后面。天一黑，五棱郭的边上有一圈灯。", hint: ["👆 等天黑", "👆 点灯", "👆 再点一段", "👆 还差最后一段"], steps: 4, b2: "一整颗星星。旁边还有一棵发光的圣诞树。" },
+  { id: "snack",   ch: "hkd", d: "12/27",                t: "这是什么零食",       b: "函馆机场，飞机晚点。包里的东西一样一样拿出来问。", phs: ["sn1", "sn2", "sn3"], hint: ["👆 下一样", "👆 再下一样"], steps: 2, b2: "三样都是北海道限定。第一包，是汤咖喱味的。", c: 5 },
+  { id: "cheese",  ch: "hkd", d: "12/27", phs: ["wifi", "cheese", "cheese"], clink: [2, 153, 62, 4], t: "奶酪碰布丁", b: "一只围红围巾的白狗说，这里能用 Wi-Fi。", hint: ["👆 那就坐一会儿", "👆 碰一下"], steps: 2, b2: "可以喝的奶酪，碰一瓶牛奶布丁。第四次了。" },
   // 东京
-  { id: "nocurry", ch: "tyo", d: "12/28",                t: "不吃汤咖喱了",       b: "到东京了。早上看行程，晚饭写着：汤咖喱。", hint: "👆 推开", b2: "不吃汤咖喱了。有别的推荐吗。" },
+  { id: "nocurry", ch: "tyo", d: "12/28", phs: ["", "", "pepper"], t: "不吃汤咖喱了", b: "到东京了。早上看行程，晚饭写着：汤咖喱。", hint: ["👆 推开", "👆 看看别的"], steps: 2, b2: "不吃汤咖喱了。有别的推荐吗。抬头一块胡椒的招牌。阿嚏。" },
+  { id: "temple",  ch: "tyo", d: "东京", phs: ["koi", "pagoda", "panda"], t: "先是鱼，再是熊猫", b: "浅草。桥底下一群锦鲤，抬头是五重塔。", hint: ["👆 抬头", "👆 前面有一只熊猫，和它一起歪头"], steps: 2, b2: "鱼也有了，熊猫也有了。熊猫鱼到齐了。" },
   { id: "set",     ch: "tyo", d: "12/28",                t: "一不小心买了一套漫画", b: "一整套。买完第一件事，是在涩谷找地方寄存。", hint: "👆 想想这摞怎么带上飞机，点一下", b2: "当天晚上就退了。怕带不走。" },
-  { id: "b6",      ch: "tyo", d: "12/28", ph: "bleach6", t: "两家都没有",         b: "《死神》第 6 卷，单本的。", hint: ["👆 点书架，问问有没有", "👆 换一家问", "👆 再换一家"], steps: 3, b2: "最后在 Tower Records 买到了，好惊喜。封面是浦原。" },
+  { id: "b6",      ch: "tyo", d: "12/28", t: "两家都没有",         b: "《死神》第 6 卷，单本的。", phs: ["", "", "", "bleach6"], hint: ["👆 点书架，问问有没有", "👆 换一家问", "👆 再换一家"], steps: 3, b2: "最后在 Tower Records 买到了，好惊喜。封面是浦原。" },
   { id: "shelf",   ch: "tyo", d: "12/28", ph: "shelf",   t: "好难找啊",           b: "在涩谷找 Nujabes。先站到了日本爵士那面墙前面，不对。一分多钟以后，找到一整架，《混沌武士》的原声也在。", hint: "👆 架子上有一张手写的卡片，找找看", b2: "巨勢典子写的：用心做的，请多关照。" },
   { id: "name",    ch: "tyo", d: "12/28", ph: "nujabes", t: "他的名字到底怎么发音", b: "念 nu-ja-be-su。牌子上写，他二十一岁在涩谷开了一家唱片店。我们就站在涩谷。", hint: "👆 他本名叫 Seba Jun，点一下倒过来", b2: "倒过来拼，就是 Nujabes。" },
-  { id: "cds",     ch: "tyo", d: "东京",                 t: "还买了很多",         b: "Nujabes 的 CD。特别是《混沌武士》的。", hint: ["👆 拿一张", "👆 再拿一张", "👆 这张也要", "👆 还有"], steps: 4, b2: "嗯，很多。" },
+  { id: "cds",     ch: "tyo", d: "东京", phs: ["tower2", ""], t: "还买了很多", b: "一手一张，《modal soul》和《Luv(sic) Hexalogy》。Nujabes 的 CD 还买了很多，特别是《混沌武士》的。", hint: ["👆 拿走", "👆 再拿一张", "👆 这张也要", "👆 还有"], steps: 4, b2: "嗯，很多。" },
+  { id: "cross",   ch: "tyo", d: "东京", phs: ["cross", "red"], t: "涩谷路口", b: "从楼上往下看。车里面，有一辆是粉紫色的。", hint: "👆 换个地方，再拍一张", b2: "这边的灯是红的，人也是红的。" },
   { id: "shoes",   ch: "tyo", d: "12/28", ph: "shoes",   t: "你觉得哪个鞋更帅",   b: "紫色的灯下面，两只黑皮鞋。拿去问 Claude，它选了一只。叫它再看看，它口风就松了，被当场抓住。", hint: "👆 你也选一只" },
   { id: "jazz",    ch: "tyo", d: "12/28", ph: "bar",     t: "听 jazz",            b: "晚上去听现场。小店坐满了人，前面有人弹吉他。吧台上插着一大瓶红果子，墙上是 Art Blakey 的《3 Blind Mice》。" },
   { id: "ramen",   ch: "tyo", d: "12/28", ph: "ramen",   t: "两碗拉面",           b: "这一天最后是两碗拉面，中间站着一瓶水果牛奶。没有咖喱。" },
-  { id: "dome",    ch: "tyo", d: "12/29", ph: "dome",    t: "这是干嘛的",         b: "第二天在浅草，大晴天，路边一个蓝色的大圆顶。是游戏厅，里面还能打棒球。", hint: "👆 点一下，打一个", b2: "全垒打。" },
+  { id: "dango",   ch: "tyo", d: "东京", phs: ["arcade", "dango"], t: "一串三个味道", b: "顶棚底下一条街，尽头是晴空塔。", hint: ["👆 买一串", "👆 酱油的", "👆 抹茶的", "👆 红豆的"], steps: 4, b2: "酱油，抹茶，红豆。" },
+  { id: "dome",    ch: "tyo", d: "12/29", ph: "dome",    t: "这是干嘛的",         b: "还在浅草，大晴天，路边一个蓝色的大圆顶。是游戏厅，里面还能打棒球。", hint: "👆 点一下，打一个", b2: "全垒打。" },
   { id: "hachi",   ch: "tyo", d: "12/29", ph: "hachi",   t: "好可爱啊",           b: "柜台玻璃下面压着一张涩谷地图，到处都是小八公。", hint: "👆 找四只：戴学士帽的、打伞的、顶着汉堡的、举着气球的", b2: "四只都找到了。举气球那只，在看自己的铜像。" },
   { id: "towers",  ch: "tyo", d: "12/29", ph: "towers",  t: "两个塔都有",         b: "SHIBUYA SKY，往东看。晴空塔和东京塔，在同一张照片里。", hint: "👆 都很小，找找看：一座白的，一座红的", b2: "左边晴空塔，右边东京塔。" },
   { id: "fuji",    ch: "tyo", d: "12/29", ph: "fuji",    t: "能看到富士山嘛",     b: "再往西看，太阳卡在一条镶金边的云上。24 号在飞机上记住的那座，应该也在。", hint: "👆 哪一个啊，点点看", b2: "右边山脊上高出来的那座，应该就是。" },
-  { id: "us",      ch: "tyo", d: "12/29",                t: "比个耶",             b: "在上面拍了几张合影。一个比耶，一个举着手机，身后是整个东京。", hint: "👆 点一下，咔嚓", b2: "咔嚓。" },
+  { id: "us",      ch: "tyo", d: "12/29", phs: ["sky", ""], t: "比个耶", b: "在上面看了很久，也拍了几张合影。一个比耶，一个举着手机，身后是整个东京。", hint: ["👆 喊一声", "👆 点一下，咔嚓"], steps: 2, b2: "咔嚓。" },
   { id: "monja",   ch: "tyo", d: "12/29",                t: "文字烧怎么吃",       b: "看完日落去吃文字烧。先问怎么点，再问怎么吃。又拍了一张合影，这次一个嘟着嘴。" },
   { id: "b43",     ch: "tyo", d: "12/29", ph: "bleach",  t: "对吗",               b: "《死神》找到第二天。傍晚六点，在书架前面举起 43 卷。", hint: "👆 对不对，盖个章", b2: "对。" },
+  { id: "kiss",    ch: "tyo", d: "东京", ph: "kiss", t: "被亲了一口", b: "一只大八公，站在八公的抓娃娃机旁边。", hint: "👆 凑过去", b2: "亲到了。" },
   // 回程
-  { id: "plane",   ch: "back", d: "12/30", ph: "plane",  t: "最后还是拿出来了",   b: "买了 Tower 限定的 CD 机，黄色的。不能托运，又从行李里拿了出来。", hint: "👆 给它办个登机牌", b2: "那套漫画没带走，它坐进了客舱，还占了一整张小桌板。" },
+  { id: "plane",   ch: "back", d: "12/30", phs: ["peek", "peek", "plane"], t: "最后还是拿出来了",   b: "上飞机了，先听 CD。Tower 限定的 CD 机，黄色的。不能托运，又从行李里拿了出来。", hint: ["👆 CD 后面是谁", "👆 给 CD 机办个登机牌"], steps: 2, b2: "那套漫画没带走，它坐进了客舱，还占了一整张小桌板。" },
   { id: "meal2",   ch: "back", d: "12/30", ph: "meal2",  t: "第二份飞机餐",       b: "还是六格小菜。", hint: "👆 和 23 号那份摆在一起", b2: "去的时候有一瓶养乐多，回来的时候有一包米果。一头一尾。" },
+  { id: "clinks",  ch: "back", d: "12/24 - 12/27", pre: ["mug", "choco", "kampai2", "cheese"], t: "一路都在碰杯", b: "酒碰酒，饼干碰饼干，酒碰酒，奶酪碰布丁。", hint: "👆 一起碰", b2: "叮，叮，叮，叮。" },
   { id: "end",     ch: "back", d: "12/30",               t: "感觉要被腌入味儿了", b: "我们吃了好多汤咖喱。", hint: "👆 再泡一次", b2: "入味了。", c: 6 }
 ];
 // 要在图上找的东西：[名字, x, y, 半径, 标签往哪放]
 var TRIP_FIND = {
+  street: [["大胡子", 201, 178, 24, -1]],
   meal1:  [["枫叶", 140, 121, 21, 1], ["养乐多", 286, 42, 24, 1]],
   bear:   [["三张脸", 258, 103, 26, -1]],
   shelf:  [["手写卡片", 130, 155, 20, 1]],
@@ -17500,17 +17518,11 @@ var TRIP_PICK = {
   shoes: [["L", 60, 0, 85, 200, 84, 176, "选左边", 1], ["R", 145, 0, 85, 200, 218, 176, "选右边", 1]]
 };
 var tripDone = function (sc, st) { var F = TRIP_FIND[sc.id]; return F ? F.every(function (x) { return (st.f || {})[x[0]]; }) : (st.n || 0) >= (sc.steps || 1); };
-// 这一幕现在该放哪张照片：有几幕点着点着会换图
-var tripPh = function (sc, st) {
-  var n = st.n || 0;
-  if (sc.id === "market") return n ? "clock" : "market";
-  if (sc.id === "parfait") return n === 1 ? "kanariya" : n >= 3 ? "menu" : "";
-  if (sc.id === "train") return n >= 3 ? "board" : "snowtrain";
-  if (sc.id === "snack") return ["sn1", "sn2", "sn3"][Math.min(2, n)];
-  if (sc.id === "b6") return n >= 3 ? "bleach6" : "";
-  return sc.ph || "";
-};
-var tripPhAll = function (sc) { return sc.id === "market" ? ["market", "clock"] : sc.id === "parfait" ? ["kanariya", "menu"] : sc.id === "train" ? ["snowtrain", "board"] : sc.id === "snack" ? ["sn1", "sn2", "sn3"] : sc.ph ? [sc.ph] : []; };
+// 这一幕现在该放哪张照片：phs 是点几下换哪张，空着的那一格是画的；pre 是画里要用的小图
+var tripPh = function (sc, st) { return sc.phs ? sc.phs[Math.min(sc.phs.length - 1, st.n || 0)] : sc.ph || ""; };
+var tripPhAll = function (sc) { return (sc.phs || [sc.ph]).concat(sc.pre || []).filter(function (p, i, a) { return p && a.indexOf(p) === i; }); };
+// 爱心镜子的边：照片里那块已经涂掉，两个人是画上去的
+var TRIP_HEART = "M150.3 74.5 L142.5 68.9 L133.5 65.8 L124.2 64.0 L115.5 64.0 L107.1 65.8 L100.0 68.9 L94.4 73.9 L91.0 80.1 L89.8 87.6 L90.4 95.7 L92.9 103.7 L96.9 111.2 L101.9 118.0 L106.5 123.6 L112.4 127.0 L122.7 123.6 L133.5 121.1 L146.0 119.3 L156.8 119.3 L169.3 121.7 L180.1 125.5 L188.2 128.6 L193.2 123.6 L200.3 113.4 L205.6 103.1 L209.3 93.2 L210.2 84.5 L208.1 77.6 L203.4 72.0 L196.9 68.0 L188.8 65.8 L180.1 65.5 L171.4 67.1 L162.7 69.6 L156.2 72.0 Z";
 var tripArt = function (sc, T, st, act) {
   var h = React.createElement, el = [], k, x, y, ph, id = sc.id;
   var W = 300, FF = "'ZCOOL KuaiLe','PingFang SC',sans-serif";
@@ -17525,7 +17537,7 @@ var tripArt = function (sc, T, st, act) {
   };
   // 正脸。red 是 Nana，long 是熊猫鱼，cap 是戴帽子的熊猫鱼。温泉里只露头，头上顶毛巾，泡久了眯眼
   var face = function (fx, fy, who, pout) {
-    var red = who === "red", n = st.n || 0, us = id === "us", ons = id === "onsen", hot = ons && n >= 2, sc2 = us ? 1.2 : 1, bob = Math.sin(T * 0.09 + (red ? 0 : 2)) * 1.1, bl = (T + (red ? 0 : 23)) % 58 < 3;
+    var red = who === "red", us = id === "us", n = (st.n || 0) - (us ? 1 : 0), ons = id === "onsen", hot = ons && n >= 2, sc2 = us ? 1.2 : 1, bob = Math.sin(T * 0.09 + (red ? 0 : 2)) * 1.1, bl = (T + (red ? 0 : 23)) % 58 < 3;
     var V, mood = pout ? "pout" : hot ? (red ? "blink" : "grin") : (id === "end" || us) && n ? (us && red ? "wink" : "grin") : bl ? "blink" : "smile";
     var o = { mood: mood, show: us ? "all" : ons ? "head" : "bust", hat: who === "cap", coat: red ? (id === "end" ? "leather" : "coat") : who === "cap" ? "shirt" : "camel" };
     if (us && red) o.arm = "peace";
@@ -17538,9 +17550,9 @@ var tripArt = function (sc, T, st, act) {
       ons ? h("g", { transform: "translate(0 -27) rotate(" + (red ? -3 : 3) + ")" }, h("rect", { x: -17, y: -6, width: 34, height: 8, rx: 4, fill: "#dfe7f1" }), h("rect", { x: -16, y: -13, width: 32, height: 8.5, rx: 4.2, fill: "#fff" }), h("path", { d: "M-7 -13 v8", stroke: red ? "#c8382e" : "#5aa7c8", strokeWidth: 2.2 })) : null,
       us && !red ? h("g", null, h("path", { d: "M13 25 Q29 28 32 19", fill: "none", stroke: "#ab733f", strokeWidth: 7.6, strokeLinecap: "round" }), h("path", { d: "M13 25 Q29 28 32 19", fill: "none", stroke: "#d79a5e", strokeWidth: 6.4, strokeLinecap: "round" }), h("rect", { x: 27, y: 1, width: 21, height: 12.5, rx: 2.5, fill: "#f4f1ee", stroke: "#b8b0b0", strokeWidth: 0.8 }), h("circle", { cx: 31.5, cy: 5, r: 1.7, fill: "#4a4458" }), h("circle", { cx: 36, cy: 5, r: 1.7, fill: "#4a4458" }), h("circle", { cx: 32.5, cy: 14, r: 3.6, fill: "#ffe3cf" })) : null);
   };
-  var PH = tripPh(sc, st);
-  if (PH) el.push(h("image", { key: "ph-" + PH, href: "ld/trip/" + PH + ".jpg", x: 0, y: 0, width: 300, height: 200, preserveAspectRatio: "xMidYMid slice" }));
-  var dt = st.at === undefined ? 0 : Math.max(0, T - st.at), F = TRIP_FIND[id];
+  var PH = tripPh(sc, st), dt = st.at === undefined ? 0 : Math.max(0, T - st.at);
+  if (PH) el.push(h("image", { key: "ph-" + PH, transform: sc.clink && st.n === sc.clink[0] && dt < 8 ? "translate(" + (Math.sin(dt * 2.4) * (8 - dt) * 0.5).toFixed(1) + " 0)" : undefined, href: "ld/trip/" + PH + ".jpg", x: 0, y: 0, width: 300, height: 200, preserveAspectRatio: "xMidYMid slice" }));
+  var F = TRIP_FIND[id];
   // 找东西的几幕：点中了圈出来，点空了由外面提示
   if (F) F.forEach(function (x0, i) {
     var got = (st.f || {})[x0[0]], fx = x0[1], fy = x0[2], r = x0[3] - 3, lw = x0[0].length * 10 + 14, lx = Math.max(lw / 2 + 4, Math.min(W - lw / 2 - 4, fx));
@@ -17552,6 +17564,120 @@ var tripArt = function (sc, T, st, act) {
     el.push(h("g", { key: "pk" + o[0], transform: "translate(0 " + (Math.sin(T * 0.12 + i * 2) * 2).toFixed(1) + ")" }, pill("p" + o[0], o[5], o[6], o[7], o[7].length * 9 + 22, "rgba(255,255,255,0.94)", "#33264a")));
     el.push(h("rect", { key: "hit" + o[0], "data-k": "trip-pick-" + o[0], x: o[1], y: o[2], width: o[3], height: o[4], fill: "rgba(0,0,0,0)", onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); act(o[8] ? { pick: o[0] } : { miss: "不是这个念法，再猜" }); }, style: { cursor: "pointer" } }));
   });
+  // ── 12 月 30 日下午加的几幕：照片铺底，两个人都是画的（小人还是 nana-figure.js 那一份，只换衣服颜色、加帽子）──
+  var N0 = st.n || 0, HX = function (c) { return [1, 3, 5].map(function (i) { return parseInt(c.substr(i, 2), 16); }); };
+  var NAVY = { "#d79a5e": "#41536f", "#ab733f": "#2c3a52", "#fff6ea": "#a9adb8" }, WINE = { "#4d5b63": "#7d2338", "#3a464d": "#5e1728", "#74848c": "#b0566a" }, BLUE = { "#35313a": "#2f5bc2", "#57515e": "#21459a", "#1d1a21": "#21459a", "#17141b": "#e7ecf8", "#4a4550": "#3f6bd0" };
+  var JKT = { "#2a2733": "#2b2c3a", "#f58a3c": "#f4f1ec", "#fff4e6": "#f4f1ec" };
+  var RED = function (c) { if (!c || c.charAt(0) !== "#" || c.length !== 7) return c; var v = HX(c), l = (v[0] * 0.3 + v[1] * 0.59 + v[2] * 0.11) / 255; return "rgb(" + Math.round(70 + l * 175) + "," + Math.round(6 + l * 30) + "," + Math.round(26 + l * 40) + ")"; };
+  var ON = {
+    flap: [["M-22 -7 C-25 -30 -12 -41 1 -41 C14 -41 25 -30 22.4 -7 Q0 -17 -22 -7 Z", "#4f7488", "#33505f", 1], ["M-22 -9 C-28 4 -25 17 -17 20 Q-17 8 -15.6 -3 Z M22 -9 C28 4 25 17 17 20 Q17 8 15.6 -3 Z", "#3d5f72", "#2b4552", 0.8], ["M-22 -7 Q0 -17 22.4 -7 L21 -13 Q0 -23 -21 -13 Z", "#6f95a8"]],
+    muff: [["M-21 -2 C-22 -36 22 -36 21 -2", null, "#7a5a98", 3.4], [nanaFigOval(-21.6, 3, 6.8, 7.8), "#efe4d2", "#d3c3aa", 1], [nanaFigOval(21.6, 3, 6.8, 7.8), "#efe4d2", "#d3c3aa", 1]],
+    cap: [["M-22.6 -13 C-28 -26 -12 -38 4 -37 C21 -36.4 29 -23 22.6 -13 Q0 -23 -22.6 -13 Z", "#3f6aa8"], ["M-22.6 -13 Q0 -23 22.6 -13 L21.6 -9 Q0 -19 -21.6 -9 Z", "#31558a"], ["M4 -37 Q0 -28 0 -18", null, "#5c86c2", 1]],
+    shade: [["M-15 -2.4 H-2.6 Q-1.6 8.6 -8 9 Q-14.6 9 -15 -2.4 Z M15 -2.4 H2.6 Q1.6 8.6 8 9 Q14.6 9 15 -2.4 Z", "#1d1a26"], ["M-15 -1.4 L-18.6 0 M15 -1.4 L18.6 0 M-3 0 Q0 -1.6 3 0", null, "#1d1a26", 1.8], ["M-12.6 0.4 L-9 0.4 M5 0.4 L8.6 0.4", null, "#6a6480", 1.2]],
+    fur: [["M-11 16 Q-15 26 -8 32 Q-4 27 0 31 Q4 27 8 32 Q15 26 11 16 Q0 23 -11 16 Z", "#b2b4bd", "#8d909b", 0.8]],
+    tie: [["M-6.4 16.6 L0 24 L6.4 16.6 L8 22 L2.4 27 L0 24.4 L-2.4 27 L-8 22 Z", "#fff", "#cfd3de", 0.5], ["M-2 23.6 H2 L3 40 L0 43.6 L-3 40 Z", "#2b2f3c"], ["M-2.4 29 l5 -2 M-2.8 35 l5.8 -2.4", null, "#8a92a8", 0.9]],
+    pin: [["M7.4 31 Q9 37.6 13 33.4", null, "#ffd98a", 1], [nanaFigOval(7.4, 30.8, 1.2, 1.2), "#ffd98a"], [nanaFigOval(13.2, 33, 1.2, 1.2), "#ffd98a"]],
+    plaid: [["M-2.4 20 H2.4 L4 42 L0 46.6 L-4 42 Z", "#3b5fb0"], ["M-3 26 L3 23 M-3.4 32 L3.4 29 M-3.8 38 L3.8 35 M0 21 V45", null, "#b9c8ee", 0.8]],
+    stars: [[ [[-7.8, 3.4], [7.8, 3.4]].map(function (p) { return "M" + p[0] + " " + (p[1] - 7) + " l1.9 5.1 l5.1 1.9 l-5.1 1.9 l-1.9 5.1 l-1.9 -5.1 l-5.1 -1.9 l5.1 -1.9 Z"; }).join(" "), "#ffd84a", "#e8963a", 0.8]],
+    chin: [["M-17 58 Q-31 40 -19 18", null, "CD", 9], ["M-17 58 Q-31 40 -19 18", null, "CC", 7.6], [nanaFigOval(-16.4, 14, 5, 6), "#ffe3cf", "#f3c3a6", 0.8]]
+  };
+  // 一个小人：谁、神情衣服、脸在哪、多大、歪多少、换什么颜色、身上加什么
+  var fig = function (key, who, o, fx, fy, z, rot, dye, add) {
+    var N = who === "nana", bob = Math.sin(T * 0.09 + (N ? 0 : 2)) * 1.1, V;
+    if (!o.mood) o.mood = (T + (N ? 0 : 23)) % 58 < 3 ? "blink" : "smile"; if (!o.show) o.show = "bust"; if (N && !o.coat) o.coat = "parka";
+    V = N ? nanaFigNana(o) : nanaFigFish(o); if (dye) V = V.map(function (p) { return [p[0], dye[p[1]] || p[1], dye[p[2]] || p[2], p[3], p[4]]; });
+    (add || []).forEach(function (a) { V = V.concat(ON[a].map(function (p) { var c = N ? "#f4f6f9" : "#41536f", d = N ? "#c3ccd8" : "#2c3a52"; return [p[0], p[1], p[2] === "CC" ? c : p[2] === "CD" ? d : p[2], p[3]]; })); });
+    return h("g", { key: key, transform: "translate(" + fx.toFixed(1) + " " + (fy + bob).toFixed(1) + ") rotate(" + (rot || 0).toFixed(1) + ") scale(" + z + ")" }, nanaFigSvg(h, "fig", V));
+  };
+  var say = function (key, px, py, txt, rot, col) { var w = txt.length * 13 + 24; return h("g", { key: key, transform: "translate(" + px + " " + py + ") rotate(" + (rot || 0) + ") scale(" + Math.max(1, 1.5 - dt * 0.08).toFixed(2) + ")" }, h("rect", { x: -w / 2, y: -14, width: w, height: 27, rx: 13.5, fill: col || "#fff", stroke: col ? "#fff" : "none", strokeWidth: 2 }), h("text", { x: 0, y: 4.8, fontSize: 13.5, textAnchor: "middle", fill: col ? "#fff" : "#33264a", fontWeight: "bold", fontFamily: FF }, txt)); };
+  var snow = function (n, z) { for (var q = 0; q < n; q++) { var p = (T * (0.007 + (q % 4) * 0.002) + q * 0.137) % 1; el.push(h("circle", { key: "snw" + q, cx: ((q * 71) % 300 + Math.sin(T * 0.05 + q) * 7).toFixed(1), cy: (p * 210 - 5).toFixed(1), r: ((1.2 + q % 4 * 0.5) * (z || 1)).toFixed(1), fill: "#fff", opacity: 0.88 })); } };
+  var cookie = function (key, cx, cy, s, rot, op) { return h("g", { key: key, transform: "translate(" + cx.toFixed(1) + " " + cy.toFixed(1) + ") rotate(" + rot.toFixed(1) + ") scale(" + s + ")", opacity: op === undefined ? 1 : op }, h("rect", { x: -11, y: -11, width: 22, height: 22, rx: 3.4, fill: "#f3d595", stroke: "#c98f45", strokeWidth: 2 }), h("rect", { x: -6.6, y: -6.6, width: 13.2, height: 13.2, rx: 2, fill: "#f9e6b8" })); };
+  var spark = function (key, cx, cy, big) {
+    var p = Math.min(1, dt / 9), o = [], q; for (q = 0; q < 9; q++) { var a = q * 0.698 + 0.2, r1 = 8 + p * 16 * big, r2 = r1 + 9 * big * (1 - p) + 2; o.push(h("path", { key: q, d: "M" + (cx + Math.cos(a) * r1).toFixed(1) + " " + (cy + Math.sin(a) * r1).toFixed(1) + " L" + (cx + Math.cos(a) * r2).toFixed(1) + " " + (cy + Math.sin(a) * r2).toFixed(1), stroke: "#ffe08a", strokeWidth: 3.4 * big, strokeLinecap: "round" })); }
+    return h("g", { key: key }, p < 1 ? o : null, ["#33264a", "#ffe08a"].map(function (c, q2) { return h("text", { key: "d" + q2, x: cx, y: cy - 15 * big, fontSize: 25 * big, textAnchor: "middle", fill: c, stroke: q2 ? "none" : c, strokeWidth: q2 ? 0 : 5, strokeLinejoin: "round", fontWeight: "bold", fontFamily: FF, transform: "rotate(" + (-8 + (dt < 12 ? Math.sin(dt * 1.6) * 7 : 0)).toFixed(1) + " " + cx + " " + cy + ")" }, "叮"); }));
+  };
+  // 碰杯那条线：四次，每次右上角记一笔
+  if (sc.clink && N0 >= sc.clink[0]) {
+    if (N0 === sc.clink[0]) el.push(spark("spk", sc.clink[1], sc.clink[2], 1));
+    el.push(pill("ckn", 260, 16, "碰杯 " + sc.clink[3] + " / 4", 62, "#ffe08a", "#33264a"));
+  }
+  if (id === "beer") {
+    if (!N0) { el.push(fig("na", "nana", { coat: "coat", mood: (T % 60) < 3 ? "blink" : "calm" }, 260, 150, 1.06, -5, BLUE, ["tie", "pin"])); el.push(h("g", { key: "cup", transform: "translate(220 " + (169 + Math.sin(T * 0.09) * 1.1).toFixed(1) + ") rotate(-8)" }, h("path", { d: "M24 34 Q14 30 6 14", fill: "none", stroke: "#21459a", strokeWidth: 9.6, strokeLinecap: "round" }), h("path", { d: "M24 34 Q14 30 6 14", fill: "none", stroke: "#2f5bc2", strokeWidth: 8, strokeLinecap: "round" }), h("path", { d: "M-11 -20 H11 L8 18 H-8 Z", fill: "#8fa3bd", stroke: "#6a7d98", strokeWidth: 1 }), h("ellipse", { cx: 0, cy: -20, rx: 11, ry: 3, fill: "#fff6dc", stroke: "#6a7d98", strokeWidth: 1 }), h("circle", { cx: 0, cy: -2, r: 4.4, fill: "#e0a23c" }), h("circle", { cx: 8, cy: 6, r: 4.6, fill: "#ffe3cf" }))); }
+  } else if (id === "market") {
+    if (!N0) { el.push(fig("na", "nana", { arm: "peace" }, 98, 134, 1.25, -4, null, ["flap"])); el.push(fig("fi", "fish", { scarf: "#8a5aa0", mood: "grin" }, 200, 136, 1.25, 4, NAVY, ["muff"])); }
+    else { y = [[107, 83], [98, 119], 0, [124.6, 97.5]][N0 - 1]; if (y) el.push(h("circle", { key: "ck", cx: y[0], cy: y[1], r: (13 + Math.sin(T * 0.15) * 1.2).toFixed(1), fill: "none", stroke: "#ffe08a", strokeWidth: 2.2 })); }
+    if (N0 === 4) for (k = 0; k < 7; k++) { ph = (T * 0.009 + k * 0.143) % 1; el.push(h("text", { key: "nt" + k, x: (34 + k * 9 + Math.sin(T * 0.07 + k) * 12 + ph * 40).toFixed(1), y: (196 - ph * 130).toFixed(1), fontSize: 14 + k % 3 * 4, fill: "#ffe08a", fontWeight: "bold", opacity: Math.sin(ph * 3.14).toFixed(2) }, k % 2 ? "♪" : "♫")); }
+    snow(N0 === 4 ? 30 : 14);
+  } else if (id === "dinner") {
+    if (N0 === 3) { el.push(h("rect", { key: "gap", x: 114, y: 146, width: 64, height: 50, rx: 4, fill: "none", stroke: "#c8382e", strokeWidth: 2.4, strokeDasharray: "6 5" })); el.push(say("who", 146, 172, "少了一块", -4)); }
+  } else if (id === "street") {
+    el.push(fig("na", "nana", { mood: st.f ? "grin" : null }, 48, 152, 1.1, 4, null, [])); el.push(fig("fi", "fish", { scarf: "#c0283a", mood: st.f ? "grin" : null }, 104, 154, 1.1, -4, NAVY, ["fur"]));
+    if (st.f) { ph = Math.min(1, dt / 8); el.push(h("defs", { key: "df" }, h("clipPath", { id: "trM" }, h("circle", { cx: 172, cy: 91, r: 30 })))); el.push(h("g", { key: "in", transform: "translate(" + (84 - (1 - ph) * 160).toFixed(1) + " 52) scale(1.3) translate(-172 -91)" }, h("circle", { cx: 172, cy: 91, r: 32, fill: "#fffaf0" }), h("g", { clipPath: "url(#trM)" }, h("image", { href: "ld/trip/mug.jpg", x: 0, y: 0, width: 300, height: 200, preserveAspectRatio: "xMidYMid slice" })))); el.push(pill("cap", 84, 98, "晚饭的酒杯上", 82, "#fffaf0", "#4a3a2a")); }
+  } else if (id === "caijiao" && N0 < 4) {
+    var pep = function (key, px, py, s) { return h("g", { key: key, transform: "translate(" + px + " " + py + ") scale(" + s + ") rotate(-14)" }, h("path", { d: "M-11 -4 Q0 -13 11 -4 Q13 3 8 6 Q0 -3 -8 6 Q-13 3 -11 -4 Z", fill: "#e8542c", stroke: "#b8361c", strokeWidth: 1 }), h("path", { d: "M-6 -5 Q0 -9 5 -6", fill: "none", stroke: "#ffb48a", strokeWidth: 1.8, strokeLinecap: "round" })); };
+    if (!N0) el.push(h("circle", { key: "pr", cx: 178, cy: 142, r: (23 + Math.sin(T * 0.15) * 1.4).toFixed(1), fill: "none", stroke: "#ffe08a", strokeWidth: 2.6 }));
+    else {
+      el.push(h("rect", { key: "dim", x: 0, y: 0, width: W, height: 200, fill: "rgba(30,22,40,0.5)" })); k = N0 === 3;
+      el.push(fig("fi", "fish", { mood: "grin", scarf: "#c0283a" }, 92, 126, 1.5, N0 === 1 ? Math.sin(T * 0.3) * 4 : 4, NAVY, ["stars", "fur"])); el.push(fig("na", "nana", { mood: k ? "grin" : N0 === 2 ? "calm" : null }, 210, 126, 1.5, k ? Math.sin(T * 0.3) * 4 : N0 === 2 ? 9 : -3, null, k ? ["stars"] : []));
+      if (N0 < 3) el.push(pep("pp", 92 + (N0 === 1 ? 0 : 58), N0 === 1 ? 152 - Math.min(1, dt / 5) * 6 : 140 + Math.sin(T * 0.14) * 3, N0 === 1 ? 0.95 : 1.15)); else el.push(pep("pp", 210, 146, 0.95));
+      el.push(N0 === 1 ? say("s1", 92, 46, "特别好吃！", -4, "#e8703c") : N0 === 2 ? say("s2", 214, 46, "不信", 5) : say("s3", 206, 46, "很惊艳", 4, "#e8703c"));
+      for (x = 0; x < 7; x++) { y = N0 === 3 && x % 2 ? 210 : 92; el.push(h("text", { key: "gs" + x, x: (y + Math.cos(x * 0.9 + T * 0.03) * 60).toFixed(1), y: (112 + Math.sin(x * 0.9 + T * 0.03) * 52).toFixed(1), fontSize: 12, textAnchor: "middle", opacity: (0.3 + 0.7 * Math.abs(Math.sin(T * 0.12 + x))).toFixed(2) }, "✨")); }
+    }
+  } else if (id === "park" && N0 === 2) {
+    el.push(h("defs", { key: "df" }, h("clipPath", { id: "trH" }, h("path", { d: TRIP_HEART })))); el.push(h("g", { key: "mr", clipPath: "url(#trH)" }, h("rect", { x: 80, y: 55, width: 140, height: 90, fill: "#4a3d4c" }), h("circle", { cx: 200, cy: 70, r: 34, fill: "#5e4c56" }), fig("fi", "fish", { show: "head" }, 176, 95, 0.92, 12), fig("na", "nana", { show: "head", mood: "wink" }, 131, 97, 1, -10))); el.push(h("path", { key: "hs", d: TRIP_HEART, fill: "none", stroke: "#b98a34", strokeWidth: 1.6 }));
+  } else if (id === "fall") {
+    if (N0 === 1 || N0 === 2) {
+      for (k = 0; k < 6; k++) { ph = (T * 0.006 + k * 0.171) % 1; el.push(cookie("ck" + k, 120 + (k * 61) % 170 + Math.sin(T * 0.05 + k) * 8, ph * 230 - 15, 0.8 + k % 3 * 0.2, Math.sin(T * 0.04 + k * 2) * 40)); }
+      x = 158; y = N0 === 2 ? 62 : 78 + Math.sin(T * 0.12) * 5;
+      el.push(h("path", { key: "ar", d: "M84 176 Q120 " + (y + 62) + " " + (x - 8) + " " + (y + 26), fill: "none", stroke: "#c3ccd8", strokeWidth: 17, strokeLinecap: "round" })); el.push(h("path", { key: "ar2", d: "M84 176 Q120 " + (y + 62) + " " + (x - 8) + " " + (y + 26), fill: "none", stroke: "#f4f6f9", strokeWidth: 14.6, strokeLinecap: "round" }));
+      el.push(h("g", { key: "bk", transform: "translate(62 " + (228 + Math.sin(T * 0.09)).toFixed(1) + ") scale(2)" }, nanaFigSvg(h, "fig", nanaFigBack("nana", { coat: "parka" })))); el.push(h("circle", { key: "hn", cx: x - 3, cy: y + 18, r: 7.4, fill: "#ffe3cf" })); el.push(h("path", { key: "hn2", d: "M" + (x - 5) + " " + (y + 14) + " L" + (x - 3) + " " + (y + 3) + " M" + (x + 1) + " " + (y + 15) + " L" + (x + 5) + " " + (y + 5), stroke: "#ffe3cf", strokeWidth: 4.6, strokeLinecap: "round" }));
+      if (N0 === 2) { el.push(cookie("got", x + 1, y - 9, 1.25, Math.sin(T * 0.2) * 5, 0.72)); el.push(say("sy", 236, 34, "是投影", 4)); }
+    }
+  } else if (id === "xmas") {
+    snow(N0 ? 60 : 26, N0 ? 1.3 : 1);
+    if (N0) for (k = 0; k < 9; k++) { ph = (T * (0.005 + k % 3 * 0.0015) + k * 0.137) % 1; el.push(cookie("ck" + k, (k * 67 + 22) % 300 + Math.sin(T * 0.05 + k) * 10, ph * 240 - 20, 0.6 + k % 3 * 0.22, Math.sin(T * 0.04 + k * 2) * 50, 0.95)); }
+  } else if (id === "seat" && N0 < 2) {
+    // 座位长什么样只是示意；谁坐前面熊猫鱼没说，画的是熊猫鱼坐后面，把前面那排转过来
+    ph = N0 ? Math.min(1, dt / 13) : 0; y = Math.cos(ph * Math.PI);
+    el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#d9d2c4" })); el.push(h("rect", { key: "wn", x: 22, y: 16, width: 256, height: 76, rx: 9, fill: "#b9cbe0", stroke: "#8f897c", strokeWidth: 4 })); el.push(h("path", { key: "hl", d: "M24 78 Q80 58 140 74 T276 66 V90 H24 Z", fill: "#eef4fb" }));
+    for (k = 0; k < 5; k++) { x = 276 - (T * 3.4 + k * 58) % 262; if (x > 28 && x < 272) el.push(h("path", { key: "tr" + k, d: "M" + x.toFixed(1) + " 48 l9 24 h-18 Z", fill: "#7f97ae" })); } for (k = 0; k < 16; k++) { x = 274 - (T * 5 + k * 47) % 248; el.push(h("circle", { key: "sw" + k, cx: x.toFixed(1), cy: 22 + (k * 23) % 64, r: 1.5, fill: "#fff" })); }
+    el.push(h("rect", { key: "fl", x: 0, y: 166, width: W, height: 34, fill: "#a98a62" })); el.push(h("rect", { key: "fl2", x: 0, y: 166, width: W, height: 3, fill: "#8d7150" }));
+    var seat = function (key, sx, dir, f) { return h("g", { key: key, transform: "translate(" + sx + " 142)" }, h("ellipse", { cx: 0, cy: 34, rx: 34, ry: 4, fill: "rgba(0,0,0,0.22)" }), h("rect", { x: -5, y: 14, width: 10, height: 20, fill: "#6b6f7c" }), h("g", { transform: "scale(" + (Math.abs(dir) < 0.08 ? 0.08 : dir).toFixed(2) + " 1)" }, h("path", { d: "M-34 14 L-42 -56 Q-42 -66 -33 -66 Q-25 -66 -23 -57 L-14 14 Z", fill: "#39457a", stroke: "#28315c", strokeWidth: 1.6 }), h("path", { d: "M-41 -52 Q-42 -66 -33 -66 Q-25 -66 -23 -55 Z", fill: "#eceae4" })), f, h("g", { transform: "scale(" + (Math.abs(dir) < 0.08 ? 0.08 : dir).toFixed(2) + " 1)" }, h("rect", { x: -30, y: 2, width: 62, height: 14, rx: 6, fill: "#46549a", stroke: "#28315c", strokeWidth: 1.6 }), h("rect", { x: -22, y: -14, width: 46, height: 8, rx: 4, fill: "#8d92a2" }))); };
+    el.push(seat("s1", 92, 1, fig("fi", "fish", { coat: "shirt", mood: N0 ? "grin" : null }, 2, -38, 0.86, N0 ? 5 : 0, { "#e9ecdf": "#f4f6f9", "#b9c1aa": "#c3ccd8" }))); el.push(seat("s2", 206, y, fig("na", "nana", { mood: N0 && ph >= 1 ? "grin" : null }, 2 * y, -38, 0.86, -5 * ph)));
+    if (N0) { el.push(h("path", { key: "tn", d: "M174 40 a34 12 0 0 1 64 0", fill: "none", stroke: "#e8703c", strokeWidth: 4, strokeLinecap: "round", opacity: (1 - Math.max(0, dt - 13) / 12).toFixed(2) })); el.push(h("path", { key: "tn2", d: "M231 32 l8 9 l5 -11 Z", fill: "#e8703c", opacity: (1 - Math.max(0, dt - 13) / 12).toFixed(2) })); }
+  } else if (id === "sea") {
+    if (!N0) snow(26); else for (k = 0; k < 6; k++) { ph = (T * 0.006 + k * 0.17) % 1; el.push(h("path", { key: "mist" + k, d: "M" + (110 + k * 32 + Math.sin(T * 0.04 + k) * 5).toFixed(1) + " " + (66 - ph * 30).toFixed(1) + " q-8 -9 0 -17 q8 -8 0 -16", fill: "none", stroke: "#fff", strokeWidth: 4, strokeLinecap: "round", opacity: (0.35 * Math.sin(ph * 3.14)).toFixed(2) })); }
+  } else if (id === "lights") {
+    if (N0) {
+      el.push(h("rect", { key: "dk", x: 0, y: 0, width: W, height: 200, fill: "#0a1130", opacity: [0.72, 0.56, 0.38, 0][N0 - 1] }));
+      ["M146 53 L122.7 57.5 L57.5 63.7 L71.4 79.2 L19.3 132 L23 141 L34 142", "M34 142 L133.5 118 L138 122 L239 184", "M239 184 L248.4 177 L236.6 109.3 L300 111.8 M146 53 L174 57 L228 61 L230.4 73.6 L300 104"].forEach(function (d, i) { if (N0 - 1 <= i) return; ph = N0 - 2 === i ? Math.min(1, dt / 14) : 1; [[7, "#ffb84a", 0.35], [2.6, "#ffe9b0", 1]].forEach(function (g, j) { el.push(h("path", { key: "lt" + i + j, d: d, fill: "none", stroke: g[1], strokeWidth: g[0], strokeLinejoin: "round", strokeLinecap: "round", opacity: (g[2] * (0.86 + 0.14 * Math.sin(T * 0.2 + i))).toFixed(2), strokeDasharray: "260 260", strokeDashoffset: ((1 - ph) * 260).toFixed(1) })); }); });
+      if (N0 === 4) { el.push(h("circle", { key: "xt", cx: 102.5, cy: 126, r: (9 + Math.sin(T * 0.15)).toFixed(1), fill: "none", stroke: "#ffe08a", strokeWidth: 1.8 })); el.push(pill("xtp", 102, 150, "圣诞树", 44, "#ffe08a", "#33264a")); }
+    }
+  } else if (id === "temple") {
+    if (!N0) [[62, 160], [112, 172], [140, 128], [182, 92]].forEach(function (p, i) { ph = (T * 0.012 + i * 0.27) % 1; el.push(h("ellipse", { key: "rp" + i, cx: p[0], cy: p[1], rx: (8 + ph * 26).toFixed(1), ry: (4 + ph * 12).toFixed(1), fill: "none", stroke: "#fff", strokeWidth: 1.6, opacity: (0.7 * (1 - ph)).toFixed(2) })); });
+    else if (N0 === 1) { el.push(fig("na", "nana", { coat: "leather" }, 62, 146, 1.3, 4, null, ["cap", "shade"])); el.push(fig("fi", "fish", { hat: 1, mood: "grin" }, 236, 148, 1.3, -4, WINE)); }
+    else { ph = Math.min(1, dt / 9); el.push(fig("fi", "fish", { hat: 1, mood: "blink" }, 243, 134, 1.1, -22 * ph + Math.sin(T * 0.09) * 1.5, WINE)); }
+  } else if (id === "cross") {
+    if (!N0) { el.push(h("circle", { key: "cr", cx: 53, cy: 172, r: (13 + Math.sin(T * 0.15) * 1.2).toFixed(1), fill: "none", stroke: "#ffb0f0", strokeWidth: 2.4 })); }
+    else {
+      var rb = nanaFigBack("fish").map(function (p) { return [p[0], RED(p[1]), RED(p[2]), p[3], p[4]]; });
+      el.push(h("path", { key: "arm", d: "M226 178 Q190 176 182 142", fill: "none", stroke: "rgb(168,18,44)", strokeWidth: 17, strokeLinecap: "round" })); el.push(h("g", { key: "phn", transform: "translate(178 116) rotate(-7)" }, h("rect", { x: -23, y: -15, width: 46, height: 29, rx: 4, fill: "#1a0a14", stroke: "#ff5a6a", strokeWidth: 1.4 }), h("image", { href: "ld/trip/red.jpg", x: -20, y: -13, width: 40, height: 25, preserveAspectRatio: "xMidYMid slice" }), dt < 8 ? h("rect", { x: -20, y: -13, width: 40, height: 25, fill: "#fff", opacity: (1 - dt / 8).toFixed(2) }) : null)); el.push(h("circle", { key: "hd", cx: 184, cy: 134, r: 8, fill: "rgb(240,60,72)" }));
+      el.push(h("g", { key: "bk", transform: "translate(246 " + (232 + Math.sin(T * 0.09)).toFixed(1) + ") scale(2.35)" }, nanaFigSvg(h, "fig", rb), h("path", { d: "M-16.6 -36 C-20 -52 -8 -57 2 -56.4 C14 -56 21 -48 16.6 -36 Q0 -41 -16.6 -36 Z", fill: "rgb(74,8,28)" }), h("path", { d: "M-10 -48 Q-2 -53.6 8 -51.6", fill: "none", stroke: "rgb(150,24,48)", strokeWidth: 1.2 })));
+    }
+  } else if (id === "dango") {
+    if (!N0) { el.push(h("circle", { key: "tw", cx: 154, cy: 108, r: (24 + Math.sin(T * 0.15) * 1.2).toFixed(1), fill: "none", stroke: "#ffe08a", strokeWidth: 2.2 })); el.push(pill("twp", 154, 72, "晴空塔", 46, "#ffe08a", "#33264a")); }
+    [[107, 103, 31, 26, "酱油"], [146, 83, 28, 25, "抹茶"], [188, 63, 31, 26, "红豆"]].forEach(function (p, i) { if (N0 - 1 <= i) return; x = ["#c0702c", "#6f9a2a", "#7a3040"][i]; ph = N0 - 2 === i ? Math.max(1, 1.5 - dt * 0.08) : 1; el.push(h("ellipse", { key: "e0" + i, cx: p[0], cy: p[1], rx: p[2] + 1, ry: p[3] + 2, fill: "none", stroke: "#fff", strokeWidth: 5, opacity: 0.8 })); el.push(h("ellipse", { key: "et" + i, cx: p[0], cy: p[1], rx: p[2] + 1, ry: p[3] + 2, fill: "none", stroke: x, strokeWidth: 2.6 })); el.push(h("g", { key: "ym" + i, transform: "translate(" + [70, 116, 196][i] + " " + [58, 38, 18][i] + ") scale(" + ph.toFixed(2) + ")" }, pill("p", 0, 0, p[4], 40, x, "#fff"))); });
+  } else if (id === "kiss") {
+    ph = N0 ? Math.min(1, dt / 7) : 0; el.push(fig("fi", "fish", { mood: N0 ? "wink" : null, coat: "shirt" }, 40 + ph * 23, 113, 1.45, 4 + ph * 6, { "#e9ecdf": "#2f3040", "#b9c1aa": "#4a4c60" }, ["plaid"]));
+    if (N0) for (k = 0; k < 4; k++) { y = (T * 0.014 + k * 0.25) % 1; el.push(h("text", { key: "hr" + k, x: (92 + k * 9 + Math.sin(T * 0.08 + k) * 7).toFixed(1), y: (84 - y * 70).toFixed(1), fontSize: 15 + k % 2 * 6, fill: "#ff5a72", opacity: Math.sin(y * 3.14).toFixed(2) }, "♥")); }
+  } else if (id === "plane" && N0 < 2) {
+    ph = N0 ? Math.min(1, dt / 8) : 0; el.push(fig("fi", "fish", { mood: N0 ? "grin" : "calm" }, 66, 124, 1.4, 0)); x = 66 + Math.sin(T * 0.09) * 1; y = 128 + ph * 58;
+    el.push(h("g", { key: "cd", transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + (-6 + ph * 3) + ")" }, h("rect", { x: -33, y: -33, width: 66, height: 64, rx: 2.4, fill: "#f3ecd6", stroke: "#b9b093", strokeWidth: 1.4 }), h("rect", { x: -33, y: -33, width: 6, height: 64, fill: "rgba(120,110,80,0.35)" }), h("circle", { cx: 6, cy: -2, r: 19, fill: "none", stroke: "#a8bf8e", strokeWidth: 6 }), h("circle", { cx: 6, cy: -2, r: 7, fill: "#e59a86" }), h("circle", { cx: -28, cy: 26, r: 6.4, fill: "#ffe3cf", stroke: "#f3c3a6", strokeWidth: 0.8 }), h("circle", { cx: 32, cy: 26, r: 6.4, fill: "#ffe3cf", stroke: "#f3c3a6", strokeWidth: 0.8 })));
+  } else if (id === "clinks") {
+    ph = N0 ? Math.min(1, dt / 5) : 0; el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#2f2648" })); y = N0 ? 5 * Math.sin(Math.min(1, dt / 6) * 3.14) + 9.5 * ph : 0;
+    [["mug", -1, -1, "24 号", -4], ["choco", 1, -1, "25 号", 4], ["kampai2", -1, 1, "26 号", 3], ["cheese", 1, 1, "27 号", -3]].forEach(function (p, i) { el.push(h("g", { key: "tl" + i, transform: "translate(" + (150 + p[1] * (77 - y)).toFixed(1) + " " + (100 + p[2] * (52 - y * 0.6)).toFixed(1) + ") rotate(" + (p[4] + Math.sin(T * 0.07 + i * 2) * 0.8).toFixed(1) + ")" }, h("rect", { x: -66, y: -45, width: 132, height: 90, rx: 4, fill: "#fffaf0" }), h("image", { href: "ld/trip/" + p[0] + ".jpg", x: -62, y: -41, width: 124, height: 82, preserveAspectRatio: "xMidYMid slice" }), h("rect", { x: p[1] < 0 ? -62 : 26, y: p[2] < 0 ? -41 : 27, width: 36, height: 14, fill: "rgba(47,38,72,0.75)" }), h("text", { x: p[1] < 0 ? -44 : 44, y: p[2] < 0 ? -30.6 : 37.4, fontSize: 9.5, textAnchor: "middle", fill: "#ffe08a", fontWeight: "bold", fontFamily: FF }, p[3]))); });
+    if (N0) { el.push(spark("spk", 150, 118, 1.7)); el.push(pill("ckn", 150, 188, "碰杯 4 / 4", 66, "#ffe08a", "#33264a")); }
+  }
   if (id === "fuji" && (st.f || {})["应该是这座"]) { ph = Math.min(1, dt / 9); el.push(h("g", { key: "in", transform: "translate(" + (300 - ph * 116).toFixed(1) + " 8) rotate(4 50 40)" }, h("rect", { x: 0, y: 0, width: 104, height: 82, rx: 3, fill: "#fffaf0" }), h("image", { href: "ld/trip/fuji1.jpg", x: 4, y: 4, width: 96, height: 64, preserveAspectRatio: "xMidYMid slice" }), h("text", { x: 52, y: 78, fontSize: 8.5, textAnchor: "middle", fill: "#4a3a2a", fontWeight: "bold", fontFamily: FF }, "24 号，飞机上"))); }
   if (id === "set") {
     // 一整套漫画，摞得比人高。点一下：一本一本飞走，退了
@@ -17594,7 +17720,7 @@ var tripArt = function (sc, T, st, act) {
   } else if (id === "b43") {
     if (st.n) el.push(h("g", { key: "dui", transform: "translate(236 52) rotate(12) scale(" + Math.max(1, 2 - dt * 0.12).toFixed(2) + ")" }, h("circle", { r: 27, fill: "rgba(255,250,240,0.9)", stroke: "#c8382e", strokeWidth: 4 }), h("text", { x: 0, y: 12, fontSize: 32, textAnchor: "middle", fill: "#c8382e", fontWeight: "bold", fontFamily: FF }, "对")));
   } else if (id === "plane") {
-    if (st.n) { ph = Math.min(1, dt / 10); el.push(h("g", { key: "bp", transform: "translate(" + (78 - (1 - ph) * 150).toFixed(1) + " 62) rotate(-7)" }, h("rect", { x: -66, y: -44, width: 132, height: 88, rx: 8, fill: "#fffaf0" }), h("path", { d: "M-66 -26 V-36 q0 -8 8 -8 H58 q8 0 8 8 V-26 Z", fill: "#e0983c" }), h("text", { x: -57, y: -31, fontSize: 10, fill: "#fff", fontWeight: "bold", fontFamily: FF }, "✈ 登机牌"),
+    if (st.n > 1) { ph = Math.min(1, dt / 10); el.push(h("g", { key: "bp", transform: "translate(" + (78 - (1 - ph) * 150).toFixed(1) + " 62) rotate(-7)" }, h("rect", { x: -66, y: -44, width: 132, height: 88, rx: 8, fill: "#fffaf0" }), h("path", { d: "M-66 -26 V-36 q0 -8 8 -8 H58 q8 0 8 8 V-26 Z", fill: "#e0983c" }), h("text", { x: -57, y: -31, fontSize: 10, fill: "#fff", fontWeight: "bold", fontFamily: FF }, "✈ 登机牌"),
       [["乘客", "CD 机"], ["座位", "小桌板"], ["行李", "CD，很多"]].map(function (r, i) { return h("g", { key: i }, h("text", { x: -57, y: -9 + i * 18, fontSize: 9, fill: "#a08a70", fontFamily: FF }, r[0]), h("text", { x: -32, y: -8.5 + i * 18, fontSize: 11.5, fill: "#33264a", fontWeight: "bold", fontFamily: FF }, r[1])); }),
       h("path", { d: "M46 -26 V44", stroke: "#d8ccb8", strokeWidth: 1.4, strokeDasharray: "3 3" }))); }
   } else if (id === "cover") {
@@ -17618,9 +17744,6 @@ var tripArt = function (sc, T, st, act) {
   } else if (id === "fuji1") {
     if (st.n) el.push(h("path", { key: "vf", d: "M118 62 V42 H138 M196 42 H216 V62 M216 74 V94 H196 M138 94 H118 V74", fill: "none", stroke: "#ffe08a", strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round" }));
     if (st.n && dt < 10) el.push(h("rect", { key: "fla", x: 0, y: 0, width: W, height: 200, fill: "#fff", opacity: (1 - dt / 10).toFixed(2) }));
-  } else if (id === "market") {
-    if (!st.n) el.push(h("circle", { key: "ck", cx: 98, cy: 119, r: 13 + Math.sin(T * 0.15) * 1.2, fill: "none", stroke: "#ffe08a", strokeWidth: 2.2 }));
-    for (k = 0; k < 16; k++) { ph = (T * 0.006 + k * 0.137) % 1; el.push(h("circle", { key: "sw" + k, cx: ((k * 71) % 300 + Math.sin(T * 0.05 + k) * 5).toFixed(1), cy: (ph * 210 - 5).toFixed(1), r: 1.2 + k % 3 * 0.5, fill: "#fff", opacity: 0.75 })); }
   } else if (id === "spray" && st.n) {
     x = st.pick === "B" ? 116 : 196;
     for (k = 0; k < 14; k++) { ph = Math.min(1, dt / 18); el.push(h("circle", { key: "sp" + k, cx: (x + Math.cos(k * 0.45 + 3.6) * ph * (40 + k * 4)).toFixed(1), cy: (12 + Math.abs(Math.sin(k * 0.9)) * ph * 40).toFixed(1), r: 3 + ph * 7, fill: "#fff", opacity: (0.5 * (1 - ph)).toFixed(2) })); }
@@ -17635,7 +17758,13 @@ var tripArt = function (sc, T, st, act) {
       else { for (var q = 0; q < 12; q++) { x = 16 + q * 15.4; y = 178 + Math.sin(T * 0.1 + q) * 1; el.push(h("g", { key: "q" + q, transform: "translate(" + x + " " + y.toFixed(1) + ")" }, h("path", { d: "M-7 8 q0 -17 7 -17 q7 0 7 17 Z", fill: ["#5a7ab8", "#b86a5a", "#5a9a7a", "#8a6ab0", "#c9964a"][q % 5] }), h("circle", { cx: 0, cy: -13, r: 6.4, fill: ["#2b2228", "#5a4032", "#8a8490"][q % 3] }))); }
         el.push(kids(212, 196)); el.push(pill("ql", 150, 122, "前面还有 12 个人", 112, "#c8382e", "#fff")); }
       for (k = 0; k < 14; k++) { ph = (T * 0.008 + k * 0.171) % 1; el.push(h("circle", { key: "sw" + k, cx: ((k * 83) % 300 + Math.sin(T * 0.05 + k) * 5).toFixed(1), cy: (ph * 190).toFixed(1), r: 1.3 + k % 3 * 0.6, fill: "#fff", opacity: 0.85 })); }
+    } else if (k === 4) { // 托腮：两个人一模一样的姿势
+      el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#8d857e" })); el.push(h("rect", { key: "wl", x: 0, y: 0, width: W, height: 44, fill: "#6d665f" })); el.push(h("circle", { key: "lg", cx: 150, cy: 40, r: 70, fill: "rgba(255,226,170,0.3)" }));
+      el.push(fig("fi", "fish", { mood: "calm" }, 102, 106, 1.55, -9, NAVY, ["fur", "chin"])); el.push(fig("na", "nana", { mood: "calm" }, 206, 108, 1.55, -9, null, ["chin"])); el.push(h("rect", { key: "tb", x: 0, y: 176, width: W, height: 24, fill: "#b9b4ae" })); el.push(h("rect", { key: "tb2", x: 0, y: 176, width: W, height: 3, fill: "#d8d3cd" }));
+      [0, 1, 2].forEach(function (q) { el.push(h("circle", { key: "dt" + q, cx: 140 + q * 12, cy: 26, r: 3.6, fill: "#fff", opacity: Math.floor(T / 6) % 4 > q ? 1 : 0.25 })); });
     } else el.push(pill("say", k === 1 ? 62 : 252, 172, k === 1 ? "在这吗" : "坐下了", 58, "#ffe08a", "#33264a"));
+  } else if (id === "cds" && !st.n) { // 照片只留了墙和架子，人是画的；两张 CD 不照着封面画
+    el.push(fig("na", "nana", { coat: "leather", mood: "smile" }, 206, 118, 1.5, 0)); [[-1, "#c9603c", "modal soul"], [1, "#e9e0c0", "Luv(sic)"]].forEach(function (p, i) { x = 206 + p[0] * 57; y = 104 + Math.sin(T * 0.1 + i * 2) * 2.4; el.push(h("path", { key: "am" + i, d: "M" + (206 + p[0] * 20) + " 160 Q" + (206 + p[0] * 50) + " 164 " + x + " " + (y + 26).toFixed(1), fill: "none", stroke: "#5b566b", strokeWidth: 12.4, strokeLinecap: "round" })); el.push(h("path", { key: "an" + i, d: "M" + (206 + p[0] * 20) + " 160 Q" + (206 + p[0] * 50) + " 164 " + x + " " + (y + 26).toFixed(1), fill: "none", stroke: "#2a2733", strokeWidth: 10.4, strokeLinecap: "round" })); el.push(h("g", { key: "cd" + i, transform: "translate(" + x + " " + y.toFixed(1) + ") rotate(" + p[0] * 5 + ")" }, h("rect", { x: -21, y: -21, width: 42, height: 40, rx: 2, fill: p[1], stroke: "rgba(255,255,255,0.7)", strokeWidth: 1.4 }), h("rect", { x: -21, y: -21, width: 5, height: 40, fill: "rgba(255,255,255,0.35)" }), h("circle", { cx: 3, cy: 3, r: 8, fill: "none", stroke: i ? "#8fa678" : "#f3c79a", strokeWidth: 3 }), h("text", { x: 2.4, y: -11, fontSize: 6.6, textAnchor: "middle", fill: i ? "#4a4030" : "#fff", fontWeight: "bold" }, p[2]), h("circle", { cx: 0, cy: 20, r: 5.4, fill: "#ffe3cf", stroke: "#f3c3a6", strokeWidth: 0.8 }))); });
   } else if (id === "cds") { // 只画没有封面的盒子，买了哪几张、多少张熊猫鱼没说
     el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#2f2a55" })); el.push(h("circle", { key: "gl", cx: 84, cy: 96, r: 82, fill: "#3f3870" })); el.push(h("rect", { key: "tb", x: 0, y: 164, width: W, height: 36, fill: "#8a5a3c" })); el.push(h("rect", { key: "tb2", x: 0, y: 164, width: W, height: 4, fill: "#a8714c" }));
     el.push(h("g", { key: "pl", transform: "translate(84 128)" }, h("path", { d: "M-46 -34 L-38 -92 H38 L46 -34 Z", fill: "rgba(190,205,235,0.22)", stroke: "rgba(255,255,255,0.35)", strokeWidth: 1.4 }), h("rect", { x: -56, y: -34, width: 112, height: 62, rx: 9, fill: "#f4c51c" }), h("rect", { x: -56, y: 22, width: 112, height: 14, rx: 5, fill: "#c8382e" }), h("ellipse", { cx: -8, cy: -4, rx: 40, ry: 25, fill: "#1c1a26" }), h("ellipse", { cx: -8, cy: -4, rx: 35, ry: 21, fill: "#cfd6e6" }), h("g", { transform: "translate(-8 -4) scale(1 0.6) rotate(" + (T * 9) % 360 + ")" }, h("path", { d: "M0 0 L34 -8 A35 35 0 0 1 34 8 Z", fill: "#f7c9e0" }), h("path", { d: "M0 0 L-34 -8 A35 35 0 0 0 -34 8 Z", fill: "#bfe6f2" }), h("circle", { r: 9, fill: "#1c1a26" }), h("circle", { r: 3.5, fill: "#cfd6e6" })), h("circle", { cx: 44, cy: -20, r: 4, fill: "#2f2b30" }), h("circle", { cx: 44, cy: -6, r: 4, fill: "#2f2b30" })));
@@ -17643,11 +17772,19 @@ var tripArt = function (sc, T, st, act) {
     k = 1 + (st.n || 0) * 3; var CC = ["#e8703c", "#5aa7c8", "#f3ead8", "#7a5ab8", "#d8485a", "#7bb07a"];
     for (x = 0; x < k; x++) { ph = x >= k - 3 && st.n ? Math.max(0, Math.min(1, (dt - (x - k + 3) * 3) / 5)) : 1; if (ph <= 0) continue; y = 157 - x * 11.4 - (1 - ph) * 46; el.push(h("g", { key: "cd" + x, transform: "translate(" + (222 + ((x * 37) % 13 - 6) + Math.sin(T * 0.1) * x * 0.16).toFixed(1) + " " + y.toFixed(1) + ") rotate(" + ((x * 23) % 5 - 2) * 0.7 + ")", opacity: ph }, h("rect", { x: -44, y: -4.4, width: 88, height: 10.4, rx: 1.6, fill: CC[x % 6], stroke: "rgba(20,16,40,0.45)", strokeWidth: 1 }), h("rect", { x: -44, y: -4.4, width: 8, height: 10.4, fill: "rgba(255,255,255,0.4)" }), h("rect", { x: -28, y: -0.6, width: 34 + (x * 7) % 18, height: 2.6, rx: 1.3, fill: "rgba(20,16,40,0.4)" }))); }
   } else if (id === "duck") {
-    for (k = 0; k < (st.n || 0); k++) { ph = k === st.n - 1 ? Math.min(1, dt / 6) : 1; x = 36 + k * 57; el.push(h("g", { key: "dk" + k, transform: "translate(" + x + " " + (178 - Math.sin(ph * 3.14) * 16).toFixed(1) + ") scale(" + (0.4 + 0.6 * ph).toFixed(2) + ")" }, h("ellipse", { cx: 0, cy: 14, rx: 21, ry: 4, fill: "rgba(0,0,0,0.25)" }), h("path", { d: "M-20 2 q-3 13 10 13 h14 q15 0 14 -14 q-6 5 -14 4 q4 -18 -11 -18 q-13 1 -11 14 Z", fill: "#fbfdff", stroke: "#c3d0e2", strokeWidth: 1.4 }), h("circle", { cx: -7, cy: -7, r: 1.6, fill: "#33264a" }), h("path", { d: "M-15 -4 l-7 2 l7 3 Z", fill: "#f2a23a" }))); }
+    var ND = Math.min(4, st.n || 0);
+    if (st.n >= 5) { // 雪堆合影，照着画的
+      el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#c9d6e6" })); for (k = 0; k < 7; k++) el.push(h("path", { key: "tr" + k, d: "M" + (18 + k * 44) + " 20 l-15 58 h30 Z", fill: k % 2 ? "#7d978f" : "#93aaa2" })); el.push(h("rect", { key: "sn", x: 0, y: 74, width: W, height: 126, fill: "#eef3fa" })); el.push(h("path", { key: "md", d: "M100 200 Q104 104 150 98 Q196 104 200 200 Z", fill: "#fdfeff", stroke: "#cbd7e6", strokeWidth: 1.6 }));
+      el.push(h("g", { key: "clp", transform: "translate(150 " + (90 - Math.abs(Math.sin(T * 0.1)) * 3).toFixed(1) + ") rotate(-4)" }, h("path", { d: "M8 2 L42 -16 M8 6 L44 -8", stroke: "#f0b400", strokeWidth: 3.4, strokeLinecap: "round" }), h("path", { d: "M-20 2 q-3 12 10 12 h12 q14 0 13 -13 q-6 5 -13 4 q4 -17 -11 -17 q-13 1 -11 14 Z", fill: "#ffd21f", stroke: "#d89c00", strokeWidth: 1.4 }), h("circle", { cx: -8, cy: -5, r: 1.7, fill: "#33264a" }), h("path", { d: "M-16 -3 l-8 2 l8 3.4 Z", fill: "#f07a2a" })));
+      el.push(fig("na", "nana", { mood: "smile" }, 54, 122, 1.45, 7, null, ["flap"])); el.push(fig("fi", "fish", { mood: "grin", scarf: "#8a5aa0" }, 246, 124, 1.45, -7, NAVY, ["muff"])); snow(12); ND = 5;
+    }
+    for (k = 0; k < ND; k++) { ph = k === st.n - 1 ? Math.min(1, dt / 6) : 1; x = 36 + k * 57; el.push(h("g", { key: "dk" + k, transform: "translate(" + x + " " + (178 - Math.sin(ph * 3.14) * 16).toFixed(1) + ") scale(" + (0.4 + 0.6 * ph).toFixed(2) + ")" }, h("ellipse", { cx: 0, cy: 14, rx: 21, ry: 4, fill: "rgba(0,0,0,0.25)" }), h("path", { d: "M-20 2 q-3 13 10 13 h14 q15 0 14 -14 q-6 5 -14 4 q4 -18 -11 -18 q-13 1 -11 14 Z", fill: "#fbfdff", stroke: "#c3d0e2", strokeWidth: 1.4 }), h("circle", { cx: -7, cy: -7, r: 1.6, fill: "#33264a" }), h("path", { d: "M-15 -4 l-7 2 l7 3 Z", fill: "#f2a23a" }))); }
   } else if (id === "bento" || id === "curry1" || id === "curry2") {
+    if (id === "curry1" && !st.n) x = 0; else {
     x = { bento: [165, 128], curry1: [66, 90], curry2: [120, 100] }[id];
     [[-22, 0], [4, -6], [26, 2]].forEach(function (p, i) { ph = (T * 0.012 + i * 0.33) % 1; y = x[1] + p[1] - 24 - ph * 36; el.push(h("path", { key: "stm" + i, d: "M" + (x[0] + p[0] + Math.sin(T * 0.05 + i) * 3).toFixed(1) + " " + y.toFixed(1) + " q-7 -9 0 -17 q7 -8 0 -16", fill: "none", stroke: "#fff", strokeWidth: 3.2, strokeLinecap: "round", opacity: (0.5 * Math.sin(ph * 3.14)).toFixed(2) })); });
-    if (st.n) { ph = Math.min(1, dt / 8); el.push(h("g", { key: "yum", transform: "translate(238 " + (52 - ph * 8).toFixed(1) + ") rotate(8) scale(" + Math.max(1, 1.7 - dt * 0.09).toFixed(2) + ")" }, h("rect", { x: -46, y: -19, width: 92, height: 38, rx: 19, fill: "#e8703c", stroke: "#fff", strokeWidth: 2.6 }), h("text", { x: 0, y: 7, fontSize: 18, textAnchor: "middle", fill: "#fff", fontWeight: "bold", fontFamily: FF }, "入味 +1"))); }
+    if (st.n > (id === "curry1" ? 1 : 0)) { ph = Math.min(1, dt / 8); el.push(h("g", { key: "yum", transform: "translate(238 " + (52 - ph * 8).toFixed(1) + ") rotate(8) scale(" + Math.max(1, 1.7 - dt * 0.09).toFixed(2) + ")" }, h("rect", { x: -46, y: -19, width: 92, height: 38, rx: 19, fill: "#e8703c", stroke: "#fff", strokeWidth: 2.6 }), h("text", { x: 0, y: 7, fontSize: 18, textAnchor: "middle", fill: "#fff", fontWeight: "bold", fontFamily: FF }, "入味 +1"))); }
+    }
   } else if (id === "train") {
     k = st.n || 0;
     if (k < 3) {
@@ -17687,10 +17824,10 @@ var tripArt = function (sc, T, st, act) {
     if (!k) [[108, "#c8382e"], [168, "#5aa7c8"]].forEach(function (p, i) { el.push(h("g", { key: "tw" + i, transform: "translate(" + p[0] + " 149)" }, h("rect", { x: 0, y: -7, width: 30, height: 7.5, rx: 3.7, fill: "#e6ecf4" }), h("rect", { x: 1, y: -13.5, width: 28, height: 7.5, rx: 3.7, fill: "#fff" }), h("path", { d: "M8 -13.5 v7", stroke: p[1], strokeWidth: 2 }))); });
     for (x = 0; x < 5 + k * 2; x++) { y = (T * 0.008 + x * 0.237) % 1; el.push(h("path", { key: "stm" + x, d: "M" + (34 + (x * 83) % 236 + Math.sin(T * 0.05 + x) * 5).toFixed(1) + " " + (122 - y * 78).toFixed(1) + " q-9 -11 0 -21 q9 -10 0 -20", fill: "none", stroke: "#fff", strokeWidth: 4.5, strokeLinecap: "round", opacity: ((0.3 + k * 0.05) * Math.sin(y * 3.14)).toFixed(2) })); }
   } else if (id === "slope") {
-    ph = st.n ? Math.min(1, dt / 30) : 0;
+    ph = st.n > 1 ? Math.min(1, dt / 30) : 0;
     // 两个人都是白羽绒服、白帽子，帽子底下露一点头发
-    [[118, "nana"], [160, "fish"]].forEach(function (p, i) { el.push(h("g", { key: "hd" + i, transform: "translate(" + p[0] + " " + (190 + Math.sin(T * 0.09 + i * 2)).toFixed(1) + ") scale(1.35)" }, h("ellipse", { cx: 0, cy: 1, rx: 15, ry: 2.6, fill: "rgba(0,0,0,0.3)" }), nanaFigSvg(h, "fig", nanaFigBack(p[1], { coat: "parka" })), h("path", { d: "M-13.6 -31 Q-15.4 -51 0 -51.6 Q15.4 -51 13.6 -31 Q0 -26.6 -13.6 -31 Z", fill: "#eef0f5", stroke: "#b4bac8", strokeWidth: 0.9 }), h("path", { d: "M0 -50 V-30", stroke: "#cfd5e0", strokeWidth: 0.9 }), ph ? h("path", { d: "M-10 -47 q10 " + (-8 - ph * 5).toFixed(1) + " 20 0 q-10 " + (2 + ph * 2).toFixed(1) + " -20 0 Z", fill: "#fff", stroke: "#c9d4e4", strokeWidth: 0.6 }) : null)); });
-    for (k = 0; k < (st.n ? 44 : 14); k++) { x = (T * (0.008 + (k % 4) * 0.002) + k * 0.137) % 1; el.push(h("circle", { key: "sw" + k, cx: ((k * 71) % 300 + Math.sin(T * 0.05 + k) * 7).toFixed(1), cy: (x * 210 - 5).toFixed(1), r: 1.4 + k % 4 * 0.6, fill: "#fff", opacity: 0.9 })); }
+    if (st.n) [[118, "nana"], [160, "fish"]].forEach(function (p, i) { el.push(h("g", { key: "hd" + i, transform: "translate(" + p[0] + " " + (190 + Math.sin(T * 0.09 + i * 2)).toFixed(1) + ") scale(1.35)" }, h("ellipse", { cx: 0, cy: 1, rx: 15, ry: 2.6, fill: "rgba(0,0,0,0.3)" }), nanaFigSvg(h, "fig", nanaFigBack(p[1], { coat: "parka" })), h("path", { d: "M-13.6 -31 Q-15.4 -51 0 -51.6 Q15.4 -51 13.6 -31 Q0 -26.6 -13.6 -31 Z", fill: "#eef0f5", stroke: "#b4bac8", strokeWidth: 0.9 }), h("path", { d: "M0 -50 V-30", stroke: "#cfd5e0", strokeWidth: 0.9 }), ph ? h("path", { d: "M-10 -47 q10 " + (-8 - ph * 5).toFixed(1) + " 20 0 q-10 " + (2 + ph * 2).toFixed(1) + " -20 0 Z", fill: "#fff", stroke: "#c9d4e4", strokeWidth: 0.6 }) : null)); });
+    for (k = 0; k < (st.n > 1 ? 44 : 14); k++) { x = (T * (0.008 + (k % 4) * 0.002) + k * 0.137) % 1; el.push(h("circle", { key: "sw" + k, cx: ((k * 71) % 300 + Math.sin(T * 0.05 + k) * 7).toFixed(1), cy: (x * 210 - 5).toFixed(1), r: 1.4 + k % 4 * 0.6, fill: "#fff", opacity: 0.9 })); }
   } else if (id === "star") {
     // 真的那颗里嵌着陌生人的照片，这里只画星星
     k = st.n || 0;
@@ -17700,12 +17837,15 @@ var tripArt = function (sc, T, st, act) {
     [[-34, -26, 46, 1], [36, -24, 44, 1], [0, 34, 54, 2], [-40, 22, 36, 2], [42, 26, 36, 3], [-6, -4, 40, 3]].forEach(function (p, i) { if (k >= p[3]) { ph = k === p[3] ? Math.min(1, dt / 9) : 1; } else ph = 0; if (ph < 1) el.push(h("ellipse", { key: "sn" + i, cx: (150 + p[0] * (1 + ph * 2.6)).toFixed(1), cy: (106 + p[1] * (1 + ph * 2.6)).toFixed(1), rx: p[2] * 0.82, ry: p[2] * 0.6, fill: "#fbfdff", stroke: "#d2deee", strokeWidth: 1.4, opacity: (1 - ph).toFixed(2) })); });
     if (k < 3) el.push(h("text", { key: "gl", x: 128 + k * 16, y: 86, fontSize: 15, opacity: (0.4 + 0.6 * Math.abs(Math.sin(T * 0.12))).toFixed(2) }, "✨")); else for (k = 0; k < 6; k++) el.push(h("text", { key: "gs" + k, x: (150 + Math.cos(k * 1.05 + T * 0.02) * 74).toFixed(1), y: (110 + Math.sin(k * 1.05 + T * 0.02) * 62).toFixed(1), fontSize: 13, textAnchor: "middle", opacity: (0.4 + 0.6 * Math.abs(Math.sin(T * 0.1 + k))).toFixed(2) }, "✨"));
   } else if (id === "goryo") {
-    if (st.n) { ph = Math.min(1, dt / 20); el.push(h("rect", { key: "pk", x: 0, y: 0, width: W, height: 200, fill: "#ff9ab8", opacity: (ph * 0.3).toFixed(2) }));
+    if (st.n > 1) { ph = Math.min(1, dt / 20); el.push(h("rect", { key: "pk", x: 0, y: 0, width: W, height: 200, fill: "#ff9ab8", opacity: (ph * 0.3).toFixed(2) }));
       for (k = 0; k < 46; k++) { x = (k * 67 + 11) % 300; y = 34 + (k * 41) % 130; if (Math.abs(x - 210) < 44 && y > 96) continue; el.push(h("circle", { key: "bl" + k, cx: x, cy: y, r: (3 + (k * 5) % 7) * ph, fill: ["#ffc3d6", "#ffd9e6", "#ffaecb"][k % 3], opacity: 0.85 })); }
       for (k = 0; k < 22; k++) { ph = (T * 0.009 + k * 0.149) % 1; el.push(h("ellipse", { key: "pt" + k, cx: ((k * 59) % 320 - ph * 40).toFixed(1), cy: (ph * 214 - 6).toFixed(1), rx: 3.4, ry: 2, fill: "#ffe4ee", transform: "rotate(" + ((T * 5 + k * 40) % 360) + " " + ((k * 59) % 320 - ph * 40).toFixed(1) + " " + (ph * 214 - 6).toFixed(1) + ")" })); } }
   } else if (id === "snack") {
     k = Math.min(2, st.n || 0); el.push(h("g", { key: "bub", transform: "translate(" + [54, 246, 246][k] + " 34) rotate(" + [-4, 4, -3][k] + ")" }, h("rect", { x: -48, y: -14, width: 96, height: 27, rx: 13.5, fill: "#fff" }), h("text", { x: 0, y: 4.6, fontSize: 13, textAnchor: "middle", fill: "#33264a", fontWeight: "bold", fontFamily: FF }, ["这是什么零食", "这是什么", "这个呢"][k])));
     el.push(pill("cnt", 266, 184, (k + 1) + " / 3", 42, "#ffe08a", "#33264a"));
+  } else if (id === "nocurry" && st.n > 1) {
+    for (k = 0; k < 40; k++) { ph = Math.min(1, dt / 16); x = 84 + (k * 47) % 150; el.push(h("circle", { key: "pp" + k, cx: (x + ph * ((k * 13) % 30 - 15)).toFixed(1), cy: (60 + (k * 29) % 60 + ph * 90).toFixed(1), r: 1 + k % 3 * 0.6, fill: k % 2 ? "#2b2320" : "#5a463a", opacity: (1 - ph * 0.7).toFixed(2) })); }
+    x = dt > 10 && dt < 16 ? 14 : 0; el.push(fig("na", "nana", { mood: dt > 9 ? "blink" : "calm", coat: "leather" }, 56, 150 + x * 0.5, 1.2, x)); el.push(fig("fi", "fish", { hat: 1, mood: dt > 9 ? "blink" : "calm" }, 122, 152 + x * 0.5, 1.2, -x, WINE)); if (dt > 9) el.push(h("g", { key: "ac", transform: "translate(92 90) rotate(-6) scale(" + Math.max(1, 1.8 - (dt - 9) * 0.12).toFixed(2) + ")" }, h("rect", { x: -38, y: -16, width: 76, height: 31, rx: 15.5, fill: "#fff" }), h("text", { x: 0, y: 6, fontSize: 17, textAnchor: "middle", fill: "#c8382e", fontWeight: "bold", fontFamily: FF }, "阿嚏！")));
   } else if (id === "nocurry") {
     ph = st.n ? Math.min(1, dt / 14) : 0;
     el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#f6d9a8" })); el.push(h("rect", { key: "tb", x: 0, y: 134, width: W, height: 66, fill: "#a8703e" })); el.push(h("rect", { key: "tb2", x: 0, y: 134, width: W, height: 4, fill: "#c98f58" }));
@@ -17727,6 +17867,8 @@ var tripArt = function (sc, T, st, act) {
     [[84, 138, "#6aa84a"], [150, 143, "#e0503c"], [212, 139, "#6aa84a"]].forEach(function (p, i) { y = p[1] + Math.sin(T * 0.1 + i) * 1.4; el.push(h("path", { key: "vg" + i, d: "M" + (p[0] - 11) + " " + (y + 3).toFixed(1) + " L" + (p[0] + 11) + " " + (y - 3).toFixed(1), stroke: p[2], strokeWidth: 7, strokeLinecap: "round" })); });
     el.push(h("path", { key: "bw", d: "M16 126 Q28 154 150 155 Q272 154 284 126 Q280 192 206 196 H94 Q20 192 16 126 Z", fill: "#2f2b30" })); el.push(h("path", { key: "bw2", d: "M36 160 Q60 184 100 188", fill: "none", stroke: "rgba(255,255,255,0.16)", strokeWidth: 4, strokeLinecap: "round" }));
     if (st.n && dt > 14) el.push(h("g", { key: "rw", transform: "translate(248 40) rotate(11) scale(" + Math.max(1, 1.9 - (dt - 14) * 0.1).toFixed(2) + ")" }, h("circle", { r: 31, fill: "rgba(255,250,240,0.94)", stroke: "#c8382e", strokeWidth: 4 }), h("text", { x: 0, y: -1, fontSize: 21, textAnchor: "middle", fill: "#c8382e", fontWeight: "bold", fontFamily: FF }, "入味"), h("text", { x: 0, y: 16, fontSize: 10.5, textAnchor: "middle", fill: "#c8382e", fontWeight: "bold", fontFamily: FF }, "100%")));
+  } else if (id === "us" && !st.n) { // 看窗外的人是画的，照片只裁了城市
+    el.push(h("rect", { key: "rl", x: 0, y: 186, width: W, height: 14, fill: "#c9ced8" })); el.push(h("g", { key: "bk", transform: "translate(236 " + (222 + Math.sin(T * 0.09)).toFixed(1) + ") scale(2.1)" }, nanaFigSvg(h, "fig", nanaFigBack("fish"))));
   } else if (id === "us") {
     // 照着那张合影画的：玻璃后面是傍晚的东京，左边比耶，右边举着手机
     el.push(h("defs", { key: "df" }, h("linearGradient", { id: "trS", x1: 0, y1: 0, x2: 0, y2: 1 }, h("stop", { offset: "0", stopColor: "#a9c4ea" }), h("stop", { offset: "0.55", stopColor: "#fbdcb0" }), h("stop", { offset: "1", stopColor: "#f9b777" }))));
@@ -17738,8 +17880,8 @@ var tripArt = function (sc, T, st, act) {
     [58, 232].forEach(function (gx) { el.push(h("rect", { key: "gl" + gx, x: gx, y: 0, width: 2, height: 172, fill: "rgba(70,60,80,0.55)" })); });
     el.push(h("rect", { key: "top", x: 0, y: 0, width: W, height: 7, fill: "#4a4458" })); el.push(h("rect", { key: "fl", x: 0, y: 168, width: W, height: 32, fill: "#6a4a3e" })); el.push(h("path", { key: "fl2", d: "M0 180 H300 M0 191 H300", stroke: "rgba(0,0,0,0.18)", strokeWidth: 1 }));
     el.push(h("ellipse", { key: "sh1", cx: 104, cy: 178, rx: 20, ry: 3.4, fill: "rgba(0,0,0,0.28)" })); el.push(h("ellipse", { key: "sh2", cx: 180, cy: 178, rx: 20, ry: 3.4, fill: "rgba(0,0,0,0.28)" })); el.push(face(104, 113, "red", 0)); el.push(face(180, 113, "long", 0));
-    if (st.n && dt < 12) el.push(h("rect", { key: "fla", x: 0, y: 0, width: W, height: 200, fill: "#fff", opacity: (1 - dt / 12).toFixed(2) }));
-    if (st.n) el.push(h("path", { key: "vf", d: "M14 34 V16 H32 M268 16 H286 V34 M286 166 V184 H268 M32 184 H14 V166", fill: "none", stroke: "#fff", strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round" }));
+    if ((st.n > 1) && dt < 12) el.push(h("rect", { key: "fla", x: 0, y: 0, width: W, height: 200, fill: "#fff", opacity: (1 - dt / 12).toFixed(2) }));
+    if ((st.n > 1)) el.push(h("path", { key: "vf", d: "M14 34 V16 H32 M268 16 H286 V34 M286 166 V184 H268 M32 184 H14 V166", fill: "none", stroke: "#fff", strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round" }));
   } else if (id === "monja") {
     // 铁板边上的两个人：一个戴帽子，一个嘟着嘴
     el.push(h("rect", { key: "wl", x: 0, y: 0, width: W, height: 200, fill: "#5e3426" })); 
