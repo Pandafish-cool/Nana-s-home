@@ -8161,7 +8161,7 @@ function NanaLightbox(_refLB) {
 }
 
 // ── 💕 我们的小本本（Supabase 共享存储，双人互看）──────────────
-var NANA_VER = "v2026.8.2-382";
+var NANA_VER = "v2026.8.2-383";
 // 🌴 小屋皮肤：baker = 贝克街 221B（原来的样子）；sunset = 日落海滨霓虹（原创的配色和图案）。存在本机，「更多」里能切。
 // 预览：网址加 ?skin=sunset / ?skin=baker
 var NANA_SKIN = function () {
@@ -10510,7 +10510,7 @@ var ROOMS = [{
   name: "Hong Kong",
   color: "#0C6780",
   desc: "昨天的香港回忆"
-}, {
+}, { id: "trip", emoji: "🍛", name: "腌入味儿了", color: "#a8431f", desc: "12/23 到 12/30，北海道和东京" }, {
   id: "hk2",
   emoji: "🎄",
   name: "香港 · 圣诞前",
@@ -10638,6 +10638,7 @@ var ACTIVITIES = {
     icon: "❄️",
     name: "北海道冬之旅 ❄️"
   }],
+  trip: [{ id: "trip", icon: "🍛", name: "腌入味儿了 🍛" }],
   hk2: [{
     id: "hk2",
     icon: "🎄",
@@ -17186,7 +17187,6 @@ function Hk2StoryActivity(_refH2) {
   var _s1 = useState(0); var i = _s1[0]; var setI = _s1[1];
   var _s2 = useState(0); var tick = _s2[0]; var setTick = _s2[1];
   useEffect(function () {
-    try { localStorage.setItem("nana-story-seen", "hk2"); window.dispatchEvent(new Event("nana-story")); } catch (_) {}
     var id = setInterval(function () { setTick(function (t) { return t + 1; }); }, 80);
     return function () { clearInterval(id); };
   }, []);
@@ -17215,6 +17215,525 @@ function Hk2StoryActivity(_refH2) {
     h("div", { style: { display: "flex", gap: 9 } },
       h("button", { onClick: function () { go(-1); }, disabled: i === 0, style: { flex: 1, border: "1.5px solid rgba(208,96,90,0.45)", background: "transparent", color: "#b04a44", borderRadius: 999, padding: "10px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.78rem", cursor: i === 0 ? "default" : "pointer", opacity: i === 0 ? 0.4 : 1 } }, "← 上一幕"),
       h("button", { onClick: function () { go(1); }, style: { flex: 1, border: "none", background: "linear-gradient(135deg,#e07a6a,#b04a44)", color: "#fff", borderRadius: 999, padding: "10px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.78rem", cursor: "pointer" } }, i === HK2_SCENES.length - 1 ? "再看一遍 ↺" : "下一幕 →")));
+}
+// 🧑‍🎤 Nana 和熊猫鱼的小人，开屏和旅行故事共用。样子是熊猫鱼 12 月 30 日选的「风吹碎发」：
+// 头发蓬起来、一缕一缕的，不贴着脸。红短发、金框眼镜的是 Nana；黑长发、红耳坠的是熊猫鱼。
+// 只返回一串笔画 [路径, 填色, 描边, 线宽, 透明度]，SVG 和 canvas 都能画：
+//   SVG：   nanaFigSvg(h, "key", nanaFigNana({ mood: "smile" }))
+//   canvas：nanaFigCanvas(ctx, nanaFigFish({ mood: "grin", arms: 1 }))
+// 正面：原点在脸中间，脸宽 38，头发顶到 -37，脚底在 55。背影 nanaFigBack("nana" 或 "fish", { coat })：原点在两脚中间的地上，高约 50。
+// o.show："all" 全身（不写就是它）/ "bust" 头和肩，身子直直画到 62，下边自己找东西挡 / "head" 只有头
+// o.mood：calm / smile / grin / wink / pout / blink
+// o.coat：Nana 有 leather 黑皮衣橙卫衣 / coat 黑色立领大衣 / parka 白羽绒服；熊猫鱼有 camel 驼色大衣 / shirt 浅色衬衫
+// o.arm（Nana）：salute 两指敬礼 / peace 比耶。o.arms（熊猫鱼）：1 是举双手。o.hat（熊猫鱼）：贝雷帽。o.scarf：围巾颜色
+// o.wind：0 到 1，头发往左飘；o.t 是第几秒
+var NFG = { skin: "#ffe3cf", sh: "#f3c3a6", r1: "#a3182f", r2: "#d92b45", r3: "#f0566a", r4: "#ff8d98", b1: "#1d171d", b3: "#5c4b58", ink: "#3a2430", gold: "#c79a45", coats: { leather: ["#2a2733", "#5b566b"], coat: ["#35313a", "#57515e"], parka: ["#f4f6f9", "#c3ccd8"], camel: ["#d79a5e", "#ab733f"], shirt: ["#e9ecdf", "#b9c1aa"] } };
+var nanaFigN = function (n) { return Math.round(n * 100) / 100; };
+var nanaFigOval = function (x, y, rx, ry) { return "M" + nanaFigN(x - rx) + " " + nanaFigN(y) + " a" + rx + " " + ry + " 0 1 0 " + 2 * rx + " 0 a" + rx + " " + ry + " 0 1 0 " + -2 * rx + " 0 Z"; };
+// 一缕头发：[从哪长出来 x, y, 发梢 x, y, 宽, 往旁边弯多少]
+var nanaFigLocks = function (P, a, col, soft) {
+  a.forEach(function (q) {
+    var x = q[0], y = q[1], tx = q[2], ty = q[3], w = q[4], dx = tx - x, dy = ty - y, l = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / l, ny = dx / l, mx = (x + tx) / 2 + nx * q[5], my = (y + ty) / 2 + ny * q[5], f = nanaFigN;
+    P.push(["M" + f(x + nx * w / 2) + " " + f(y + ny * w / 2) + " Q" + f(mx + nx * w * 0.62) + " " + f(my + ny * w * 0.62) + " " + f(tx) + " " + f(ty) + " Q" + f(mx - nx * w * 0.42) + " " + f(my - ny * w * 0.42) + " " + f(x - nx * w / 2) + " " + f(y - ny * w / 2) + " Z", col, col, soft === undefined ? 1.4 : soft]);
+  });
+};
+// 身子：头大身小
+var nanaFigBody = function (P, N, o) {
+  var k = o.coat || (N ? "leather" : "camel"), cd = NFG.coats[k] || NFG.coats.camel, c = cd[0], d = cd[1], bust = o.show === "bust", yb = bust ? 62 : (N ? (k === "coat" ? 45 : 41) : 44), O = nanaFigOval;
+  if (!bust) { P.push(["M-7 38 V50 M7 38 V50", null, N ? "#e6dfd0" : "#40537c", 7]); P.push([O(-8, 52, 5.4, 3), "#2a2028"]); P.push([O(8, 52, 5.4, 3), "#2a2028"]); }
+  P.push(["M-15 " + yb + " C-17 28 -14 19 -7 17 H7 C14 19 17 28 15 " + yb + " Q0 " + (yb + 3.4) + " -15 " + yb + " Z", c, k === "parka" || k === "shirt" ? d : null, 0.8]);
+  if (k === "leather") { P.push(["M-5 17 L-3.6 " + (yb + 1.4) + " Q0 " + (yb + 2) + " 3.6 " + (yb + 1.4) + " L5 17 Z", "#f58a3c"]); P.push(["M-2 23 v5 M2 23 v4", null, "#fff4e6", 1]); P.push(["M-6 15 L-12 22 L-8 27 L-3.6 32 L-4 18 Z M6 15 L12 22 L8 27 L3.6 32 L4 18 Z", "#3f3b4b", d, 0.8]); }
+  else if (k === "coat") { P.push(["M1.6 24 L2.4 " + (yb + 2), null, "#1d1a21", 1]); [28, 35].forEach(function (y) { P.push([O(5, y, 1.2, 1.2), "#17141b", "#7a7482", 0.6]); }); P.push(["M-14.4 23 L-8.6 20 L-8 22.4 L-13.6 25.6 Z M14.4 23 L8.6 20 L8 22.4 L13.6 25.6 Z", "#4a4550"]); }
+  else if (k === "parka") P.push(["M0 24 V" + (yb + 2), null, "#2a2733", 1.6]);
+  else if (k === "camel") { P.push(["M-4 17 L0 27 L4 17 Z", "#fff6ea"]); P.push(["M-5 15.6 L-11 23 L0 33 L11 23 L5 15.6 L0 27 Z", c, d, 0.9]); P.push(["M0 33 V" + (yb + 1), null, d, 1]); P.push([O(3.4, 37, 1.2, 1.2), d]); }
+  else { P.push(["M-4 17 L0 24 L4 17 Z", NFG.sh]); P.push(["M-4.6 15.6 L-9 22 L-3 25 L0 23.6 L3 25 L9 22 L4.6 15.6 L0 23.6 Z", "#f6f7ef", d, 0.8]); P.push(["M0 24 V" + (yb + 1), null, d, 0.9]); P.push([O(1.8, 30, 0.8, 0.8), d]); P.push([O(1.8, 36, 0.8, 0.8), d]); }
+  var ar = function (p, hx, hy) { P.push([p, null, d, 7.6]); P.push([p, null, c, 6.4]); P.push([O(hx, hy, 3.4, 3.4), NFG.skin]); };
+  if (!N && o.arms) [-1, 1].forEach(function (n) { var hx = n * (28 + Math.sin((o.t || 0) * 11 + n) * 2); ar("M" + n * 13 + " 25 Q" + n * 27 + " 20 " + hx + " -4", hx, -8.6); });
+  else {
+    var low = bust ? 8 : 0; ar("M-13 24 Q-19 30 -16 " + (37 + low), -15.4, 39.6 + low);
+    if (N && (o.arm === "salute" || o.arm === "peace")) { var fg = "M29.6 5 L" + (o.arm === "peace" ? "26.6 -7.6 M31.6 5 L36 -6.6" : "26.4 -7.4 M31.4 5 L29.8 -8.2"); P.push([fg, null, "#e3a98a", 4.2]); P.push([fg, null, NFG.skin, 3]); ar("M13 25 Q28 26 30 12", 30.4, 7); P.push(["M28 7.4 L31.8 5.6", null, "#e0a98c", 0.9]); }
+    else ar("M13 24 Q19 30 16 " + (37 + low), 15.4, 39.6 + low);
+  }
+  if (k === "coat") P.push(["M-9 13 Q0 20 9 13 L11 23 Q0 29 -11 23 Z", "#4a4550", d, 0.7]);
+  if (k === "parka") P.push(["M-12 11 Q-15 22 -8 25 Q0 28 8 25 Q15 22 12 11 Q8 19 0 19 Q-8 19 -12 11 Z", "#e2e7ee", d, 0.8]);
+  if (o.scarf) P.push(["M-9 15.6 Q0 22 9 15.6 L10 21 Q0 27.6 -10 21 Z", o.scarf]);
+};
+var nanaFigFace = function (P, o, N) {
+  var O = nanaFigOval, m = o.mood || "smile", ink = NFG.ink;
+  P.push([O(-18.4, 3, 3, 3.8), NFG.sh]); P.push([O(18.4, 3, 3, 3.8), NFG.sh]);
+  P.push(["M-18.4 -3 C-19 9 -12 18 0 18 C12 18 19 9 18.4 -3 C18 -14 10 -20 0 -20 C-10 -20 -18 -14 -18.4 -3 Z", NFG.skin]);
+  [-7.8, 7.8].forEach(function (x) {
+    if (m === "blink" || m === "wink" && x > 0 || m === "grin" && !N) { P.push(["M" + (x - 3.6) + " 4 Q" + x + " " + (m === "blink" ? 7 : 0.2) + " " + (x + 3.6) + " 4", null, ink, 1.6]); return; }
+    P.push([O(x, 3.4, 3.5, 4.5), N ? "#5a2a34" : "#3a2a32"]); P.push([O(x, 5.4, 2.4, 2.1), N ? "#a8505a" : "#7a5a68", null, 0, 0.75]); P.push([O(x + 1.2, 1.4, 1.35, 1.5), "#fff"]); P.push([O(x - 1.3, 5.6, 0.7, 0.7), "#fff"]);
+    P.push(["M" + (x - 4) + " 1.4 Q" + x + " -3 " + (x + 4) + " 1.2", null, ink, 1.2]); if (!N) P.push(["M" + (x < 0 ? x - 3.8 : x + 3.8) + " 1.2 l" + (x < 0 ? -1.8 : 1.8) + " -1.6", null, ink, 1.2]);
+  });
+  P.push(["M-10.6 -5.6 Q-8 -7 -5 -6 M5 -6 Q8 -7.6 10.8 -6", null, N ? "#a53a48" : "#5a4650", 1.1]);
+  P.push([O(-12, 9.4, 3, 1.8), "#ff9d8f", null, 0, 0.55]); P.push([O(12, 9.4, 3, 1.8), "#ff9d8f", null, 0, 0.55]);
+  if (m === "grin" || m === "wink") P.push(["M-3.2 9.8 Q0 10.8 3.4 9.6 Q2.8 14.4 0 14.4 Q-2.8 14.2 -3.2 9.8 Z", "#c04a4e"]);
+  else if (m === "pout") { P.push([O(0.2, 11.8, 1.9, 1.5), "#d0615f"]); P.push(["M-1 11.6 H1.4", null, "#a8433f", 0.6]); }
+  else P.push([m === "smile" ? "M-2.6 10.6 Q0 13 2.8 10.4" : "M-2 11.4 Q0 12 2 11.3", null, "#b5504e", 1.3]);
+  if (N) P.push(["M-12 -1.6 H-4 Q-2.4 -1.6 -2.4 1 V5 Q-2.6 8.8 -7 8.8 H-9.4 Q-13.4 8.6 -13.6 4 V0.6 Q-13.6 -1.6 -12 -1.6 Z M12 -1.6 H4 Q2.4 -1.6 2.4 1 V5 Q2.6 8.8 7 8.8 H9.4 Q13.4 8.6 13.6 4 V0.6 Q13.6 -1.6 12 -1.6 Z M-2.4 2 Q0 0.6 2.4 2 M-13.6 1.6 L-18 2.4 M13.6 1.6 L18 2.4", null, NFG.gold, 0.8]);
+};
+var nanaFigNana = function (o) {
+  o = o || {}; var P = [], L = nanaFigLocks, w = o.wind || 0, s = Math.sin((o.t || 0) * 12) * 1.2 * w, g = -3 * w;
+  if (o.show !== "head") nanaFigBody(P, true, o);
+  // 后面一层：比头皮高出一截，边上几缕翘起来
+  P.push(["M-18.6 5 C-24.6 0 -26 -11 -21 -19 C-16 -27 -7 -30.6 2 -30.4 C12 -30.2 20.6 -24.6 23.4 -15.6 C25.6 -8 23.6 0 18.6 5 Z", NFG.r1]);
+  L(P, [[-18, -2, -26.6 + g, 7 + s, 6, -3], [-16, 3, -22 + g / 2, 14 + s, 6, -3], [18, -2, 26.4, 7.6, 6, 3], [16, 3, 21.6, 14.4, 6, 3], [-20, -9, -26.4 + g, -3 + s, 6, -2.6], [20.6, -9, 26, -3.4 + s, 6, 2.6]], NFG.r1);
+  if (w) L(P, [[-19, -14, -30, -15 + s, 7, -3]], NFG.r1);
+  nanaFigFace(P, o, true);
+  // 头顶翘着的几撮
+  L(P, [[-6, -25, -14 + g, -34 + s, 6, -2.6], [0, -26, -3 + g, -37 + s, 6.4, -3.6], [7, -26, 9 + g, -34.6 + s, 5.4, -3]], NFG.r2);
+  // 从头顶的旋往四面散开，发梢之间看得到额头
+  P.push(["M-20.6 -10 C-19.6 -21 -10 -28.4 1 -28.4 C12 -28.4 20.8 -21 21.4 -10 C17 -15 10 -17.4 1 -17.4 C-8 -17.4 -16 -15 -20.6 -10 Z", NFG.r2]);
+  L(P, [[-13, -18, -22.4 + g / 2, 1 + s * 0.4, 9, 4], [-11, -19, -16.4, -5.4, 7.4, 2.6], [-6, -20, -9.4, -7.4, 7, 1.8], [-1, -20.4, -2.6, -9.6, 6, 1], [4, -20.4, 6.4, -8, 7, -1.6], [9, -19.6, 13.4, -6.4, 7, -2.2], [14, -17, 23, 1.4, 8.6, -3.8]], NFG.r2, 1.2);
+  // 亮的几缕，还有单独一根掉下来的
+  L(P, [[-8, -26, -18, -14, 3.6, 3.4], [-3, -27, -8, -13, 3, 2.6], [4, -27.4, 9, -13.6, 3.4, -2.8], [10, -26, 19, -13.6, 3.4, -3.4], [0, -28, -2.4 + g, -34 + s, 2.2, -2]], NFG.r3, 0.6); L(P, [[12, -25, 17.6, -18, 1.8, -1.6], [-11, -24.4, -15.6, -19, 1.6, 1.2]], NFG.r4, 0.5);
+  P.push(["M2 -17 Q1 -11 3.4 -6.4", null, NFG.r2, 1.3]);
+  return P;
+};
+var nanaFigFish = function (o) {
+  o = o || {}; var P = [], L = nanaFigLocks, w = o.wind || 0, s = Math.sin((o.t || 0) * 12) * 2 * w, s2 = Math.sin((o.t || 0) * 12 + 1.2) * 2.4 * w;
+  if (w) { L(P, [[-6, -16, -38, -16 + s, 13, -6], [-8, -9, -45, -5 + s2, 13, -7], [-10, -1, -42, 7 + s, 12, -7], [-11, 6, -35, 17 + s2, 11, -6], [-9, 11, -26, 25 + s, 9, -4]], NFG.b1); L(P, [[-10, -12, -34, -10 + s2, 4, -4], [-12, -2, -37, 3 + s, 4, -5]], NFG.b3, 0.6); }
+  else { L(P, [[-14, -4, -29, 19, 11, 8], [-14, 2, -24, 29, 11, 6], [-11, 8, -16, 34, 10, 4], [14, -4, 29, 19, 11, -8], [14, 2, 24, 29, 11, -6], [11, 8, 16, 34, 10, -4]], NFG.b1); L(P, [[-17, 2, -25.6, 22, 3.6, 5], [17, 2, 25.6, 22, 3.6, -5]], NFG.b3, 0.6); }
+  if (o.show !== "head") nanaFigBody(P, false, o);
+  P.push(["M-18.6 4 C-24 -4 -24 -17 -17 -23.6 C-10 -30 8 -31 16 -24.4 C24 -18 24 -4 18.6 4 L15 -4 L-15 -4 Z", NFG.b1]);
+  nanaFigFace(P, o, false);
+  P.push(["M-20 -8 C-19 -20 -10 -27.6 2 -27.6 C13 -27.6 20.6 -20 20.4 -8 C16 -14 10 -17 3 -17.6 C-6 -17 -15 -14 -20 -8 Z", NFG.b1]);
+  // 偏分的刘海，往两边弯开，碎的几根落在额头上
+  L(P, [[-3, -22, -22.6, 5, 10, 8], [-1, -21.6, -16.4, -4.6, 8, 5], [2, -21, -9.6, -7, 6.6, 3.4], [5, -20, -2.4, -9, 5, 2], [7, -21, 13.4, -7, 6.4, -2.8], [9, -21.6, 18.4, -4, 7.6, -4.6], [10, -22, 23, 5.4, 8.4, -7]], NFG.b1, 1.1);
+  if (o.hat) { P.push(["M-22.6 -13 C-28 -26 -12 -36 4 -35 C21 -34.4 29 -23 22.6 -13 Q0 -23 -22.6 -13 Z", "#4d5b63"]); P.push(["M-22.6 -13 Q0 -23 22.6 -13 L21.6 -9.6 Q0 -19.4 -21.6 -9.6 Z", "#3a464d"]); P.push(["M-14 -26 Q-6 -32 5 -31.4", null, "#74848c", 1.4]); P.push(["M13 -18.4 l5.4 2 l-0.8 3.6 l-5.4 -2 Z", "#d8c49a"]); }
+  else { L(P, [[2, -25, -14, -13, 3, 3.6], [5, -25.4, -6, -13, 2.2, 2.6], [9, -25, 17.4, -13, 2.8, -3.2]], NFG.b3, 0.6); P.push(["M5 -27 Q3.6 -31 -1 -32 M8 -27 Q9 -30.6 13 -31", null, NFG.b1, 1.2]); }
+  P.push([nanaFigOval(-18.8, 10, 1.7, 2.1), "#ea3440"]); P.push([nanaFigOval(18.8, 10, 1.7, 2.1), "#ea3440"]);
+  return P;
+};
+// 把一串笔画缩放、上下挪。大写命令是坐标，小写的是相对距离
+var nanaFigMove = function (P, z, dy) {
+  return P.map(function (p) {
+    var d = p[0].replace(/([MLQCVHAaqlvhcZz])([^MLQCVHAaqlvhcZz]*)/g, function (_, c, r) {
+      var v = (r.match(/-?\d*\.?\d+(?:e-?\d+)?/g) || []).map(Number), low = c === c.toLowerCase();
+      return c + v.map(function (n, i) { if (c === "a" || c === "A") { var j = i % 7; return j === 2 || j === 3 || j === 4 ? n : nanaFigN(n * z); } var isY = c === "V" || c === "v" || c !== "H" && c !== "h" && i % 2 === 1; return nanaFigN(low || !isY ? n * z : n * z + dy); }).join(" ");
+    });
+    return [d, p[1], p[2], (p[3] || 0) * z, p[4]];
+  });
+};
+var nanaFigBack = function (who, o) {
+  o = o || {}; var N = who === "nana", k = o.coat || (N ? "leather" : "camel"), cd = NFG.coats[k] || NFG.coats.camel, c = cd[0], d = cd[1], yb = N ? (k === "coat" ? 45 : 41) : 44, P = [], L = nanaFigLocks, O = nanaFigOval;
+  P.push(["M-7 38 V50 M7 38 V50", null, N ? "#e6dfd0" : "#40537c", 7]); P.push([O(-8, 52, 5.4, 3), "#2a2028"]); P.push([O(8, 52, 5.4, 3), "#2a2028"]);
+  [-1, 1].forEach(function (n) { var p = "M" + n * 13 + " 24 Q" + n * 19 + " 30 " + n * 16 + " 37"; P.push([p, null, d, 7.6]); P.push([p, null, c, 6.4]); P.push([O(n * 15.4, 39.6, 3.4, 3.4), NFG.skin]); });
+  P.push(["M-15 " + yb + " C-17 28 -14 19 -7 17 H7 C14 19 17 28 15 " + yb + " Q0 " + (yb + 3.4) + " -15 " + yb + " Z", c, k === "parka" || k === "shirt" ? d : null, 0.8]);
+  P.push([k === "leather" ? "M-14.6 37 Q0 40.4 14.6 37 M0 22 V38" : "M0 30 V" + (yb + 1), null, d, 1]);
+  if (N) {
+    P.push([k === "parka" ? "M-12 13 Q-15 25 0 28 Q15 25 12 13 Z" : "M-9 13 L-11 22 Q0 26 11 22 L9 13 Z", k === "parka" ? "#e2e7ee" : "#4a4550", d, 0.8]);
+    P.push([O(-19.4, 3, 2.8, 3.6), NFG.sh]); P.push([O(19.4, 3, 2.8, 3.6), NFG.sh]);
+    P.push(["M-18 8 C-25 1 -26 -11 -21 -19 C-16 -27 -7 -30.6 2 -30.4 C12 -30.2 20.6 -24.6 23.4 -15.6 C25.6 -8 24 2 18 8 Q0 17 -18 8 Z", NFG.r1]);
+    L(P, [[-6, -25, -14, -34, 6, -2.6], [0, -26, -3, -37, 6.4, -3.6], [7, -26, 9, -34.6, 5.4, -3]], NFG.r2);
+    P.push(["M-21 -8 C-20 -20 -10 -28.4 1 -28.4 C12 -28.4 21 -20 21.8 -8 C16 -4 8 -6 1 -5 C-7 -6 -15 -4 -21 -8 Z", NFG.r2]);
+    L(P, [[-15, -14, -26, 5, 9, 4], [-12, -10, -19.4, 11.6, 9, 3], [-7, -9, -11, 15.6, 8.4, 1.8], [-2, -8, -3.4, 14, 8, 0.8], [4, -8, 5, 16.6, 8.4, -1], [10, -10, 12.6, 14, 8.4, -1.8], [14, -12, 20.4, 10.6, 9, -3], [16, -15, 26.4, 4, 9, -4]], NFG.r2, 1.2);
+    L(P, [[-7, -26, -18, -6, 3.4, 4], [-1, -26, -5, -3, 3, 1.6], [6, -26, 10.6, -4, 3.2, -2.4], [11, -25, 20, -8, 3, -3.4]], NFG.r3, 0.6);
+  } else {
+    P.push(["M-20 -4 C-25 -14 -18 -27 0 -28.4 C18 -27 25 -14 20 -4 Q21 10 18 22 H-18 Q-21 10 -20 -4 Z", NFG.b1]);
+    L(P, [[-14, -8, -29, 18, 12, 7], [-13, 0, -23, 28, 12, 5], [-8, 6, -14, 34, 11, 3], [-3, 8, -5, 31, 10, 1], [3, 8, 4, 35, 10, -1], [8, 6, 13, 32, 11, -3], [13, 0, 22, 29, 12, -5], [14, -8, 28, 17, 12, -7]], NFG.b1);
+    L(P, [[-5, -25, -19, 8, 3, 6], [0, -24, -4, 14, 2.6, 2], [5, -25, 17, 10, 3, -6]], NFG.b3, 0.6); P.push(["M-2 -28 Q-4 -32 -8 -32.6 M2 -28 Q3 -32 7 -32.6", null, NFG.b1, 1.2]);
+  }
+  return nanaFigMove(P, 0.55, -30.2);
+};
+var nanaFigSvg = function (h, key, P) { return h("g", { key: key }, P.map(function (p, i) { return h("path", { key: i, d: p[0], fill: p[1] || "none", stroke: p[2] || "none", strokeWidth: p[3] || 0, strokeLinecap: "round", strokeLinejoin: "round", opacity: p[4] === undefined ? 1 : p[4] }); })); };
+var nanaFigCanvas = function (c, P) { c.lineCap = "round"; c.lineJoin = "round"; for (var i = 0; i < P.length; i++) { var p = P[i], d = new Path2D(p[0]), ga = c.globalAlpha; if (p[4] !== undefined) c.globalAlpha = ga * p[4]; if (p[1]) { c.fillStyle = p[1]; c.fill(d); } if (p[2]) { c.strokeStyle = p[2]; c.lineWidth = p[3]; c.stroke(d); } c.globalAlpha = ga; } };
+// ── 🍛 一整趟：2026/12/23 出发到 12/30 回程，北海道和东京。标题多半是熊猫鱼当时在路上问的、说的原话 ──
+// 主线是汤咖喱：c = 这一幕之后吃到第几份咖喱，图下面那条「入味」跟着涨，最后一幕满格。
+// 熊猫鱼说「做的好玩儿一点」：steps = 要点几下才算玩过，hint 是没玩之前的提示（可以每一下不一样），b2 是玩过以后多出来的一句。不玩也能直接翻下一幕。
+// 照片在 ld/trip/，都裁过：路人、工作人员、车牌、陌生人的照片不留在图里；两个人的合影也不放（这个网址谁有链接都能打开），改成自己画。
+// 没法确认的不写成事实：有几家店没写店名，东京那座富士山留着「应该」，发胶到底买了哪瓶没写。
+var TRIP_CH = [["go", "出发"], ["spk", "札幌"], ["hkd", "函馆"], ["tyo", "东京"], ["back", "回程"]];
+var TRIP_SCENES = [
+  // 出发
+  { id: "cover",   ch: "go",  d: "12/23 - 12/30", t: "腌入味儿了",         b: "从 23 号到 30 号。东京，札幌，函馆，再回东京。一路上问了很多问题，吃了很多汤咖喱。", hint: "👆 点一下，出发", b2: "走。" },
+  { id: "meal1",   ch: "go",  d: "12/23", ph: "meal1",   t: "第一份飞机餐",       b: "六格小菜，一盘炖菜。", hint: "👆 找一片枫叶，再找一瓶养乐多", b2: "枫叶是胡萝卜切的。养乐多自己占了一个杯子。" },
+  { id: "dog",     ch: "go",  d: "12/23", ph: "dog",     t: "行李转盘旁边",       b: "一只穿蓝马甲的狗，在上班。", hint: "👆 想摸", b2: "检疫探知犬。上班中，请勿打扰。" },
+  { id: "bento",   ch: "go",  d: "12/23", ph: "bento",   t: "还没到北海道",       b: "先住羽田旁边。晚饭是便当，炸猪排，和一份咖喱。", hint: "👆 吃", b2: "这时候还不知道，后面几天都是咖喱。", c: 1 },
+  // 札幌
+  { id: "fuji1",   ch: "spk", d: "12/24", ph: "fuji1",   t: "飞机上的富士山",     b: "去札幌的飞机上，富士山整座都在，一圈云在山腰。", hint: "👆 记住它的样子，后面要考", b2: "记住了。" },
+  { id: "market",  ch: "spk", d: "12/24", ph: "market",  t: "5:32",               b: "平安夜，大通公园的圣诞市集。后面的电视塔上有一个钟。", hint: "👆 过一会儿再看", b2: "5:43。换个地方，又抬头看了一眼。" },
+  { id: "spray",   ch: "spk", d: "12/24", ph: "spray",   t: "这俩可以吗",         b: "晚上十点，唐吉诃德，两瓶发胶。", hint: "👆 选一瓶" },
+  { id: "parfait", ch: "spk", d: "12/24",                t: "平安夜，找一份巴菲", b: "在哪个楼啊。", hint: ["👆 太久了，换一家", "👆 这是卖布的。再往隔壁走", "👆 排着"], steps: 3, b2: "十一点多，终于拿到了菜单。" },
+  { id: "duck",    ch: "spk", d: "12/25", ph: "duck",    t: "雪鸭子",             b: "圣诞节，蹲在矮墙边上捏雪。", hint: "👆 再捏一只", steps: 5, b2: "够了，排不下了。" },
+  { id: "curry1",  ch: "spk", d: "12/25", ph: "curry1",  t: "第一顿汤咖喱",       b: "一人一大盘，带骨鸡腿，莲藕，西兰花，配一瓶姜汁汽水。", hint: "👆 吃", b2: "好。", c: 2 },
+  // 函馆
+  { id: "train",   ch: "hkd", d: "12/26",                t: "还没出现",           b: "札幌大雪，等北斗 6 号去函馆。别的车都在屏幕上，就是没有这一班。", hint: ["👆 看一眼屏幕", "👆 再看一眼", "👆 再看一眼"], steps: 3, b2: "8:41，屏幕亮了。上车啦。" },
+  { id: "toma",    ch: "hkd", d: "12/26", ph: "sunny",   t: "第一个名字怎么念",   b: "车上看站名，第一个就不会：苫小牧。", hint: "👆 选一个", b2: "shān xiǎo mù，日语念 Tomakomai。到了这里，出太阳啦。" },
+  { id: "bear",    ch: "hkd", d: "12/26", ph: "wall",    t: "这些都是谁的签名啊", b: "到啦。KING BEAR 门口排队，前面还有 6 个人。里面一面墙都是签名。", hint: "👆 有一张画了三张脸，找找看", b2: "上面写着：我们是谁呢？ 不知道。先吃汤咖喱。", c: 3 },
+  { id: "tv",      ch: "hkd", d: "12/26",                t: "我投的谁家了",       b: "晚上想投屏看电视。手机上搜出来一长串，名字都差不多，每一个都要 code，工作人员也不知道。", hint: ["👆 随便挑一台投", "👆 不是我们家。再挑一台", "👆 也不是。再来"], steps: 3, b2: "投了一个不知道投到谁家了的地方。最后用了 Apple TV。哈哈。" },
+  { id: "onsen",   ch: "hkd", d: "函馆",                 t: "一直在房间里泡温泉", b: "最喜欢的就是这个酒店，因为房间里就有私汤。", hint: ["👆 泡进去", "👆 再泡一会儿", "👆 还不想出来"], steps: 3, b2: "特别的舒服！" },
+  { id: "slope",   ch: "hkd", d: "12/27", ph: "slope",   t: "八幡坂",             b: "一条路一直通到海。在这里拍了合影，两个白帽子。", hint: "👆 站一会儿", b2: "头发上都落了雪。" },
+  { id: "star",    ch: "hkd", d: "12/27",                t: "雪里有东西",         b: "路边一堆雪，有一点蓝色。", hint: ["👆 拨开一点", "👆 再拨开一点", "👆 快了"], steps: 3, b2: "一颗蓝色的星星。是别人放在雪上的，被我们发现了。" },
+  { id: "curry2",  ch: "hkd", d: "12/27", ph: "curry2",  t: "又是汤咖喱",         b: "中午。莲藕，南瓜，茄子，芦笋，两颗鹌鹑蛋。", hint: "👆 吃", b2: "还是好。", c: 4 },
+  { id: "goryo",   ch: "hkd", d: "12/27", ph: "goryo",   t: "在五棱郭",           b: "塔上，两张票。一张是雪，一张是樱花。窗外是雪的那张。", hint: "👆 换成樱花的那张", b2: "春天大概是这样。" },
+  { id: "snack",   ch: "hkd", d: "12/27",                t: "这是什么零食",       b: "函馆机场，飞机晚点。包里的东西一样一样拿出来问。", hint: ["👆 下一样", "👆 再下一样"], steps: 2, b2: "三样都是北海道限定。第一包，是汤咖喱味的。", c: 5 },
+  // 东京
+  { id: "nocurry", ch: "tyo", d: "12/28",                t: "不吃汤咖喱了",       b: "到东京了。早上看行程，晚饭写着：汤咖喱。", hint: "👆 推开", b2: "不吃汤咖喱了。有别的推荐吗。" },
+  { id: "set",     ch: "tyo", d: "12/28",                t: "一不小心买了一套漫画", b: "一整套。买完第一件事，是在涩谷找地方寄存。", hint: "👆 想想这摞怎么带上飞机，点一下", b2: "当天晚上就退了。怕带不走。" },
+  { id: "b6",      ch: "tyo", d: "12/28", ph: "bleach6", t: "两家都没有",         b: "《死神》第 6 卷，单本的。", hint: ["👆 点书架，问问有没有", "👆 换一家问", "👆 再换一家"], steps: 3, b2: "最后在 Tower Records 买到了，好惊喜。封面是浦原。" },
+  { id: "shelf",   ch: "tyo", d: "12/28", ph: "shelf",   t: "好难找啊",           b: "在涩谷找 Nujabes。先站到了日本爵士那面墙前面，不对。一分多钟以后，找到一整架，《混沌武士》的原声也在。", hint: "👆 架子上有一张手写的卡片，找找看", b2: "巨勢典子写的：用心做的，请多关照。" },
+  { id: "name",    ch: "tyo", d: "12/28", ph: "nujabes", t: "他的名字到底怎么发音", b: "念 nu-ja-be-su。牌子上写，他二十一岁在涩谷开了一家唱片店。我们就站在涩谷。", hint: "👆 他本名叫 Seba Jun，点一下倒过来", b2: "倒过来拼，就是 Nujabes。" },
+  { id: "cds",     ch: "tyo", d: "东京",                 t: "还买了很多",         b: "Nujabes 的 CD。特别是《混沌武士》的。", hint: ["👆 拿一张", "👆 再拿一张", "👆 这张也要", "👆 还有"], steps: 4, b2: "嗯，很多。" },
+  { id: "shoes",   ch: "tyo", d: "12/28", ph: "shoes",   t: "你觉得哪个鞋更帅",   b: "紫色的灯下面，两只黑皮鞋。拿去问 Claude，它选了一只。叫它再看看，它口风就松了，被当场抓住。", hint: "👆 你也选一只" },
+  { id: "jazz",    ch: "tyo", d: "12/28", ph: "bar",     t: "听 jazz",            b: "晚上去听现场。小店坐满了人，前面有人弹吉他。吧台上插着一大瓶红果子，墙上是 Art Blakey 的《3 Blind Mice》。" },
+  { id: "ramen",   ch: "tyo", d: "12/28", ph: "ramen",   t: "两碗拉面",           b: "这一天最后是两碗拉面，中间站着一瓶水果牛奶。没有咖喱。" },
+  { id: "dome",    ch: "tyo", d: "12/29", ph: "dome",    t: "这是干嘛的",         b: "第二天在浅草，大晴天，路边一个蓝色的大圆顶。是游戏厅，里面还能打棒球。", hint: "👆 点一下，打一个", b2: "全垒打。" },
+  { id: "hachi",   ch: "tyo", d: "12/29", ph: "hachi",   t: "好可爱啊",           b: "柜台玻璃下面压着一张涩谷地图，到处都是小八公。", hint: "👆 找四只：戴学士帽的、打伞的、顶着汉堡的、举着气球的", b2: "四只都找到了。举气球那只，在看自己的铜像。" },
+  { id: "towers",  ch: "tyo", d: "12/29", ph: "towers",  t: "两个塔都有",         b: "SHIBUYA SKY，往东看。晴空塔和东京塔，在同一张照片里。", hint: "👆 都很小，找找看：一座白的，一座红的", b2: "左边晴空塔，右边东京塔。" },
+  { id: "fuji",    ch: "tyo", d: "12/29", ph: "fuji",    t: "能看到富士山嘛",     b: "再往西看，太阳卡在一条镶金边的云上。24 号在飞机上记住的那座，应该也在。", hint: "👆 哪一个啊，点点看", b2: "右边山脊上高出来的那座，应该就是。" },
+  { id: "us",      ch: "tyo", d: "12/29",                t: "比个耶",             b: "在上面拍了几张合影。一个比耶，一个举着手机，身后是整个东京。", hint: "👆 点一下，咔嚓", b2: "咔嚓。" },
+  { id: "monja",   ch: "tyo", d: "12/29",                t: "文字烧怎么吃",       b: "看完日落去吃文字烧。先问怎么点，再问怎么吃。又拍了一张合影，这次一个嘟着嘴。" },
+  { id: "b43",     ch: "tyo", d: "12/29", ph: "bleach",  t: "对吗",               b: "《死神》找到第二天。傍晚六点，在书架前面举起 43 卷。", hint: "👆 对不对，盖个章", b2: "对。" },
+  // 回程
+  { id: "plane",   ch: "back", d: "12/30", ph: "plane",  t: "最后还是拿出来了",   b: "买了 Tower 限定的 CD 机，黄色的。不能托运，又从行李里拿了出来。", hint: "👆 给它办个登机牌", b2: "那套漫画没带走，它坐进了客舱，还占了一整张小桌板。" },
+  { id: "meal2",   ch: "back", d: "12/30", ph: "meal2",  t: "第二份飞机餐",       b: "还是六格小菜。", hint: "👆 和 23 号那份摆在一起", b2: "去的时候有一瓶养乐多，回来的时候有一包米果。一头一尾。" },
+  { id: "end",     ch: "back", d: "12/30",               t: "感觉要被腌入味儿了", b: "我们吃了好多汤咖喱。", hint: "👆 再泡一次", b2: "入味了。", c: 6 }
+];
+// 要在图上找的东西：[名字, x, y, 半径, 标签往哪放]
+var TRIP_FIND = {
+  meal1:  [["枫叶", 140, 121, 21, 1], ["养乐多", 286, 42, 24, 1]],
+  bear:   [["三张脸", 258, 103, 26, -1]],
+  shelf:  [["手写卡片", 130, 155, 20, 1]],
+  hachi:  [["学士帽", 254, 38, 15, 1], ["打伞", 216, 40, 15, 1], ["汉堡", 177, 150, 15, -1], ["气球", 82, 150, 19, -1]],
+  towers: [["晴空塔", 27.5, 48, 17, -1], ["东京塔", 258, 60, 17, -1]],
+  fuji:   [["应该是这座", 149, 121, 20, -1]]
+};
+// 二选一、三选一的几幕：[记号, x, y, 宽, 高, 标签 x, 标签 y, 标签, 选对没有]
+var TRIP_PICK = {
+  spray: [["B", 88, 0, 78, 200, 126, 182, "蓝瓶", 1], ["P", 168, 0, 70, 200, 204, 182, "紫瓶", 1]],
+  toma:  [["a", 14, 146, 84, 40, 56, 166, "zhān", 0], ["b", 108, 146, 84, 40, 150, 166, "shān", 1], ["c", 202, 146, 84, 40, 244, 166, "kǔ", 0]],
+  shoes: [["L", 60, 0, 85, 200, 84, 176, "选左边", 1], ["R", 145, 0, 85, 200, 218, 176, "选右边", 1]]
+};
+var tripDone = function (sc, st) { var F = TRIP_FIND[sc.id]; return F ? F.every(function (x) { return (st.f || {})[x[0]]; }) : (st.n || 0) >= (sc.steps || 1); };
+// 这一幕现在该放哪张照片：有几幕点着点着会换图
+var tripPh = function (sc, st) {
+  var n = st.n || 0;
+  if (sc.id === "market") return n ? "clock" : "market";
+  if (sc.id === "parfait") return n === 1 ? "kanariya" : n >= 3 ? "menu" : "";
+  if (sc.id === "train") return n >= 3 ? "board" : "snowtrain";
+  if (sc.id === "snack") return ["sn1", "sn2", "sn3"][Math.min(2, n)];
+  if (sc.id === "b6") return n >= 3 ? "bleach6" : "";
+  return sc.ph || "";
+};
+var tripPhAll = function (sc) { return sc.id === "market" ? ["market", "clock"] : sc.id === "parfait" ? ["kanariya", "menu"] : sc.id === "train" ? ["snowtrain", "board"] : sc.id === "snack" ? ["sn1", "sn2", "sn3"] : sc.ph ? [sc.ph] : []; };
+var tripArt = function (sc, T, st, act) {
+  var h = React.createElement, el = [], k, x, y, ph, id = sc.id;
+  var W = 300, FF = "'ZCOOL KuaiLe','PingFang SC',sans-serif";
+  var pill = function (key, px, py, txt, w, bg, fg) {
+    return h("g", { key: key, transform: "translate(" + px + " " + py + ")" }, h("rect", { x: -w / 2, y: -10, width: w, height: 19, rx: 9.5, fill: bg }), h("text", { x: 0, y: 3.6, fontSize: 10, textAnchor: "middle", fill: fg, fontWeight: "bold", fontFamily: FF }, txt));
+  };
+  // 两个人的背影，画法照着「香港 · 圣诞前」最后一幕
+  var kids = function (kx, ky) {
+    var bob = Math.sin(T * 0.09) * 0.8;
+    return h("g", { key: "kids" }, h("ellipse", { cx: kx + 15, cy: ky + 1, rx: 33, ry: 3, fill: "rgba(0,0,0,0.3)" }),
+      h("g", { transform: "translate(" + kx + " " + (ky + bob).toFixed(1) + ")" }, nanaFigSvg(h, "a", nanaFigBack("nana", { coat: "coat" }))), h("g", { transform: "translate(" + (kx + 31) + " " + (ky - bob).toFixed(1) + ")" }, nanaFigSvg(h, "b", nanaFigBack("fish"))));
+  };
+  // 正脸。red 是 Nana，long 是熊猫鱼，cap 是戴帽子的熊猫鱼。温泉里只露头，头上顶毛巾，泡久了眯眼
+  var face = function (fx, fy, who, pout) {
+    var red = who === "red", n = st.n || 0, us = id === "us", ons = id === "onsen", hot = ons && n >= 2, sc2 = us ? 1.2 : 1, bob = Math.sin(T * 0.09 + (red ? 0 : 2)) * 1.1, bl = (T + (red ? 0 : 23)) % 58 < 3;
+    var V, mood = pout ? "pout" : hot ? (red ? "blink" : "grin") : (id === "end" || us) && n ? (us && red ? "wink" : "grin") : bl ? "blink" : "smile";
+    var o = { mood: mood, show: us ? "all" : ons ? "head" : "bust", hat: who === "cap", coat: red ? (id === "end" ? "leather" : "coat") : who === "cap" ? "shirt" : "camel" };
+    if (us && red) o.arm = "peace";
+    V = red ? nanaFigNana(o) : nanaFigFish(o);
+    // 合影里熊猫鱼举着手机：把垂着的那只右手拿掉，换成下面举起来的
+    if (us && !red) V = V.filter(function (p) { return p[0].indexOf("M13 24 ") !== 0 && p[0] !== nanaFigOval(15.4, 39.6, 3.4, 3.4); });
+    return h("g", { key: "f-" + who, transform: "translate(" + fx + " " + (fy + bob).toFixed(1) + ") rotate(" + (us ? (red ? 2 : -2) : red === (fx > 150) ? -4 : 4) + ") scale(" + sc2 + ")" },
+      // Nana 站在左边，整个人照镜子一样翻过去，比耶的手就在外侧
+      us && red ? h("g", { transform: "scale(-1 1)" }, nanaFigSvg(h, "fig", V)) : nanaFigSvg(h, "fig", V),
+      ons ? h("g", { transform: "translate(0 -27) rotate(" + (red ? -3 : 3) + ")" }, h("rect", { x: -17, y: -6, width: 34, height: 8, rx: 4, fill: "#dfe7f1" }), h("rect", { x: -16, y: -13, width: 32, height: 8.5, rx: 4.2, fill: "#fff" }), h("path", { d: "M-7 -13 v8", stroke: red ? "#c8382e" : "#5aa7c8", strokeWidth: 2.2 })) : null,
+      us && !red ? h("g", null, h("path", { d: "M13 25 Q29 28 32 19", fill: "none", stroke: "#ab733f", strokeWidth: 7.6, strokeLinecap: "round" }), h("path", { d: "M13 25 Q29 28 32 19", fill: "none", stroke: "#d79a5e", strokeWidth: 6.4, strokeLinecap: "round" }), h("rect", { x: 27, y: 1, width: 21, height: 12.5, rx: 2.5, fill: "#f4f1ee", stroke: "#b8b0b0", strokeWidth: 0.8 }), h("circle", { cx: 31.5, cy: 5, r: 1.7, fill: "#4a4458" }), h("circle", { cx: 36, cy: 5, r: 1.7, fill: "#4a4458" }), h("circle", { cx: 32.5, cy: 14, r: 3.6, fill: "#ffe3cf" })) : null);
+  };
+  var PH = tripPh(sc, st);
+  if (PH) el.push(h("image", { key: "ph-" + PH, href: "ld/trip/" + PH + ".jpg", x: 0, y: 0, width: 300, height: 200, preserveAspectRatio: "xMidYMid slice" }));
+  var dt = st.at === undefined ? 0 : Math.max(0, T - st.at), F = TRIP_FIND[id];
+  // 找东西的几幕：点中了圈出来，点空了由外面提示
+  if (F) F.forEach(function (x0, i) {
+    var got = (st.f || {})[x0[0]], fx = x0[1], fy = x0[2], r = x0[3] - 3, lw = x0[0].length * 10 + 14, lx = Math.max(lw / 2 + 4, Math.min(W - lw / 2 - 4, fx));
+    if (got) { el.push(h("circle", { key: "fo" + i, cx: fx, cy: fy, r: r + Math.sin(T * 0.15) * 0.8, fill: "none", stroke: "#15132c", strokeWidth: 4, opacity: 0.35 })); el.push(h("circle", { key: "fr" + i, cx: fx, cy: fy, r: r + Math.sin(T * 0.15) * 0.8, fill: "none", stroke: "#ffe08a", strokeWidth: 2.2 })); el.push(pill("fp" + i, lx, fy + x0[4] * (r + 13), x0[0], lw, "#ffe08a", "#33264a")); }
+    else el.push(h("circle", { key: "fh" + i, "data-k": "trip-" + x0[0], cx: fx, cy: fy, r: x0[3], fill: "rgba(0,0,0,0)", onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); act({ find: x0[0] }); }, style: { cursor: "pointer" } }));
+  });
+  var PK = !st.n && TRIP_PICK[id];
+  if (PK) PK.forEach(function (o, i) {
+    el.push(h("g", { key: "pk" + o[0], transform: "translate(0 " + (Math.sin(T * 0.12 + i * 2) * 2).toFixed(1) + ")" }, pill("p" + o[0], o[5], o[6], o[7], o[7].length * 9 + 22, "rgba(255,255,255,0.94)", "#33264a")));
+    el.push(h("rect", { key: "hit" + o[0], "data-k": "trip-pick-" + o[0], x: o[1], y: o[2], width: o[3], height: o[4], fill: "rgba(0,0,0,0)", onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); act(o[8] ? { pick: o[0] } : { miss: "不是这个念法，再猜" }); }, style: { cursor: "pointer" } }));
+  });
+  if (id === "fuji" && (st.f || {})["应该是这座"]) { ph = Math.min(1, dt / 9); el.push(h("g", { key: "in", transform: "translate(" + (300 - ph * 116).toFixed(1) + " 8) rotate(4 50 40)" }, h("rect", { x: 0, y: 0, width: 104, height: 82, rx: 3, fill: "#fffaf0" }), h("image", { href: "ld/trip/fuji1.jpg", x: 4, y: 4, width: 96, height: 64, preserveAspectRatio: "xMidYMid slice" }), h("text", { x: 52, y: 78, fontSize: 8.5, textAnchor: "middle", fill: "#4a3a2a", fontWeight: "bold", fontFamily: FF }, "24 号，飞机上"))); }
+  if (id === "set") {
+    // 一整套漫画，摞得比人高。点一下：一本一本飞走，退了
+    el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#f3d9b8" })); el.push(h("circle", { key: "bg2", cx: 150, cy: 96, r: 92, fill: "#f9e8cf" })); el.push(h("rect", { key: "fl", x: 0, y: 168, width: W, height: 32, fill: "#d9a878" }));
+    for (k = 0; k < 24; k++) {
+      ph = st.n ? Math.min(1, Math.max(0, (dt - (23 - k) * 1.1) / 9)) : 0; x = 166 + (k % 2 ? 3 : -2) + Math.sin(T * 0.07 + k * 0.1) * (k / 9); y = 163 - k * 6.4;
+      if (ph < 1) el.push(h("g", { key: "bk" + k, transform: "translate(" + (x + ph * 150).toFixed(1) + " " + (y - ph * 50).toFixed(1) + ") rotate(" + (ph * 70).toFixed(1) + ")", opacity: (1 - ph).toFixed(2) }, h("rect", { x: -26, y: -3, width: 52, height: 6, rx: 1, fill: ["#e8703c", "#3f6fb8", "#e0b23c", "#4a9a7a", "#8a5ab0", "#d8506a"][k % 6] }), h("rect", { x: 20, y: -2, width: 7, height: 4, fill: "#fffaf0" }), h("rect", { x: -20, y: -1.2, width: 14, height: 2.4, rx: 1, fill: "rgba(255,255,255,0.75)" })));
+    }
+    el.push(kids(82, 186));
+    if (st.n && dt > 34) el.push(h("g", { key: "tu", transform: "translate(186 112) rotate(-10) scale(" + Math.max(1, 1.7 - (dt - 34) * 0.09).toFixed(2) + ")" }, h("rect", { x: -36, y: -21, width: 72, height: 42, rx: 8, fill: "none", stroke: "#c8382e", strokeWidth: 4 }), h("text", { x: 0, y: 9, fontSize: 25, textAnchor: "middle", fill: "#c8382e", fontWeight: "bold", fontFamily: FF }, "退了")));
+    else el.push(h("g", { key: "bub", transform: "translate(62 112)" }, h("rect", { x: -44, y: -13, width: 88, height: 22, rx: 11, fill: "#fff" }), h("path", { d: "M14 6 l10 10 l0 -12 Z", fill: "#fff" }), h("text", { x: 0, y: 2.4, fontSize: 10.5, textAnchor: "middle", fill: "#6a4a2a", fontWeight: "bold", fontFamily: FF }, st.n ? "怕带不走" : "寄存在哪儿")));
+  } else if (id === "b6") {
+    k = st.n || 0;
+    if (k < 3) {
+      // 书架上 1 到 11，就缺 6
+      el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: k < 2 ? "#4a3a5c" : "#39506a" })); el.push(h("rect", { key: "sh", x: 22, y: 44, width: 256, height: 122, rx: 4, fill: "#17151f" })); el.push(h("rect", { key: "sh2", x: 30, y: 150, width: 240, height: 8, fill: "#3a3444" }));
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach(function (n, i) {
+        x = 34 + i * 21.4;
+        if (n === 6) el.push(h("g", { key: "v6" }, h("rect", { x: x, y: 64, width: 18, height: 86, fill: "none", stroke: "#ffe08a", strokeWidth: 1.6, strokeDasharray: "4 3", opacity: (0.6 + 0.4 * Math.sin(T * 0.15)).toFixed(2) }), h("text", { x: x + 9, y: 112, fontSize: 14, textAnchor: "middle", fill: "#ffe08a", fontWeight: "bold" }, "6?")));
+        else el.push(h("g", { key: "v" + n }, h("rect", { x: x, y: 62 + (n * 5) % 4, width: 18, height: 88 - (n * 5) % 4, rx: 1, fill: "#f4f1ea" }), h("rect", { x: x, y: 74, width: 18, height: 30, fill: ["#c8453a", "#3f6fb8", "#d99a2c", "#4a9a7a"][n % 4] }), h("text", { x: x + 9, y: 136, fontSize: 12, textAnchor: "middle", fill: "#2a2634", fontWeight: "bold" }, n)));
+      });
+      el.push(pill("shop", 150, 26, k < 2 ? "第一家" : "第二家", 54, "#fff", "#33264a"));
+      if (k && dt < 400) el.push(h("g", { key: "no", transform: "translate(150 " + (108 - Math.max(0, 8 - dt) * 3) + ") rotate(-7)" }, h("rect", { x: -52, y: -23, width: 104, height: 44, rx: 10, fill: "#c8382e" }), h("text", { x: 0, y: 9, fontSize: 24, textAnchor: "middle", fill: "#fff", fontWeight: "bold", fontFamily: FF }, "没有")));
+    } else for (k = 0; k < 12; k++) { ph = Math.min(1, dt / 16); if (ph < 1) el.push(h("circle", { key: "cf" + k, cx: 158 + Math.cos(k * 0.52) * ph * 110, cy: 96 + Math.sin(k * 0.52) * ph * 80, r: 3.4, fill: ["#ffe08a", "#ff8a70", "#8fd8ff"][k % 3], opacity: (1 - ph).toFixed(2) })); }
+  } else if (id === "shoes") {
+    if (st.n) {
+      el.push(h("rect", { key: "dim", x: 0, y: 0, width: 300, height: 200, fill: "rgba(20,8,50,0.18)" }));
+      for (k = 0; k < 10; k++) el.push(h("path", { key: "ray" + k, d: "M" + (177 + Math.cos(k * 0.628 + T * 0.012) * 58).toFixed(1) + " " + (66 + Math.sin(k * 0.628 + T * 0.012) * 58).toFixed(1) + " L" + (177 + Math.cos(k * 0.628 + T * 0.012) * 70).toFixed(1) + " " + (66 + Math.sin(k * 0.628 + T * 0.012) * 70).toFixed(1), stroke: "#ffe08a", strokeWidth: 2.4, strokeLinecap: "round", opacity: 0.9 }));
+      el.push(pill("me", 84, 176, "熊猫鱼", 50, "rgba(255,255,255,0.93)", "#4a3a6a")); el.push(pill("na", 218, 176, "🏆 Nana", 58, "#ffe08a", "#4a2e10"));
+    }
+  } else if (id === "jazz") {
+    for (k = 0; k < 5; k++) { ph = (T * 0.01 + k * 0.2) % 1; el.push(h("text", { key: "nt" + k, x: (40 + k * 34 + Math.sin(T * 0.07 + k) * 6).toFixed(1), y: (150 - ph * 130).toFixed(1), fontSize: 13 + (k % 3) * 4, fill: "#ffe08a", fontWeight: "bold", opacity: Math.sin(ph * 3.14).toFixed(2) }, k % 2 ? "♫" : "♪")); }
+  } else if (id === "ramen") {
+    [[58, 92], [100, 88], [210, 66], [246, 70]].forEach(function (p, i) { ph = (T * 0.012 + i * 0.27) % 1; y = p[1] - ph * 40; el.push(h("path", { key: "stm" + i, d: "M" + (p[0] + Math.sin(T * 0.05 + i) * 3).toFixed(1) + " " + y.toFixed(1) + " q-7 -9 0 -17 q7 -8 0 -16", fill: "none", stroke: "#fff", strokeWidth: 3.4, strokeLinecap: "round", opacity: (0.55 * Math.sin(ph * 3.14)).toFixed(2) })); });
+  } else if (id === "dome") {
+    ph = st.n ? Math.min(1, dt / 22) : 0;
+    el.push(h("g", { key: "bat", transform: "translate(34 184) rotate(" + (st.n && dt < 8 ? -70 + dt * 20 : st.n ? 60 : -42 + Math.sin(T * 0.12) * 5) + ")" }, h("path", { d: "M-2 4 L-5.5 -36 q5.5 -7 11 0 L2 4 Z", fill: "#d9a860", stroke: "#8a5a24", strokeWidth: 1.2 }), h("circle", { cx: 0, cy: 5, r: 3, fill: "#8a5a24" })));
+    if (ph < 1) el.push(h("text", { key: "ball", x: (58 + ph * 230).toFixed(1), y: (166 - Math.sin(ph * 2.2) * 150).toFixed(1), fontSize: 18 - ph * 9, textAnchor: "middle" }, "⚾"));
+    if (st.n && dt > 12) ["#e0483c", "#fff"].forEach(function (c, i) { el.push(h("text", { key: "hr" + i, x: 0, y: 0, fontSize: 30, textAnchor: "middle", fill: c, stroke: i ? "none" : c, strokeWidth: i ? 0 : 6, strokeLinejoin: "round", fontWeight: "bold", fontFamily: FF, transform: "translate(150 124) rotate(-6) scale(" + Math.max(1, 1.8 - (dt - 12) * 0.1).toFixed(2) + ")" }, "全垒打")); });
+  } else if (id === "b43") {
+    if (st.n) el.push(h("g", { key: "dui", transform: "translate(236 52) rotate(12) scale(" + Math.max(1, 2 - dt * 0.12).toFixed(2) + ")" }, h("circle", { r: 27, fill: "rgba(255,250,240,0.9)", stroke: "#c8382e", strokeWidth: 4 }), h("text", { x: 0, y: 12, fontSize: 32, textAnchor: "middle", fill: "#c8382e", fontWeight: "bold", fontFamily: FF }, "对")));
+  } else if (id === "plane") {
+    if (st.n) { ph = Math.min(1, dt / 10); el.push(h("g", { key: "bp", transform: "translate(" + (78 - (1 - ph) * 150).toFixed(1) + " 62) rotate(-7)" }, h("rect", { x: -66, y: -44, width: 132, height: 88, rx: 8, fill: "#fffaf0" }), h("path", { d: "M-66 -26 V-36 q0 -8 8 -8 H58 q8 0 8 8 V-26 Z", fill: "#e0983c" }), h("text", { x: -57, y: -31, fontSize: 10, fill: "#fff", fontWeight: "bold", fontFamily: FF }, "✈ 登机牌"),
+      [["乘客", "CD 机"], ["座位", "小桌板"], ["行李", "CD，很多"]].map(function (r, i) { return h("g", { key: i }, h("text", { x: -57, y: -9 + i * 18, fontSize: 9, fill: "#a08a70", fontFamily: FF }, r[0]), h("text", { x: -32, y: -8.5 + i * 18, fontSize: 11.5, fill: "#33264a", fontWeight: "bold", fontFamily: FF }, r[1])); }),
+      h("path", { d: "M46 -26 V44", stroke: "#d8ccb8", strokeWidth: 1.4, strokeDasharray: "3 3" }))); }
+  } else if (id === "cover") {
+    // 一张手画的路线图：点一下，小飞机把线走一遍
+    el.push(h("rect", { key: "sea", x: 0, y: 0, width: W, height: 200, fill: "#24385e" }));
+    for (k = 0; k < 7; k++) el.push(h("path", { key: "wv" + k, d: "M" + (((T * 0.25 + k * 53) % 340) - 40).toFixed(1) + " " + (18 + k * 27) + " q6 -4 12 0 t12 0 t12 0", fill: "none", stroke: "rgba(255,255,255,0.13)", strokeWidth: 1.4 }));
+    el.push(h("path", { key: "hk", d: "M196 40 l18 -26 l16 16 l28 6 l18 14 l-20 18 l-24 4 l-18 14 l-14 -10 l-10 12 l12 12 l-12 6 l-10 -16 l8 -24 Z", fill: "#eef3fa", stroke: "#fff", strokeWidth: 2, strokeLinejoin: "round" }));
+    el.push(h("path", { key: "hs", d: "M190 114 l12 4 l-2 18 l-6 20 l-12 16 l-22 10 l-26 2 l-28 10 l-14 -4 l22 -14 l30 -8 l22 -14 l14 -18 Z", fill: "#cfe0c4", stroke: "#fff", strokeWidth: 2, strokeLinejoin: "round" }));
+    var RT = [[26, 150, "", 0], [186, 158, "东京", 1], [222, 46, "札幌", 1], [186, 92, "函馆", -1], [186, 158, "", 0], [26, 172, "", 0]];
+    var seg = RT.length - 1, pr = st.n ? Math.min(seg, dt / 9) : 0, si = Math.min(seg - 1, Math.floor(pr)), sf = pr - si, A = RT[si], B = RT[si + 1];
+    var mid = function (a, b) { return [(a[0] + b[0]) / 2 - (b[1] - a[1]) * 0.16, (a[1] + b[1]) / 2 + (b[0] - a[0]) * -0.16]; };
+    for (k = 0; k < seg; k++) { var m = mid(RT[k], RT[k + 1]); el.push(h("path", { key: "rt" + k, d: "M" + RT[k][0] + " " + RT[k][1] + " Q" + m[0].toFixed(1) + " " + m[1].toFixed(1) + " " + RT[k + 1][0] + " " + RT[k + 1][1], fill: "none", stroke: pr > k ? "#ffb347" : "rgba(255,255,255,0.35)", strokeWidth: pr > k ? 2.4 : 1.6, strokeDasharray: "5 5", strokeLinecap: "round" })); }
+    RT.forEach(function (p, i) { if (p[2]) { el.push(h("circle", { key: "pt" + i, cx: p[0], cy: p[1], r: 4.6, fill: "#e8703c", stroke: "#fff", strokeWidth: 1.8 })); el.push(pill("pn" + i, p[0] + p[3] * 27, p[1] + 1, p[2], 34, "#fff", "#24385e")); } });
+    var mm = mid(A, B), px = (1 - sf) * (1 - sf) * A[0] + 2 * sf * (1 - sf) * mm[0] + sf * sf * B[0], py = (1 - sf) * (1 - sf) * A[1] + 2 * sf * (1 - sf) * mm[1] + sf * sf * B[1];
+    el.push(h("text", { key: "pl", x: px.toFixed(1), y: (py + 6 + (st.n ? 0 : Math.sin(T * 0.12) * 2)).toFixed(1), fontSize: 19, textAnchor: "middle" }, st.n && si === 2 ? "🚄" : "✈️"));
+    el.push(h("text", { key: "tt", x: 24, y: 44, fontSize: 27, fill: "#ffe9c4", fontWeight: "bold", fontFamily: FF }, "腌入味儿了")); el.push(h("text", { key: "tt2", x: 25, y: 62, fontSize: 9.5, fill: "rgba(255,255,255,0.75)", fontWeight: "bold", letterSpacing: 1 }, "HOKKAIDO · TOKYO 2026"));
+    el.push(h("text", { key: "cy", x: 60, y: 112, fontSize: 30, textAnchor: "middle", transform: "rotate(" + (Math.sin(T * 0.08) * 6).toFixed(1) + " 60 104)" }, "🍛"));
+  } else if (id === "dog") {
+    if (st.n) { k = Math.min(1, dt / 6); el.push(h("g", { key: "sg", transform: "translate(226 " + (150 + (1 - k) * 60).toFixed(1) + ") rotate(-4)" }, h("rect", { x: -62, y: -20, width: 124, height: 42, rx: 6, fill: "#ffe08a", stroke: "#33264a", strokeWidth: 2.4 }), h("text", { x: 0, y: -3, fontSize: 13, textAnchor: "middle", fill: "#33264a", fontWeight: "bold", fontFamily: FF }, "🚧 上班中"), h("text", { x: 0, y: 13, fontSize: 9.5, textAnchor: "middle", fill: "#33264a", fontFamily: FF }, "请勿打扰"))); }
+    for (k = 0; k < 3; k++) { ph = (T * 0.03 + k * 0.33) % 1; el.push(h("path", { key: "sn" + k, d: "M" + (12 - ph * 8).toFixed(1) + " " + (50 + k * 6) + " q-3 -3 -6 0", fill: "none", stroke: "#fff", strokeWidth: 1.8, strokeLinecap: "round", opacity: (1 - ph).toFixed(2) })); }
+  } else if (id === "fuji1") {
+    if (st.n) el.push(h("path", { key: "vf", d: "M118 62 V42 H138 M196 42 H216 V62 M216 74 V94 H196 M138 94 H118 V74", fill: "none", stroke: "#ffe08a", strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round" }));
+    if (st.n && dt < 10) el.push(h("rect", { key: "fla", x: 0, y: 0, width: W, height: 200, fill: "#fff", opacity: (1 - dt / 10).toFixed(2) }));
+  } else if (id === "market") {
+    if (!st.n) el.push(h("circle", { key: "ck", cx: 98, cy: 119, r: 13 + Math.sin(T * 0.15) * 1.2, fill: "none", stroke: "#ffe08a", strokeWidth: 2.2 }));
+    for (k = 0; k < 16; k++) { ph = (T * 0.006 + k * 0.137) % 1; el.push(h("circle", { key: "sw" + k, cx: ((k * 71) % 300 + Math.sin(T * 0.05 + k) * 5).toFixed(1), cy: (ph * 210 - 5).toFixed(1), r: 1.2 + k % 3 * 0.5, fill: "#fff", opacity: 0.75 })); }
+  } else if (id === "spray" && st.n) {
+    x = st.pick === "B" ? 116 : 196;
+    for (k = 0; k < 14; k++) { ph = Math.min(1, dt / 18); el.push(h("circle", { key: "sp" + k, cx: (x + Math.cos(k * 0.45 + 3.6) * ph * (40 + k * 4)).toFixed(1), cy: (12 + Math.abs(Math.sin(k * 0.9)) * ph * 40).toFixed(1), r: 3 + ph * 7, fill: "#fff", opacity: (0.5 * (1 - ph)).toFixed(2) })); }
+    el.push(h("g", { key: "ok", transform: "translate(66 60) rotate(-9) scale(" + Math.max(1, 1.7 - dt * 0.1).toFixed(2) + ")" }, h("rect", { x: -48, y: -19, width: 96, height: 38, rx: 8, fill: "rgba(255,250,240,0.94)", stroke: "#c8382e", strokeWidth: 3.4 }), h("text", { x: 0, y: 8, fontSize: 21, textAnchor: "middle", fill: "#c8382e", fontWeight: "bold", fontFamily: FF }, "买到了！")));
+  } else if (id === "parfait") {
+    k = st.n || 0;
+    if (k === 0 || k === 2) {
+      el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#1d2748" })); el.push(h("rect", { key: "wl", x: 40, y: 22, width: 220, height: 146, rx: 6, fill: k ? "#6a4a3e" : "#54466e" })); el.push(h("rect", { key: "sn", x: 0, y: 166, width: W, height: 34, fill: "#e6edf7" }));
+      el.push(h("rect", { key: "dr", x: 122, y: 70, width: 56, height: 98, rx: 4, fill: "#ffe2a0" })); el.push(h("path", { key: "dr2", d: "M150 70 V168", stroke: "#a8703e", strokeWidth: 2 })); el.push(h("text", { key: "pf", x: 150, y: 58, fontSize: 24, textAnchor: "middle" }, "🍨"));
+      el.push(pill("sgn", 150, 32, k ? "到了" : "第一家", 56, "#fff", "#33264a"));
+      if (!k) el.push(h("g", { key: "wt", transform: "rotate(-5 150 118)" }, h("rect", { x: 78, y: 98, width: 144, height: 38, rx: 8, fill: "#c8382e" }), h("text", { x: 150, y: 123, fontSize: 18, textAnchor: "middle", fill: "#fff", fontWeight: "bold", fontFamily: FF }, "要等 40 分钟")));
+      else { for (var q = 0; q < 12; q++) { x = 16 + q * 15.4; y = 178 + Math.sin(T * 0.1 + q) * 1; el.push(h("g", { key: "q" + q, transform: "translate(" + x + " " + y.toFixed(1) + ")" }, h("path", { d: "M-7 8 q0 -17 7 -17 q7 0 7 17 Z", fill: ["#5a7ab8", "#b86a5a", "#5a9a7a", "#8a6ab0", "#c9964a"][q % 5] }), h("circle", { cx: 0, cy: -13, r: 6.4, fill: ["#2b2228", "#5a4032", "#8a8490"][q % 3] }))); }
+        el.push(kids(212, 196)); el.push(pill("ql", 150, 122, "前面还有 12 个人", 112, "#c8382e", "#fff")); }
+      for (k = 0; k < 14; k++) { ph = (T * 0.008 + k * 0.171) % 1; el.push(h("circle", { key: "sw" + k, cx: ((k * 83) % 300 + Math.sin(T * 0.05 + k) * 5).toFixed(1), cy: (ph * 190).toFixed(1), r: 1.3 + k % 3 * 0.6, fill: "#fff", opacity: 0.85 })); }
+    } else el.push(pill("say", k === 1 ? 62 : 252, 172, k === 1 ? "在这吗" : "坐下了", 58, "#ffe08a", "#33264a"));
+  } else if (id === "cds") { // 只画没有封面的盒子，买了哪几张、多少张熊猫鱼没说
+    el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#2f2a55" })); el.push(h("circle", { key: "gl", cx: 84, cy: 96, r: 82, fill: "#3f3870" })); el.push(h("rect", { key: "tb", x: 0, y: 164, width: W, height: 36, fill: "#8a5a3c" })); el.push(h("rect", { key: "tb2", x: 0, y: 164, width: W, height: 4, fill: "#a8714c" }));
+    el.push(h("g", { key: "pl", transform: "translate(84 128)" }, h("path", { d: "M-46 -34 L-38 -92 H38 L46 -34 Z", fill: "rgba(190,205,235,0.22)", stroke: "rgba(255,255,255,0.35)", strokeWidth: 1.4 }), h("rect", { x: -56, y: -34, width: 112, height: 62, rx: 9, fill: "#f4c51c" }), h("rect", { x: -56, y: 22, width: 112, height: 14, rx: 5, fill: "#c8382e" }), h("ellipse", { cx: -8, cy: -4, rx: 40, ry: 25, fill: "#1c1a26" }), h("ellipse", { cx: -8, cy: -4, rx: 35, ry: 21, fill: "#cfd6e6" }), h("g", { transform: "translate(-8 -4) scale(1 0.6) rotate(" + (T * 9) % 360 + ")" }, h("path", { d: "M0 0 L34 -8 A35 35 0 0 1 34 8 Z", fill: "#f7c9e0" }), h("path", { d: "M0 0 L-34 -8 A35 35 0 0 0 -34 8 Z", fill: "#bfe6f2" }), h("circle", { r: 9, fill: "#1c1a26" }), h("circle", { r: 3.5, fill: "#cfd6e6" })), h("circle", { cx: 44, cy: -20, r: 4, fill: "#2f2b30" }), h("circle", { cx: 44, cy: -6, r: 4, fill: "#2f2b30" })));
+    [["♪", 0], ["♫", 0.45]].forEach(function (p, i) { ph = (T * 0.011 + p[1]) % 1; el.push(h("text", { key: "nt" + i, x: (108 + i * 22 + Math.sin(T * 0.08 + i) * 6).toFixed(1), y: (76 - ph * 60).toFixed(1), fontSize: 17, fill: "#ffe08a", opacity: Math.sin(ph * 3.14).toFixed(2) }, p[0])); });
+    k = 1 + (st.n || 0) * 3; var CC = ["#e8703c", "#5aa7c8", "#f3ead8", "#7a5ab8", "#d8485a", "#7bb07a"];
+    for (x = 0; x < k; x++) { ph = x >= k - 3 && st.n ? Math.max(0, Math.min(1, (dt - (x - k + 3) * 3) / 5)) : 1; if (ph <= 0) continue; y = 157 - x * 11.4 - (1 - ph) * 46; el.push(h("g", { key: "cd" + x, transform: "translate(" + (222 + ((x * 37) % 13 - 6) + Math.sin(T * 0.1) * x * 0.16).toFixed(1) + " " + y.toFixed(1) + ") rotate(" + ((x * 23) % 5 - 2) * 0.7 + ")", opacity: ph }, h("rect", { x: -44, y: -4.4, width: 88, height: 10.4, rx: 1.6, fill: CC[x % 6], stroke: "rgba(20,16,40,0.45)", strokeWidth: 1 }), h("rect", { x: -44, y: -4.4, width: 8, height: 10.4, fill: "rgba(255,255,255,0.4)" }), h("rect", { x: -28, y: -0.6, width: 34 + (x * 7) % 18, height: 2.6, rx: 1.3, fill: "rgba(20,16,40,0.4)" }))); }
+  } else if (id === "duck") {
+    for (k = 0; k < (st.n || 0); k++) { ph = k === st.n - 1 ? Math.min(1, dt / 6) : 1; x = 36 + k * 57; el.push(h("g", { key: "dk" + k, transform: "translate(" + x + " " + (178 - Math.sin(ph * 3.14) * 16).toFixed(1) + ") scale(" + (0.4 + 0.6 * ph).toFixed(2) + ")" }, h("ellipse", { cx: 0, cy: 14, rx: 21, ry: 4, fill: "rgba(0,0,0,0.25)" }), h("path", { d: "M-20 2 q-3 13 10 13 h14 q15 0 14 -14 q-6 5 -14 4 q4 -18 -11 -18 q-13 1 -11 14 Z", fill: "#fbfdff", stroke: "#c3d0e2", strokeWidth: 1.4 }), h("circle", { cx: -7, cy: -7, r: 1.6, fill: "#33264a" }), h("path", { d: "M-15 -4 l-7 2 l7 3 Z", fill: "#f2a23a" }))); }
+  } else if (id === "bento" || id === "curry1" || id === "curry2") {
+    x = { bento: [165, 128], curry1: [66, 90], curry2: [120, 100] }[id];
+    [[-22, 0], [4, -6], [26, 2]].forEach(function (p, i) { ph = (T * 0.012 + i * 0.33) % 1; y = x[1] + p[1] - 24 - ph * 36; el.push(h("path", { key: "stm" + i, d: "M" + (x[0] + p[0] + Math.sin(T * 0.05 + i) * 3).toFixed(1) + " " + y.toFixed(1) + " q-7 -9 0 -17 q7 -8 0 -16", fill: "none", stroke: "#fff", strokeWidth: 3.2, strokeLinecap: "round", opacity: (0.5 * Math.sin(ph * 3.14)).toFixed(2) })); });
+    if (st.n) { ph = Math.min(1, dt / 8); el.push(h("g", { key: "yum", transform: "translate(238 " + (52 - ph * 8).toFixed(1) + ") rotate(8) scale(" + Math.max(1, 1.7 - dt * 0.09).toFixed(2) + ")" }, h("rect", { x: -46, y: -19, width: 92, height: 38, rx: 19, fill: "#e8703c", stroke: "#fff", strokeWidth: 2.6 }), h("text", { x: 0, y: 7, fontSize: 18, textAnchor: "middle", fill: "#fff", fontWeight: "bold", fontFamily: FF }, "入味 +1"))); }
+  } else if (id === "train") {
+    k = st.n || 0;
+    if (k < 3) {
+      el.push(h("rect", { key: "dim", x: 0, y: 0, width: W, height: 200, fill: "rgba(12,16,34,0.42)" })); el.push(h("rect", { key: "bd", x: 34, y: 22, width: 232, height: 92, rx: 6, fill: "#0e1222", stroke: "#5a6480", strokeWidth: 3 }));
+      [["快速", "机场", "#ff8a5a"], ["特急", "带广", "#ffd84a"], ["普通", "苫小牧", "#9be07a"]].forEach(function (r, i) { y = 44 + i * 19; el.push(h("text", { key: "r" + i, x: 50, y: y, fontSize: 11.5, fill: r[2], fontWeight: "bold" }, r[0])); el.push(h("text", { key: "ra" + i, x: 96, y: y, fontSize: 11.5, fill: "#ffb84a", fontWeight: "bold" }, r[1])); el.push(h("text", { key: "rb" + i, x: 176, y: y, fontSize: 10.5, fill: (T + i * 9) % 26 < 17 ? "#ff5a4a" : "#5a2a2a", fontWeight: "bold" }, i === 1 ? "还没走" : "晚点")); });
+      el.push(h("text", { key: "r3", x: 50, y: 102, fontSize: 11.5, fill: "#6a7492", fontWeight: "bold" }, "北斗 6 号　函馆　？")); 
+      if (k) el.push(h("g", { key: "no", transform: "translate(" + (k === 1 ? 118 : 188) + " " + (150 - Math.max(0, 7 - dt) * 3) + ") rotate(" + (k === 1 ? -6 : 5) + ")" }, h("rect", { x: -62, y: -20, width: 124, height: 38, rx: 9, fill: "#c8382e" }), h("text", { x: 0, y: 6, fontSize: 19, textAnchor: "middle", fill: "#fff", fontWeight: "bold", fontFamily: FF }, k === 1 ? "还没出现" : "还是没出现")));
+      for (k = 0; k < 26; k++) { ph = (T * 0.014 + k * 0.137) % 1; el.push(h("circle", { key: "sw" + k, cx: (((k * 71) % 330) - ph * 60).toFixed(1), cy: (ph * 210 - 5).toFixed(1), r: 1.3 + k % 3 * 0.7, fill: "#fff", opacity: 0.8 })); }
+    } else el.push(h("rect", { key: "rg", x: 38, y: 88, width: 140, height: 40, rx: 8, fill: "none", stroke: "#ffe08a", strokeWidth: 3, opacity: (0.6 + 0.4 * Math.sin(T * 0.25)).toFixed(2) }));
+  } else if (id === "toma") {
+    el.push(h("text", { key: "kj0", x: 150, y: 112, fontSize: 54, textAnchor: "middle", fill: "none", stroke: "#1d3a6a", strokeWidth: 7, strokeLinejoin: "round", fontWeight: "bold", fontFamily: FF }, "苫小牧")); el.push(h("text", { key: "kj", x: 150, y: 112, fontSize: 54, textAnchor: "middle", fill: "#fff", fontWeight: "bold", fontFamily: FF }, "苫小牧"));
+    if (st.n) { for (k = 0; k < 10; k++) el.push(h("path", { key: "sr" + k, d: "M" + (262 + Math.cos(k * 0.628 + T * 0.02) * 20).toFixed(1) + " " + (32 + Math.sin(k * 0.628 + T * 0.02) * 20).toFixed(1) + " L" + (262 + Math.cos(k * 0.628 + T * 0.02) * 27).toFixed(1) + " " + (32 + Math.sin(k * 0.628 + T * 0.02) * 27).toFixed(1), stroke: "#ffe08a", strokeWidth: 3, strokeLinecap: "round" })); el.push(h("circle", { key: "sun", cx: 262, cy: 32, r: 14, fill: "#ffd84a" })); el.push(pill("rd", 150, 142, "とまこまい", 74, "#ffe08a", "#33264a")); }
+  } else if (id === "tv") {
+    // 酒店的外墙，每个窗户一台电视。点一下，投到别人家
+    k = st.n || 0;
+    el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#141a34" })); el.push(h("rect", { key: "ht", x: 96, y: 10, width: 190, height: 190, rx: 4, fill: "#39405e" }));
+    for (var w = 0; w < 12; w++) {
+      x = 106 + (w % 4) * 45; y = 20 + Math.floor(w / 4) * 58; var hit = (k >= 1 && w === 2) || (k >= 2 && w === 9), ours = w === 4;
+      el.push(h("rect", { key: "w" + w, x: x, y: y, width: 38, height: 44, rx: 2, fill: hit ? "#ffe2a0" : ours ? "#ffd27a" : "#232942" })); el.push(h("rect", { key: "v" + w, x: x + 7, y: y + 6, width: 24, height: 15, rx: 1.5, fill: hit || (ours && k >= 3) ? "#4a9ae0" : "#0c1020", stroke: "#5a6480", strokeWidth: 1 }));
+      if (hit) { el.push(h("text", { key: "p" + w, x: x + 19, y: y + 39, fontSize: 15, textAnchor: "middle" }, w === 2 ? "😳" : "😮")); el.push(h("text", { key: "vq" + w, x: x + 19, y: y + 18, fontSize: 11, textAnchor: "middle", fill: "#fff", fontWeight: "bold" }, "?")); }
+      if (ours) { el.push(h("text", { key: "us", x: x + 19, y: y + 39, fontSize: 14, textAnchor: "middle" }, k >= 3 ? "😆" : "🤔")); }
+    }
+    el.push(h("rect", { key: "ph0", x: 14, y: 34, width: 70, height: 132, rx: 10, fill: "#f4f1f8", stroke: "#0c1020", strokeWidth: 3 })); el.push(h("text", { key: "ph1", x: 49, y: 50, fontSize: 8.5, textAnchor: "middle", fill: "#33264a", fontWeight: "bold" }, "投屏"));
+    ["43FX600", "43MX800", "43FX600", "43GX500", "43FX600", "43MX800", "43FX600"].forEach(function (n, i) { el.push(h("rect", { key: "li" + i, x: 20, y: 56 + i * 14.6, width: 58, height: 12, rx: 3, fill: (k === 1 && i === 0) || (k === 2 && i === 2) ? "#ffd08c" : "#e2dcec" })); el.push(h("text", { key: "lt" + i, x: 25, y: 65 + i * 14.6, fontSize: 7.4, fill: "#4a4458" }, "📺 " + n)); });
+    if (k && k < 3) el.push(h("g", { key: "bub", transform: "translate(66 184)" }, h("rect", { x: -56, y: -11, width: 112, height: 22, rx: 11, fill: "#fff" }), h("text", { x: 0, y: 4, fontSize: 11, textAnchor: "middle", fill: "#33264a", fontWeight: "bold", fontFamily: FF }, k === 1 ? "我投的谁家了？" : "这又是谁家了？")));
+    if (k >= 3) el.push(pill("ha", 49, 184, "哈哈", 46, "#ffe08a", "#33264a"));
+  } else if (id === "onsen") { // 画的，房间长什么样熊猫鱼没说，所以没画窗外，也没写酒店名
+    k = st.n || 0; ph = k ? (k === 1 ? Math.min(1, dt / 9) : 1) : 0;
+    el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#6a4634" })); for (x = 0; x < 8; x++) el.push(h("path", { key: "wd" + x, d: "M" + (x * 40 + 18) + " 0 V128", stroke: "rgba(40,20,14,0.35)", strokeWidth: 1.6 }));
+    el.push(h("circle", { key: "lg", cx: 46, cy: 42, r: 46, fill: "rgba(255,214,140,0.16)" })); el.push(h("circle", { key: "lg2", cx: 46, cy: 42, r: 28, fill: "rgba(255,214,140,0.22)" })); el.push(h("rect", { key: "lp", x: 33, y: 22, width: 26, height: 38, rx: 5, fill: "#ffe2a6", stroke: "#3c261c", strokeWidth: 2.4 })); el.push(h("path", { key: "lp2", d: "M46 22 v38 M33 41 h26", stroke: "#3c261c", strokeWidth: 1.4 }));
+    el.push(h("path", { key: "rm", d: "M14 116 H286 V134 H14 Z", fill: "#b98350" })); el.push(h("path", { key: "wb", d: "M24 122 H276 V150 H24 Z", fill: "#7cc0c4" }));
+    if (k) el.push(h("g", { key: "ka", transform: "translate(0 " + ((1 - ph) * 62).toFixed(1) + ")" }, face(112, 112, "red", 0), face(188, 110, "long", 0)));
+    el.push(h("path", { key: "sf", d: "M24 127 Q" + (86 + Math.sin(T * 0.08) * 5).toFixed(1) + " 121 150 127 T276 127 V200 H24 Z", fill: "#8fd0d2" }));
+    if (k) [[112, 0], [188, 0.5]].forEach(function (p, i) { y = (T * 0.012 + p[1]) % 1; el.push(h("ellipse", { key: "rp" + i, cx: p[0], cy: 131, rx: (18 + y * 22).toFixed(1), ry: (3 + y * 5).toFixed(1), fill: "none", stroke: "#fff", strokeWidth: 1.5, opacity: (0.7 * (1 - y)).toFixed(2) })); });
+    [[52, 142], [150, 146], [236, 140]].forEach(function (p, i) { el.push(h("path", { key: "wv" + i, d: "M" + (p[0] - 14 + Math.sin(T * 0.06 + i * 2) * 4).toFixed(1) + " " + p[1] + " q7 -4 14 0 t14 0", fill: "none", stroke: "rgba(255,255,255,0.65)", strokeWidth: 1.8, strokeLinecap: "round" })); });
+    el.push(h("rect", { key: "tb", x: 10, y: 152, width: 280, height: 48, fill: "#c9925c" })); el.push(h("rect", { key: "tb1", x: 6, y: 149, width: 288, height: 9, rx: 3, fill: "#dcab74" })); for (x = 0; x < 7; x++) el.push(h("path", { key: "tl" + x, d: "M" + (50 + x * 34) + " 159 V200", stroke: "rgba(90,50,24,0.4)", strokeWidth: 1.6 }));
+    if (!k) [[108, "#c8382e"], [168, "#5aa7c8"]].forEach(function (p, i) { el.push(h("g", { key: "tw" + i, transform: "translate(" + p[0] + " 149)" }, h("rect", { x: 0, y: -7, width: 30, height: 7.5, rx: 3.7, fill: "#e6ecf4" }), h("rect", { x: 1, y: -13.5, width: 28, height: 7.5, rx: 3.7, fill: "#fff" }), h("path", { d: "M8 -13.5 v7", stroke: p[1], strokeWidth: 2 }))); });
+    for (x = 0; x < 5 + k * 2; x++) { y = (T * 0.008 + x * 0.237) % 1; el.push(h("path", { key: "stm" + x, d: "M" + (34 + (x * 83) % 236 + Math.sin(T * 0.05 + x) * 5).toFixed(1) + " " + (122 - y * 78).toFixed(1) + " q-9 -11 0 -21 q9 -10 0 -20", fill: "none", stroke: "#fff", strokeWidth: 4.5, strokeLinecap: "round", opacity: ((0.3 + k * 0.05) * Math.sin(y * 3.14)).toFixed(2) })); }
+  } else if (id === "slope") {
+    ph = st.n ? Math.min(1, dt / 30) : 0;
+    // 两个人都是白羽绒服、白帽子，帽子底下露一点头发
+    [[118, "nana"], [160, "fish"]].forEach(function (p, i) { el.push(h("g", { key: "hd" + i, transform: "translate(" + p[0] + " " + (190 + Math.sin(T * 0.09 + i * 2)).toFixed(1) + ") scale(1.35)" }, h("ellipse", { cx: 0, cy: 1, rx: 15, ry: 2.6, fill: "rgba(0,0,0,0.3)" }), nanaFigSvg(h, "fig", nanaFigBack(p[1], { coat: "parka" })), h("path", { d: "M-13.6 -31 Q-15.4 -51 0 -51.6 Q15.4 -51 13.6 -31 Q0 -26.6 -13.6 -31 Z", fill: "#eef0f5", stroke: "#b4bac8", strokeWidth: 0.9 }), h("path", { d: "M0 -50 V-30", stroke: "#cfd5e0", strokeWidth: 0.9 }), ph ? h("path", { d: "M-10 -47 q10 " + (-8 - ph * 5).toFixed(1) + " 20 0 q-10 " + (2 + ph * 2).toFixed(1) + " -20 0 Z", fill: "#fff", stroke: "#c9d4e4", strokeWidth: 0.6 }) : null)); });
+    for (k = 0; k < (st.n ? 44 : 14); k++) { x = (T * (0.008 + (k % 4) * 0.002) + k * 0.137) % 1; el.push(h("circle", { key: "sw" + k, cx: ((k * 71) % 300 + Math.sin(T * 0.05 + k) * 7).toFixed(1), cy: (x * 210 - 5).toFixed(1), r: 1.4 + k % 4 * 0.6, fill: "#fff", opacity: 0.9 })); }
+  } else if (id === "star") {
+    // 真的那颗里嵌着陌生人的照片，这里只画星星
+    k = st.n || 0;
+    el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#dfe8f4" })); for (var s2 = 0; s2 < 18; s2++) el.push(h("ellipse", { key: "lm" + s2, cx: (s2 * 53) % 310, cy: 20 + (s2 * 37) % 180, rx: 26 + (s2 * 7) % 22, ry: 9 + (s2 * 5) % 8, fill: s2 % 2 ? "#ecf2fa" : "#d2deee" }));
+    el.push(h("ellipse", { key: "pl", cx: 150, cy: 108, rx: 92, ry: 74, fill: "#f8fbff", stroke: "#c6d4e8", strokeWidth: 2 }));
+    el.push(h("g", { key: "st", transform: "translate(150 106) rotate(" + (k >= 3 ? Math.sin(T * 0.08) * 6 : -8).toFixed(1) + ") scale(" + (k >= 3 ? 1.12 : 1) + ")" }, h("path", { d: "M0 -46 L13 -16 L46 -13 L21 9 L29 42 L0 24 L-29 42 L-21 9 L-46 -13 L-13 -16 Z", fill: "#7fb8e8", stroke: "#4a8cc8", strokeWidth: 2.4, strokeLinejoin: "round" }), h("path", { d: "M0 -30 L8 -11 L28 -9 L13 5 L17 24 L0 14 Z", fill: "rgba(255,255,255,0.35)" }), [[-20, -6], [18, 0], [-12, 24], [4, -26], [14, 22]].map(function (p, i) { return h("circle", { key: i, cx: p[0], cy: p[1], r: 2, fill: "#fff", opacity: (0.5 + 0.5 * Math.sin(T * 0.15 + i * 2)).toFixed(2) }); })));
+    [[-34, -26, 46, 1], [36, -24, 44, 1], [0, 34, 54, 2], [-40, 22, 36, 2], [42, 26, 36, 3], [-6, -4, 40, 3]].forEach(function (p, i) { if (k >= p[3]) { ph = k === p[3] ? Math.min(1, dt / 9) : 1; } else ph = 0; if (ph < 1) el.push(h("ellipse", { key: "sn" + i, cx: (150 + p[0] * (1 + ph * 2.6)).toFixed(1), cy: (106 + p[1] * (1 + ph * 2.6)).toFixed(1), rx: p[2] * 0.82, ry: p[2] * 0.6, fill: "#fbfdff", stroke: "#d2deee", strokeWidth: 1.4, opacity: (1 - ph).toFixed(2) })); });
+    if (k < 3) el.push(h("text", { key: "gl", x: 128 + k * 16, y: 86, fontSize: 15, opacity: (0.4 + 0.6 * Math.abs(Math.sin(T * 0.12))).toFixed(2) }, "✨")); else for (k = 0; k < 6; k++) el.push(h("text", { key: "gs" + k, x: (150 + Math.cos(k * 1.05 + T * 0.02) * 74).toFixed(1), y: (110 + Math.sin(k * 1.05 + T * 0.02) * 62).toFixed(1), fontSize: 13, textAnchor: "middle", opacity: (0.4 + 0.6 * Math.abs(Math.sin(T * 0.1 + k))).toFixed(2) }, "✨"));
+  } else if (id === "goryo") {
+    if (st.n) { ph = Math.min(1, dt / 20); el.push(h("rect", { key: "pk", x: 0, y: 0, width: W, height: 200, fill: "#ff9ab8", opacity: (ph * 0.3).toFixed(2) }));
+      for (k = 0; k < 46; k++) { x = (k * 67 + 11) % 300; y = 34 + (k * 41) % 130; if (Math.abs(x - 210) < 44 && y > 96) continue; el.push(h("circle", { key: "bl" + k, cx: x, cy: y, r: (3 + (k * 5) % 7) * ph, fill: ["#ffc3d6", "#ffd9e6", "#ffaecb"][k % 3], opacity: 0.85 })); }
+      for (k = 0; k < 22; k++) { ph = (T * 0.009 + k * 0.149) % 1; el.push(h("ellipse", { key: "pt" + k, cx: ((k * 59) % 320 - ph * 40).toFixed(1), cy: (ph * 214 - 6).toFixed(1), rx: 3.4, ry: 2, fill: "#ffe4ee", transform: "rotate(" + ((T * 5 + k * 40) % 360) + " " + ((k * 59) % 320 - ph * 40).toFixed(1) + " " + (ph * 214 - 6).toFixed(1) + ")" })); } }
+  } else if (id === "snack") {
+    k = Math.min(2, st.n || 0); el.push(h("g", { key: "bub", transform: "translate(" + [54, 246, 246][k] + " 34) rotate(" + [-4, 4, -3][k] + ")" }, h("rect", { x: -48, y: -14, width: 96, height: 27, rx: 13.5, fill: "#fff" }), h("text", { x: 0, y: 4.6, fontSize: 13, textAnchor: "middle", fill: "#33264a", fontWeight: "bold", fontFamily: FF }, ["这是什么零食", "这是什么", "这个呢"][k])));
+    el.push(pill("cnt", 266, 184, (k + 1) + " / 3", 42, "#ffe08a", "#33264a"));
+  } else if (id === "nocurry") {
+    ph = st.n ? Math.min(1, dt / 14) : 0;
+    el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#f6d9a8" })); el.push(h("rect", { key: "tb", x: 0, y: 134, width: W, height: 66, fill: "#a8703e" })); el.push(h("rect", { key: "tb2", x: 0, y: 134, width: W, height: 4, fill: "#c98f58" }));
+    el.push(h("g", { key: "nt", transform: "rotate(-3 72 60)" }, h("rect", { x: 22, y: 20, width: 102, height: 84, rx: 4, fill: "#fffaf0" }), h("text", { x: 32, y: 38, fontSize: 10.5, fill: "#a08a70", fontWeight: "bold", fontFamily: FF }, "12/28 晚饭"), h("text", { x: 32, y: 66, fontSize: 20, fill: "#33264a", fontWeight: "bold", fontFamily: FF }, "汤咖喱"), st.n ? h("path", { d: "M28 60 L" + (28 + 72 * ph).toFixed(1) + " " + (60 - 3 * ph).toFixed(1), stroke: "#c8382e", strokeWidth: 3.6, strokeLinecap: "round" }) : null, st.n && dt > 14 ? h("text", { x: 32, y: 91, fontSize: 13, fill: "#c8382e", fontWeight: "bold", fontFamily: FF }, "有别的吗") : null));
+    x = 196 + ph * 150; el.push(h("g", { key: "bw", transform: "translate(" + x.toFixed(1) + " 140) rotate(" + (ph * 12).toFixed(1) + ")" }, h("ellipse", { cx: 0, cy: 28, rx: 52, ry: 6, fill: "rgba(0,0,0,0.2)" }), h("path", { d: "M-56 -6 q4 36 36 36 h40 q32 0 36 -36 Z", fill: "#2f2b30" }), h("ellipse", { cx: 0, cy: -6, rx: 56, ry: 15, fill: "#4a434a" }), h("ellipse", { cx: 0, cy: -6, rx: 49, ry: 12, fill: "#d9772c" }), h("circle", { cx: -20, cy: -12, r: 11, fill: "#f0d8a8", stroke: "#b8864a", strokeWidth: 1.6 }), [[-24, -15], [-16, -15], [-20, -8], [-25, -9], [-15, -9]].map(function (p, i) { return h("circle", { key: i, cx: p[0], cy: p[1], r: 1.7, fill: "#a8703e" }); }), h("path", { d: "M4 -10 l22 -14 M10 -8 l22 -12", stroke: "#6aa84a", strokeWidth: 5, strokeLinecap: "round" }), h("ellipse", { cx: 34, cy: -4, rx: 7, ry: 5, fill: "#fffaf0" })));
+    if (ph < 1) for (k = 0; k < 3; k++) { y = (T * 0.012 + k * 0.33) % 1; el.push(h("path", { key: "stm" + k, d: "M" + (x - 20 + k * 20 + Math.sin(T * 0.05 + k) * 3).toFixed(1) + " " + (112 - y * 34).toFixed(1) + " q-6 -8 0 -15 q6 -7 0 -14", fill: "none", stroke: "#fff", strokeWidth: 3, strokeLinecap: "round", opacity: (0.7 * Math.sin(y * 3.14)).toFixed(2) })); }
+  } else if (id === "meal2") {
+    if (st.n) { ph = Math.min(1, dt / 9); el.push(h("g", { key: "in", transform: "translate(" + (-150 + ph * 162).toFixed(1) + " 10) rotate(-4 66 50)" }, h("rect", { x: 0, y: 0, width: 136, height: 104, rx: 3, fill: "#fffaf0" }), h("image", { href: "ld/trip/meal1.jpg", x: 5, y: 5, width: 126, height: 84, preserveAspectRatio: "xMidYMid slice" }), h("text", { x: 68, y: 99.5, fontSize: 9, textAnchor: "middle", fill: "#4a3a2a", fontWeight: "bold", fontFamily: FF }, "23 号，去"))); el.push(pill("bk", 258, 184, "30 号，回", 62, "#fffaf0", "#4a3a2a")); }
+  } else if (id === "end") {
+    // 两个人泡在一碗汤咖喱里
+    ph = st.n ? Math.min(1, dt / 14) : 0;
+    el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#3a2230" })); el.push(h("circle", { key: "bg2", cx: 150, cy: 92, r: 104, fill: "#5a3038" }));
+    for (k = 0; k < 5; k++) { y = (T * 0.009 + k * 0.2) % 1; el.push(h("path", { key: "stm" + k, d: "M" + (54 + k * 48 + Math.sin(T * 0.05 + k) * 4).toFixed(1) + " " + (100 - y * 70).toFixed(1) + " q-9 -11 0 -21 q9 -10 0 -20", fill: "none", stroke: "#fff", strokeWidth: 4, strokeLinecap: "round", opacity: (0.4 * Math.sin(y * 3.14)).toFixed(2) })); }
+    el.push(h("ellipse", { key: "rm", cx: 150, cy: 124, rx: 134, ry: 34, fill: "#4a434a" })); el.push(h("ellipse", { key: "sp", cx: 150, cy: 125, rx: 122, ry: 28, fill: "#d9772c" }));
+    el.push(h("g", { key: "ka", transform: "translate(0 " + (st.n ? ph * 34 - 10 : -10).toFixed(1) + ")" }, face(113, 78, "red", 0), face(187, 78, "long", 0)));
+    // 汤面盖住身子
+    el.push(h("path", { key: "sf", d: "M28 126 Q" + (90 + Math.sin(T * 0.08) * 4).toFixed(1) + " 118 150 126 T272 126 Q262 160 150 161 Q38 160 28 126 Z", fill: "#e2873a" }));
+    [[52, 128, 13], [246, 130, 12]].forEach(function (p, i) { y = p[1] + Math.sin(T * 0.09 + i * 2) * 1.6; el.push(h("g", { key: "lt" + i, transform: "translate(" + p[0] + " " + y.toFixed(1) + ")" }, h("ellipse", { rx: p[2], ry: p[2] * 0.72, fill: "#f0d8a8", stroke: "#b8864a", strokeWidth: 1.6 }), [0, 1, 2, 3, 4].map(function (j) { return h("ellipse", { key: j, cx: Math.cos(j * 1.256) * p[2] * 0.55, cy: Math.sin(j * 1.256) * p[2] * 0.38, rx: 2, ry: 1.5, fill: "#a8703e" }); }))); });
+    [[84, 138, "#6aa84a"], [150, 143, "#e0503c"], [212, 139, "#6aa84a"]].forEach(function (p, i) { y = p[1] + Math.sin(T * 0.1 + i) * 1.4; el.push(h("path", { key: "vg" + i, d: "M" + (p[0] - 11) + " " + (y + 3).toFixed(1) + " L" + (p[0] + 11) + " " + (y - 3).toFixed(1), stroke: p[2], strokeWidth: 7, strokeLinecap: "round" })); });
+    el.push(h("path", { key: "bw", d: "M16 126 Q28 154 150 155 Q272 154 284 126 Q280 192 206 196 H94 Q20 192 16 126 Z", fill: "#2f2b30" })); el.push(h("path", { key: "bw2", d: "M36 160 Q60 184 100 188", fill: "none", stroke: "rgba(255,255,255,0.16)", strokeWidth: 4, strokeLinecap: "round" }));
+    if (st.n && dt > 14) el.push(h("g", { key: "rw", transform: "translate(248 40) rotate(11) scale(" + Math.max(1, 1.9 - (dt - 14) * 0.1).toFixed(2) + ")" }, h("circle", { r: 31, fill: "rgba(255,250,240,0.94)", stroke: "#c8382e", strokeWidth: 4 }), h("text", { x: 0, y: -1, fontSize: 21, textAnchor: "middle", fill: "#c8382e", fontWeight: "bold", fontFamily: FF }, "入味"), h("text", { x: 0, y: 16, fontSize: 10.5, textAnchor: "middle", fill: "#c8382e", fontWeight: "bold", fontFamily: FF }, "100%")));
+  } else if (id === "us") {
+    // 照着那张合影画的：玻璃后面是傍晚的东京，左边比耶，右边举着手机
+    el.push(h("defs", { key: "df" }, h("linearGradient", { id: "trS", x1: 0, y1: 0, x2: 0, y2: 1 }, h("stop", { offset: "0", stopColor: "#a9c4ea" }), h("stop", { offset: "0.55", stopColor: "#fbdcb0" }), h("stop", { offset: "1", stopColor: "#f9b777" }))));
+    el.push(h("rect", { key: "sky", x: 0, y: 0, width: W, height: 112, fill: "url(#trS)" }));
+    el.push(h("circle", { key: "sn2", cx: 246, cy: 78, r: 24 + Math.sin(T * 0.06) * 2, fill: "#fff1bd", opacity: 0.4 })); el.push(h("circle", { key: "sn", cx: 246, cy: 78, r: 13, fill: "#fff6d8" }));
+    el.push(h("path", { key: "cl", d: "M206 92 q10 -7 22 -3 q12 -8 26 0 q14 -4 26 3 q-36 6 -74 0 Z", fill: "#d99a72", stroke: "#ffe08a", strokeWidth: 1 }));
+    el.push(h("rect", { key: "city", x: 0, y: 108, width: W, height: 62, fill: "#c98f6e" }));
+    for (k = 0; k < 54; k++) { x = (k * 37) % 300; y = 108 + Math.floor(k / 18) * 18; ph = 8 + (k * 13) % (15 + Math.floor(k / 18) * 7); el.push(h("rect", { key: "b" + k, x: x, y: y + 18 - ph, width: 9 + (k * 5) % 10, height: ph + 2, fill: ["#e7b98e", "#b87c66", "#d8a27e", "#a06a62"][(k + Math.floor(k / 18)) % 4] })); if (k % 3 === 0) el.push(h("rect", { key: "bg" + k, x: x + 2, y: y + 20 - ph, width: 3, height: 3, fill: "#fff0c0", opacity: (0.45 + 0.5 * Math.abs(Math.sin(T * 0.06 + k))).toFixed(2) })); }
+    [58, 232].forEach(function (gx) { el.push(h("rect", { key: "gl" + gx, x: gx, y: 0, width: 2, height: 172, fill: "rgba(70,60,80,0.55)" })); });
+    el.push(h("rect", { key: "top", x: 0, y: 0, width: W, height: 7, fill: "#4a4458" })); el.push(h("rect", { key: "fl", x: 0, y: 168, width: W, height: 32, fill: "#6a4a3e" })); el.push(h("path", { key: "fl2", d: "M0 180 H300 M0 191 H300", stroke: "rgba(0,0,0,0.18)", strokeWidth: 1 }));
+    el.push(h("ellipse", { key: "sh1", cx: 104, cy: 178, rx: 20, ry: 3.4, fill: "rgba(0,0,0,0.28)" })); el.push(h("ellipse", { key: "sh2", cx: 180, cy: 178, rx: 20, ry: 3.4, fill: "rgba(0,0,0,0.28)" })); el.push(face(104, 113, "red", 0)); el.push(face(180, 113, "long", 0));
+    if (st.n && dt < 12) el.push(h("rect", { key: "fla", x: 0, y: 0, width: W, height: 200, fill: "#fff", opacity: (1 - dt / 12).toFixed(2) }));
+    if (st.n) el.push(h("path", { key: "vf", d: "M14 34 V16 H32 M268 16 H286 V34 M286 166 V184 H268 M32 184 H14 V166", fill: "none", stroke: "#fff", strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round" }));
+  } else if (id === "monja") {
+    // 铁板边上的两个人：一个戴帽子，一个嘟着嘴
+    el.push(h("rect", { key: "wl", x: 0, y: 0, width: W, height: 200, fill: "#5e3426" })); 
+    [[14, 12, 120, 62], [166, 12, 120, 62]].forEach(function (f, i) { el.push(h("rect", { key: "fr" + i, x: f[0], y: f[1], width: f[2], height: f[3], rx: 2, fill: "#8a3e26", stroke: "#c98a4a", strokeWidth: 4 })); });
+    el.push(h("circle", { key: "lp2", cx: 150, cy: 26, r: 40, fill: "#ffe2a0", opacity: (0.16 + 0.03 * Math.sin(T * 0.05)).toFixed(3) })); el.push(h("path", { key: "lp", d: "M150 0 V12 M138 24 q0 -12 12 -12 q12 0 12 12 Z", fill: "#f3c87a", stroke: "#f3c87a", strokeWidth: 1.4 }));
+    el.push(face(98, 82, "cap", 0)); el.push(face(202, 84, "red", 1));
+    el.push(h("rect", { key: "tb", x: 0, y: 142, width: W, height: 58, fill: "#a8703e" })); el.push(h("rect", { key: "tb2", x: 0, y: 142, width: W, height: 3, fill: "#c98f58" }));
+    el.push(h("path", { key: "pl", d: "M58 150 H242 L256 190 H44 Z", fill: "#33313a", stroke: "#55525e", strokeWidth: 2 }));
+    el.push(h("path", { key: "mj", d: "M98 164 q10 -10 34 -8 q26 -5 48 3 q26 3 22 13 q-6 11 -36 10 q-30 5 -52 -2 q-24 -3 -16 -16 Z", fill: "#c98a3e" })); el.push(h("path", { key: "mj2", d: "M108 166 q14 -7 36 -5 q30 -2 46 6 q8 8 -20 10 q-34 4 -52 -2 q-14 -4 -10 -9 Z", fill: "#e6b264" }));
+    [["#8fc36a", 122, 167], ["#f28a7a", 138, 172], ["#fff0c8", 152, 166], ["#8fc36a", 166, 173], ["#f28a7a", 176, 168], ["#fff0c8", 128, 174], ["#8fc36a", 146, 176]].forEach(function (b, i) { el.push(h("rect", { key: "ig" + i, x: b[1], y: b[2] + Math.sin(T * 0.25 + i * 2) * 0.7, width: 6, height: 3.4, rx: 1.4, fill: b[0] })); });
+    for (k = 0; k < 6; k++) { ph = (T * 0.05 + k * 0.17) % 1; el.push(h("circle", { key: "bb" + k, cx: 112 + (k * 29) % 78, cy: 164 + (k * 7) % 14, r: 0.8 + ph * 2.2, fill: "none", stroke: "#fff3d8", strokeWidth: 0.8, opacity: (1 - ph).toFixed(2) })); }
+    for (k = 0; k < 4; k++) { ph = (T * 0.012 + k * 0.25) % 1; x = 124 + k * 18; y = 152 - ph * 46; el.push(h("path", { key: "stm" + k, d: "M" + (x + Math.sin(T * 0.05 + k) * 3).toFixed(1) + " " + y.toFixed(1) + " q-5 -7 0 -13 q5 -6 0 -12", fill: "none", stroke: "#fff", strokeWidth: 2.2, strokeLinecap: "round", opacity: (0.4 * Math.sin(ph * 3.14)).toFixed(2) })); }
+    [[212, 158, 24], [84, 160, -28]].forEach(function (sp, i) { el.push(h("g", { key: "sp" + i, transform: "translate(" + (sp[0] + Math.sin(T * 0.12 + i * 3) * 2).toFixed(1) + " " + sp[1] + ") rotate(" + sp[2] + ")" }, h("rect", { x: -1.6, y: -26, width: 3.2, height: 22, rx: 1.6, fill: "#d8b98a" }), h("path", { d: "M-5 -5 h10 l1.6 11 h-13.2 Z", fill: "#d9dde4" }))); });
+  }
+  return h("svg", { viewBox: "0 0 300 200", width: "100%", style: { display: "block" } }, el);
+};
+function TripStoryActivity(_refTk) {
+  var onCozy = _refTk.onCozy;
+  var h = React.createElement;
+  var _s1 = useState(0); var i = _s1[0]; var setI = _s1[1];
+  var _s2 = useState(0); var tick = _s2[0]; var setTick = _s2[1];
+  var _s3 = useState({}); var play = _s3[0]; var setPlay = _s3[1];   // 每一幕玩到哪了，按幕的 id 存；关掉就忘
+  var N = TRIP_SCENES.length;
+  useEffect(function () {
+    try { localStorage.setItem("nana-story-seen", "trip"); window.dispatchEvent(new Event("nana-story")); } catch (_) {}
+    var id = setInterval(function () { setTick(function (t) { return t + 1; }); }, 80);
+    return function () { clearInterval(id); };
+  }, []);
+  // 照片一张一百多 KB，只提前取这一幕要换的和下一幕的，翻过去不用等
+  useEffect(function () { [TRIP_SCENES[i], TRIP_SCENES[i + 1]].forEach(function (s) { if (s) tripPhAll(s).forEach(function (p) { try { var im = new Image(); im.src = "ld/trip/" + p + ".jpg"; } catch (_) {} }); }); }, [i]);
+  var sc = TRIP_SCENES[i], st = play[sc.id] || {}, done = tripDone(sc, st), can = sc.hint && !done;
+  var jump = function (n) { if (n !== i && onCozy) onCozy(2); setI(n); };
+  var go = function (d) {
+    var n = i + d;
+    if (n < 0) n = 0;
+    if (n > N - 1) { n = 0; setPlay({}); }   // 再看一遍：重新玩
+    if (n !== i && onCozy) onCozy(6);
+    setI(n);
+  };
+  var put = function (ns) { var np = {}, k; for (k in play) np[k] = play[k]; np[sc.id] = ns; setPlay(np); };
+  var act = function (o) {
+    if (done) return;
+    var ns = {}, k; for (k in st) ns[k] = st[k];
+    if (o.miss) { ns.miss = o.miss; put(ns); return; }
+    ns.at = tick; ns.miss = 0;
+    if (o.find) { ns.f = {}; for (k in (st.f || {})) ns.f[k] = 1; ns.f[o.find] = 1; }
+    else { ns.n = (st.n || 0) + 1; if (o.pick) ns.pick = o.pick; }
+    put(ns);
+  };
+  // 点图：还没玩的先玩，玩过了（或者这一幕没得玩）就翻下一幕
+  var tapPic = function () {
+    if (!can) { go(1); return; }
+    if (TRIP_FIND[sc.id]) { act({ miss: "不是这个，再找找" }); return; }
+    if (TRIP_PICK[sc.id]) return;
+    act({});
+  };
+  var F = TRIP_FIND[sc.id], nf = F ? F.filter(function (x) { return (st.f || {})[x[0]]; }).length : 0;
+  var hint = typeof sc.hint === "string" || !sc.hint ? sc.hint : sc.hint[Math.min(sc.hint.length - 1, st.n || 0)];
+  var tip = !can ? "" : st.miss ? st.miss : nf ? "找到 " + nf + " / " + F.length : hint;
+  var b2 = !done ? "" : sc.id === "shoes" ? (st.pick === "R" ? "你怎么这样，左边是我的鞋。右边是 Nana。Claude 选的也是右边，最帅鞋奖归 Nana。" : "有眼光，左边是我的鞋。可惜 Claude 选了右边，还说左边像小孩的鞋。右边是 Nana，最帅鞋奖归她。") : sc.id === "spray" ? "买到了！到底买的是" + (st.pick === "B" ? "蓝瓶" : "紫瓶") + "，还是另一瓶，没说。" : sc.b2 || "";
+  // 吃到第几份了：前面几幕的都算上，这一幕的吃了才算
+  var cur = 0; TRIP_SCENES.forEach(function (s, k) { if (s.c && (k < i || (k === i && done))) cur = s.c; });
+  var LET = ["S", "E", "B", "A", "J", "U", "N"];
+  return h("div", { "data-k": "tripstory" },
+    h("div", { style: { display: "flex", gap: 5, marginBottom: 10 } }, TRIP_CH.map(function (c) {
+      var on = c[0] === sc.ch, first = 0; TRIP_SCENES.some(function (s, k) { if (s.ch === c[0]) { first = k; return true; } return false; });
+      return h("button", { key: c[0], "data-k": "trip-ch-" + c[0], onClick: function () { jump(first); }, style: { flex: 1, border: on ? "1.5px solid #e8703c" : "1.5px solid rgba(120,100,90,0.25)", background: on ? "#e8703c" : "transparent", color: on ? "#fff" : "#8a6a58", borderRadius: 999, padding: "6px 0", textAlign: "center", fontFamily: "inherit", fontWeight: 800, fontSize: "0.72rem", cursor: "pointer" } }, c[1]);
+    })),
+    h("div", { style: { borderRadius: 20, overflow: "hidden", marginBottom: 12, boxShadow: "0 10px 30px rgba(24,20,50,0.32)", background: "#1d1a34" } },
+      h("div", { "data-k": "trip-pic", onClick: tapPic, style: { cursor: "pointer", WebkitTapHighlightColor: "transparent" } }, tripArt(sc, tick, st, act)),
+      h("div", { style: { padding: "11px 16px 15px", background: "linear-gradient(180deg,#1d1a34,#141226)" } },
+        h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 } },
+          h("div", { style: { fontSize: "0.58rem", fontWeight: 800, letterSpacing: 1.6, color: "rgba(255,208,140,0.85)", fontFamily: "Georgia,serif", whiteSpace: "nowrap" } }, sc.d + " · " + (i + 1) + " / " + N),
+          h("div", { "data-k": "trip-curry", style: { display: "flex", alignItems: "center", gap: 5, fontSize: "0.6rem", fontWeight: 800, color: "#ffb87a", whiteSpace: "nowrap" } }, "🍛 入味",
+            h("div", { style: { width: 66, height: 8, borderRadius: 99, background: "rgba(255,255,255,0.14)", overflow: "hidden" } }, h("div", { style: { width: Math.round(cur / 6 * 100) + "%", height: "100%", borderRadius: 99, background: "linear-gradient(90deg,#f2a23a,#e8562c)", transition: "width 0.8s cubic-bezier(.3,1.2,.5,1)" } })))),
+        h("div", { style: { fontWeight: 900, fontSize: "1.24rem", color: "#fff", marginTop: 6 } }, sc.t),
+        h("div", { style: { fontSize: "0.86rem", color: "rgba(236,232,248,0.92)", marginTop: 6, lineHeight: 1.85 } }, sc.b),
+        sc.id === "name" ? h("div", { "data-k": "trip-name", onClick: function () { act({}); }, style: { position: "relative", height: 36, width: 7 * 34, margin: "11px auto 2px", cursor: "pointer" } }, LET.map(function (c, k) {
+          return h("div", { key: k, style: { position: "absolute", left: 0, top: 0, width: 30, height: 34, lineHeight: "34px", textAlign: "center", borderRadius: 8, background: done ? "#ffe08a" : "#fffaf0", color: "#33264a", fontWeight: 900, fontSize: "1rem", boxShadow: "0 3px 0 rgba(0,0,0,0.3)", transform: "translateX(" + (done ? 6 - k : k) * 34 + "px)", transition: "transform 0.7s cubic-bezier(.3,1.3,.5,1) " + k * 0.04 + "s, background 0.5s" } }, c);
+        })) : null,
+        tip ? h("div", { "data-k": "trip-tip", style: { marginTop: 9, fontSize: "0.76rem", fontWeight: 800, color: "#ffd08c", lineHeight: 1.6 } }, tip) : null,
+        b2 ? h("div", { "data-k": "trip-b2", style: { marginTop: 10, background: "rgba(255,255,255,0.93)", borderRadius: 11, padding: "10px 13px", borderLeft: "5px solid #e8703c", fontSize: "0.86rem", fontWeight: 800, color: "#33264a", lineHeight: 1.7 } }, b2) : null)),
+    h("div", { style: { height: 4, borderRadius: 99, background: "rgba(120,100,90,0.18)", overflow: "hidden", margin: "0 4px 12px" } }, h("div", { style: { width: ((i + 1) / N * 100).toFixed(1) + "%", height: "100%", borderRadius: 99, background: "#e8703c", transition: "width 0.3s" } })),
+    h("div", { style: { display: "flex", gap: 9 } },
+      h("button", { "data-k": "trip-prev", onClick: function () { go(-1); }, disabled: i === 0, style: { flex: 1, border: "1.5px solid rgba(232,112,60,0.5)", background: "transparent", color: "#b8502a", borderRadius: 999, padding: "10px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.78rem", cursor: i === 0 ? "default" : "pointer", opacity: i === 0 ? 0.4 : 1 } }, "← 上一幕"),
+      h("button", { "data-k": "trip-next", onClick: function () { go(1); }, style: { flex: 1, border: "none", background: "linear-gradient(135deg,#f2913a,#d9562c)", color: "#fff", borderRadius: 999, padding: "10px 0", fontFamily: "inherit", fontWeight: 800, fontSize: "0.78rem", cursor: "pointer" } }, i === N - 1 ? "再看一遍 ↺" : "下一幕 →")));
 }
 // ── ❄️ 北海道 · 东京 冬之旅（2026/12/23–12/30）：行程 + 每一站的照片和打分，回来以后自动变成纪念册 ──
 // 存 shared_pack：hkd-r-<站>-<作者> = 这个人给这一站的打分和一句话；hkd-p-<站>-<时间戳> = 一张照片；hkd-c-<站>-<作者> = 这个人在这一站踩了个脚印
@@ -18230,6 +18749,7 @@ function ActivityPanel(_ref106) {
     travel: TravelActivity,
     disney: DisneyStoryActivity,
     meisha: MeishaStoryActivity,
+    trip: TripStoryActivity,
     hk2: Hk2StoryActivity,
     hkd: HkdTripActivity,
     kitchen: KitchenActivity,
@@ -28770,7 +29290,7 @@ function BakerFacade(_refBF) {
   var SHORT = vp[0] > 0 && vp[0] <= 600 && vp[1] > 0 && vp[1] < 760 && vp[1] > vp[0];
   var HOUSE_W = !WIDE ? null : Math.round(vp[0] > vp[1] ? Math.min(640, Math.max(420, (vp[1] - 36) * 346 / 420)) : Math.min(640, vp[0]));
   var midCol = function (st) { if (!WIDE) return st; st.maxWidth = HOUSE_W; st.marginLeft = "auto"; st.marginRight = "auto"; st.boxSizing = "border-box"; return st; };
-  var _nst = useState(function () { try { return localStorage.getItem("nana-story-seen") !== "hk2"; } catch (_) { return false; } }); var newStory = _nst[0], setNewStory = _nst[1];
+  var _nst = useState(function () { try { return localStorage.getItem("nana-story-seen") !== "trip"; } catch (_) { return false; } }); var newStory = _nst[0], setNewStory = _nst[1];
   useEffect(function () { var on = function () { setNewStory(false); }; window.addEventListener("nana-story", on); return function () { window.removeEventListener("nana-story", on); }; }, []);
   var _so = useState(false); var scrollOpen = _so[0], setScrollOpen = _so[1];
   useEffect(function () { var alive = true; nanaWxFetch(function (o) { if (alive && o) setWx(o); }); return function () { alive = false; }; }, []);
@@ -30180,11 +30700,11 @@ h("g", null,
             style: { flex: 1, border: "1.5px solid rgba(180,53,58,0.6)", background: "rgba(253,246,232,0.96)", color: "#b4353a", borderRadius: 10, padding: "7px 8px", fontFamily: "inherit", fontWeight: 800, fontSize: "0.66rem", cursor: "pointer", textAlign: "left", boxShadow: "0 6px 16px rgba(0,0,0,0.4)" } },
             h("div", null, o.e + " " + o.t), h("div", { style: { fontSize: "0.56rem", fontWeight: 600, opacity: 0.8, marginTop: 2 } }, o.d));
         })) : null,
-      newStory ? h("div", { "data-k": "newstory", onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); try { localStorage.setItem("nana-story-seen", "hk2"); } catch (_) {} setNewStory(false); if (onEnter) onEnter({ id: "hk2", emoji: "\uD83C\uDF84", name: "香港 · 圣诞前", color: "#7a2430", desc: "买 Duo、迷路、故宫、圣诞集市" }); },
+      newStory ? h("div", { "data-k": "newstory", onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); try { localStorage.setItem("nana-story-seen", "trip"); } catch (_) {} setNewStory(false); if (onEnter) onEnter({ id: "trip", emoji: "🍛", name: "腌入味儿了", color: "#a8431f", desc: "12/23 到 12/30，北海道和东京" }); },
         style: { position: "absolute", right: "4%", top: "24%", zIndex: 5, cursor: "pointer", transformOrigin: "50% 0", animation: "bfSwing 4.4s ease-in-out infinite", willChange: "transform", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" } },
         h("div", { style: { width: 2, height: 12, background: "#b8905a", margin: "0 auto" } }),
         h("div", { style: { background: "#fffaf0", border: "1.5px solid #d0605a", borderRadius: 10, padding: "6px 10px 7px", boxShadow: "0 6px 14px rgba(0,0,0,0.25)", textAlign: "center", fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif" } },
-          h("div", { style: { fontSize: 18, lineHeight: 1 } }, "🎄"),
+          h("div", { style: { fontSize: 18, lineHeight: 1 } }, "🍛"),
           h("div", { style: { fontSize: "0.66rem", fontWeight: 800, color: "#a8463e", marginTop: 3, whiteSpace: "nowrap" } }, "有一个新故事"),
           h("div", { style: { fontSize: "0.52rem", color: "#b07a70", marginTop: 1 } }, "点开看看 →"))) : null,
       h("div", { "data-k": "hkdflake", onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); if (onEnter) onEnter({ id: "hkd", emoji: "\u2744\uFE0F", name: "北海道冬之旅", color: "#2c5a94", desc: "札幌 · 函馆 · 东京" }); },
@@ -30482,6 +31002,7 @@ function HomeShelf(_refHS) {
     }, 220);
   };
   var CELLS = [
+    { id: "trip", e: "🍛", t: "冬之旅", line: "一口汤咖喱 +5", c: "#e8803c", c2: "#a8431f", room: { id: "trip", emoji: "🍛", name: "腌入味儿了", color: "#a8431f", desc: "12/23 到 12/30，北海道和东京" } },
     { id: "hk2", e: "🎄", t: "圣诞前", line: "圣诞集市的灯 +5", c: "#c8504a", c2: "#7a2430", room: { id: "hk2", emoji: "\uD83C\uDF84", name: "香港 · 圣诞前", color: "#7a2430", desc: "买 Duo、迷路、故宫、圣诞集市" } },
     { id: "meisha", e: "🏖️", t: "大梅沙", line: "海边的风 +5", c: "#2a8fa6", c2: "#1a5c6e", room: { id: "meisha", emoji: "🏖️", name: "大梅沙", color: "#1a4a5c", desc: "上周五的海边" } },
     { id: "travel", e: "🚢", t: "香港", line: "维港的夜 +5", c: "#2fa3c4", c2: "#0C6780", room: { id: "travel", emoji: "🚢", name: "Hong Kong", color: "#BAEAFF", desc: "昨天的香港回忆" } },
@@ -30502,8 +31023,8 @@ function HomeShelf(_refHS) {
       h("div", { style: { position: "absolute", left: "50%", top: -5, width: 18, height: 6, marginLeft: -9, background: c.london ? "#f3dc9a" : "rgba(255,255,255,0.7)", borderRadius: "3px 3px 0 0" } }),
       h("div", { style: { fontSize: 24, lineHeight: 1, filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.4))", animation: hot ? "hsSip 0.5s ease" : "none" } }, c.e),
       h("div", { style: { fontWeight: 900, fontSize: c.london ? "0.62rem" : "0.74rem", marginTop: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontFamily: "Georgia,'PingFang SC',serif" } }, c.t),
-      h("div", { style: { fontSize: "0.52rem", opacity: 0.8, marginTop: 2 } }, "点一下吸口电"),
-      h("div", { onClick: function (e) { open(c, e); }, style: { marginTop: 7, display: "inline-block", fontSize: "0.56rem", fontWeight: 900, background: "rgba(0,0,0,0.28)", borderRadius: 999, padding: "3px 8px", color: c.london ? "#f3dc9a" : "#fdf6e8" } }, c.london ? "翻开 →" : "进去 →"),
+      h("div", { style: { fontSize: "0.52rem", opacity: 0.8, marginTop: 2, whiteSpace: "nowrap" } }, "吸一口电"),
+      h("div", { onClick: function (e) { open(c, e); }, style: { marginTop: 7, display: "inline-block", fontSize: "0.56rem", fontWeight: 900, background: "rgba(0,0,0,0.28)", borderRadius: 999, padding: "3px 4px", whiteSpace: "nowrap", color: c.london ? "#f3dc9a" : "#fdf6e8" } }, c.london ? "翻开 →" : "进去 →"),
       hot ? [0, 1, 2, 3, 4].map(function (k) { return h("div", { key: k, style: { position: "absolute", left: "50%", top: "30%", width: 4, height: 4, borderRadius: "50%", background: "#ffe08a", animation: "hsSpark 0.6s ease-out both", transform: "rotate(" + (k * 72) + "deg) translateY(-18px)" } }); }) : null);
   };
   var level = Math.max(0, Math.min(100, cozy));
@@ -31228,9 +31749,344 @@ function XmasTreeOpening(_refXT) {
       h("div", { style: { marginTop: 8, fontFamily: "Georgia,serif", fontSize: "0.72rem", letterSpacing: 6, fontWeight: 700, color: "rgba(214,236,255,0.9)", animation: "xtText 1s ease 3.6s both" } }, "NANA'S HOME")),
     h("div", { style: { position: "absolute", left: 0, right: 0, bottom: "calc(26px + env(safe-area-inset-bottom))", textAlign: "center", color: "rgba(255,255,255,0.7)", fontSize: "0.72rem", fontFamily: "'Nunito', system-ui", letterSpacing: "1px", animation: "xtText 0.8s ease 2s both" } }, "（点一下进门）"));
 }
-// 开屏跟着皮肤走：日落海滨用上面那段，贝克街还是小鲨鱼猫；十二月两套皮肤都换成粒子圣诞树
+// 两个小人（nanaFigNana 等）和上面共用同一份
+// ✈️ 旅行开屏：一架黄色小飞机载着两个人，从富士山旁边起飞，路过札幌、函馆，傍晚到东京，
+// 在天上用云写出「Nana」。全部用 canvas 自己画，没有照片。飞机上的两个人和旅行故事里是同一套画法（nanaFig 开头的那些）。
+// 上线那天到 2027 年 1 月 31 日放，两套皮肤都放；之后自动回到各自皮肤原来的开屏。预览：网址加 ?trip=1（完整）或 ?trip=2（短的）
+var nanaTripOpenOn = function () {
+  try { if (/[?&]trip=[12]/.test(location.search || "")) return true; if (/[?&]xmas=\d/.test(location.search || "")) return false; } catch (_) {}
+  return new Date().getTime() < new Date(2027, 1, 1).getTime();
+};
+// Nana 厉害在哪是熊猫鱼 12 月 30 日说的三样：会帮忙吵架处理退书、会看导航、会照顾人，一样一枚奖章
+// 时间点（秒）：WRITE 开始写字（写 WLEN 秒），MED 起每隔 0.62 秒来一枚奖章，POP 蹦出「真的好厉害！」，END 自己退场。看过一次之后从 SHORT 开始放
+var NTO = { FLY: 5.3, WRITE: 5.35, WLEN: 1.75, MED: 7.2, POP: 9.25, END: 12.2, SHORT: 4.5 };
+// 「Nana」四个字母的笔画，每一笔是一串三次贝塞尔：起点，然后每 6 个数一段
+var NTO_PEN = [
+  [0, 100, 4, 62, 12, 24, 22, 3, 30, 32, 42, 74, 56, 98, 62, 62, 70, 26, 84, 0],
+  [140, 54, 126, 38, 99, 44, 97, 73, 96, 100, 122, 104, 136, 82, 140, 74, 142, 62, 142, 50, 140, 70, 140, 90, 148, 98, 154, 102, 158, 80, 162, 50, 163, 66, 163, 84, 171, 100, 173, 76, 186, 47, 200, 50, 214, 53, 210, 80, 212, 92, 214, 102, 224, 100, 230, 88],
+  [289, 54, 275, 38, 248, 44, 246, 73, 245, 100, 271, 104, 285, 82, 289, 74, 291, 62, 291, 50, 289, 70, 289, 90, 297, 98, 302, 103, 309, 98, 314, 88]
+];
+var nanaTripOpenPen = function () {
+  var pts = [], i, j, k;
+  for (i = 0; i < NTO_PEN.length; i++) {
+    var a = NTO_PEN[i], x = a[0], y = a[1];
+    for (j = 2; j < a.length; j += 6) {
+      for (k = (j === 2 ? 0 : 1); k <= 14; k++) {
+        var t = k / 14, u = 1 - t;
+        pts.push({ x: u * u * u * x + 3 * u * u * t * a[j] + 3 * u * t * t * a[j + 2] + t * t * t * a[j + 4], y: u * u * u * y + 3 * u * u * t * a[j + 1] + 3 * u * t * t * a[j + 3] + t * t * t * a[j + 5], s: i });
+      }
+      x = a[j + 4]; y = a[j + 5];
+    }
+  }
+  var L = 0; pts[0].l = 0;
+  for (i = 1; i < pts.length; i++) { L += Math.sqrt(Math.pow(pts[i].x - pts[i - 1].x, 2) + Math.pow(pts[i].y - pts[i - 1].y, 2)); pts[i].l = L; }
+  pts.len = L; return pts;
+};
+// 画一帧。W、H 是屏幕大小，T 是第几秒。只看 T，不存状态，所以哪一帧都能单独画出来
+var nanaTripOpenDraw = function (c, W, H, T, pen) {
+  var FF = "'ZCOOL KuaiLe','PingFang SC','Noto Sans SC',sans-serif", TAU = 6.2832;
+  var S = Math.min(H / 844, W / 376), vw = W / S, top = H / S - 844, K = Math.max(1, vw / 760), i, j, k, x, y, a, b, r;
+  var cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var sm = function (v) { v = cl(v); return v * v * (3 - 2 * v); };
+  var pop = function (v) { v = cl(v); return v >= 1 ? 1 : 1 - Math.pow(1 - v, 3) * Math.cos(v * 7); };
+  var rn = function (n) { var v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+  // 四个地方的位置：富士山、札幌、函馆、东京
+  var X1 = 560 * K, X2 = 1130 * K, X3 = 1760 * K;
+  var s = cl(T / NTO.FLY), q = s < 0.8 ? s * 1.1111 : 0.8889 + 1.1111 * ((s - 0.8) - (s - 0.8) * (s - 0.8) / 0.4), cam = q * X3;
+  var at = function (wx, p) { return vw / 2 + (wx - cam) * p; };
+  var see = function (sx, half) { return sx > -half && sx < vw + half; };
+  var fill = function (col) { c.fillStyle = col; c.fill(); };
+  var line = function (col, w) { c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
+  var circ = function (cx, cy, cr, col) { c.beginPath(); c.arc(cx, cy, cr, 0, TAU); fill(col); };
+  var oval = function (cx, cy, rx, ry, col) { c.beginPath(); c.save(); c.translate(cx, cy); c.scale(rx, ry); c.arc(0, 0, 1, 0, TAU); c.restore(); fill(col); };
+  var box = function (bx, by, bw, bh, br, col) { c.beginPath(); c.moveTo(bx + br, by); c.arcTo(bx + bw, by, bx + bw, by + bh, br); c.arcTo(bx + bw, by + bh, bx, by + bh, br); c.arcTo(bx, by + bh, bx, by, br); c.arcTo(bx, by, bx + bw, by, br); c.closePath(); fill(col); };
+  var poly = function (p, col) { c.beginPath(); for (var n = 0; n < p.length; n += 2) { if (n) c.lineTo(p[n], p[n + 1]); else c.moveTo(p[n], p[n + 1]); } c.closePath(); fill(col); };
+  var cloud = function (cx, cy, z, al, col) { c.globalAlpha = al; c.beginPath(); [[-46, 4, 20], [-20, -8, 27], [14, -13, 31], [44, 2, 22], [0, 8, 27]].forEach(function (o) { c.moveTo(cx + (o[0] + o[2]) * z, cy + o[1] * z); c.arc(cx + o[0] * z, cy + o[1] * z, o[2] * z, 0, TAU); }); fill(col || "#fff"); c.globalAlpha = 1; };
+  c.save(); c.scale(S, S); c.translate(0, top); c.lineCap = "round"; c.lineJoin = "round"; c.textAlign = "center"; c.textBaseline = "alphabetic";
+
+  // ── 天空：早晨、雪夜、雪天、傍晚，跟着路程慢慢换
+  var SK = [[0, 96, 170, 226, 178, 218, 240, 255, 226, 200], [0.17, 74, 96, 164, 150, 140, 190, 244, 184, 170], [0.29, 15, 25, 60, 32, 50, 104, 76, 92, 148], [0.42, 20, 34, 76, 50, 74, 130, 110, 132, 180], [0.58, 112, 164, 208, 176, 210, 230, 236, 244, 248], [0.7, 112, 158, 208, 190, 206, 228, 250, 226, 210], [1, 58, 42, 112, 226, 94, 124, 255, 188, 98]];
+  for (i = 0; i < SK.length - 2 && q > SK[i + 1][0]; i++) {}
+  a = SK[i]; b = SK[i + 1]; r = cl((q - a[0]) / (b[0] - a[0]));
+  var mix = function (n) { var o = []; for (var m = 0; m < 3; m++) o.push(Math.round(a[n + m] + (b[n + m] - a[n + m]) * r)); return "rgb(" + o.join(",") + ")"; };
+  var g = c.createLinearGradient(0, 0, 0, 700); g.addColorStop(0, mix(1)); g.addColorStop(0.55, mix(4)); g.addColorStop(1, mix(7)); c.fillStyle = g; c.fillRect(0, -top, vw, 846 + top);
+  var night = sm((q - 0.19) / 0.09) * (1 - sm((q - 0.42) / 0.12)), dusk = sm((q - 0.8) / 0.2);
+  if (night > 0.01) for (i = 0; i < 46; i++) { c.globalAlpha = night * (0.35 + 0.5 * Math.abs(Math.sin(T * 2 + i))); circ(rn(i) * vw, rn(i + 60) * 420, 0.8 + rn(i + 9) * 1.1, "#fff"); }
+  c.globalAlpha = 1;
+
+  // ── 富士山和云海
+  x = at(20, 0.4);
+  if (see(x, 380) && q < 0.4) {
+    c.globalAlpha = 1 - sm((q - 0.2) / 0.12);
+    c.beginPath(); c.moveTo(x - 330, 700); c.quadraticCurveTo(x - 110, 600, x - 42, 436); c.quadraticCurveTo(x, 424, x + 42, 436); c.quadraticCurveTo(x + 110, 600, x + 330, 700); c.closePath(); fill("#5f7fb4");
+    c.beginPath(); c.moveTo(x - 42, 436); c.quadraticCurveTo(x, 424, x + 42, 436); c.quadraticCurveTo(x + 62, 486, x + 88, 530); c.lineTo(x + 58, 514); c.lineTo(x + 40, 548); c.lineTo(x + 16, 512); c.lineTo(x - 8, 542); c.lineTo(x - 34, 510); c.lineTo(x - 54, 540); c.lineTo(x - 88, 530); c.quadraticCurveTo(x - 62, 486, x - 42, 436); c.closePath(); fill("#fff");
+    c.globalAlpha = 1;
+  }
+  if (q < 0.42) {
+    [[-260, 590, 1.5], [-90, 604, 1.2], [110, 588, 1.4], [320, 606, 1.6], [560, 596, 1.3]].forEach(function (o, n) { x = at(o[0] * K, 0.5) + Math.sin(T * 0.6 + n) * 5; if (see(x, 130)) cloud(x, o[1], o[2], 0.75 * (1 - sm((q - 0.16) / 0.12))); });
+    for (i = 0; i < 12; i++) { x = at((i * 92 - 420) * K, 0.8); if (see(x, 200)) cloud(x, 690 + (i % 3) * 26, 2.1 + (i % 2) * 0.4, 1 - sm((q - 0.17) / 0.1), i % 2 ? "#fff" : "#f1f6fc"); }
+    c.globalAlpha = 1 - sm((q - 0.17) / 0.1); c.fillStyle = "#fff"; c.fillRect(0, 740, vw, 110); c.globalAlpha = 1;
+  }
+
+  // ── 雪国的远山
+  var north = sm((q - 0.14) / 0.08) * (1 - sm((q - 0.74) / 0.1));
+  if (north > 0.01) {
+    c.globalAlpha = north;
+    c.beginPath(); c.moveTo(-10, 700); for (x = -10; x <= vw + 20; x += 14) { y = x + cam * 0.35; c.lineTo(x, 588 - Math.sin(y * 0.011) * 34 - Math.sin(y * 0.027 + 1) * 15); } c.lineTo(vw + 20, 844); c.lineTo(-10, 844); c.closePath(); fill(night > 0.5 ? "#5b6c9e" : "#a9c3da");
+    c.globalAlpha = 1;
+  }
+
+  // ── 札幌：电视塔、圣诞市集
+  x = at(X1, 1);
+  if (see(x, 330)) {
+    // 塔。钟停在照片里的 5:43
+    c.strokeStyle = "#c9503f"; c.lineWidth = 5; c.beginPath(); c.moveTo(x - 46, 690); c.quadraticCurveTo(x - 16, 560, x - 9, 384); c.moveTo(x + 46, 690); c.quadraticCurveTo(x + 16, 560, x + 9, 384); c.stroke();
+    c.lineWidth = 2; c.beginPath(); for (i = 0; i < 9; i++) { a = 690 - i * 34; b = 46 * Math.pow(1 - i / 9.6, 1.35) + 8; r = 46 * Math.pow(1 - (i + 1) / 9.6, 1.35) + 8; c.moveTo(x - b, a); c.lineTo(x + r, a - 34); c.moveTo(x + b, a); c.lineTo(x - r, a - 34); } c.stroke();
+    c.beginPath(); c.moveTo(x, 384); c.lineTo(x, 318); line("#e8e2da", 3); circ(x, 318, 3.4, Math.sin(T * 9) > 0 ? "#ff5a4a" : "#7a2a2a");
+    box(x - 27, 392, 54, 19, 5, "#4f8f7a"); box(x - 21, 379, 42, 14, 4, "#e9dfcf");
+    box(x - 31, 440, 62, 29, 4, "#141a30"); c.fillStyle = "#ffd36a"; c.font = "bold 21px 'Nunito',sans-serif"; c.fillText("5:43", x, 462);
+    for (i = 0; i < 22; i++) { a = 684 - i * 13; b = 44 * Math.pow(1 - i / 26, 1.35) + 8; circ(x + (i % 2 ? b : -b), a, 1.9, (i + Math.floor(T * 5)) % 3 ? "#ffe9a8" : "#ff9d5a"); }
+    // 市集的小木屋和树
+    [[-168, "#a8443c"], [-96, "#3f7a5c"], [104, "#a8443c"], [178, "#4a5f9a"]].forEach(function (o, n) {
+      var hx = x + o[0]; box(hx - 30, 652, 60, 44, 2, "#7a4c30"); box(hx - 24, 662, 48, 18, 2, "#ffdf8e"); poly([hx - 38, 654, hx, 626, hx + 38, 654], o[1]); poly([hx - 36, 648, hx, 621, hx + 36, 648, hx + 30, 650, hx, 632, hx - 30, 650], "#fff");
+      oval(hx - 9, 676, 5, 7, "#5a3a5a"); oval(hx + 9, 677, 5, 6, "#b3563e");
+    });
+    c.beginPath(); c.moveTo(x - 210, 612); c.quadraticCurveTo(x - 130, 646, x - 46, 606); c.moveTo(x + 46, 606); c.quadraticCurveTo(x + 140, 646, x + 222, 612); line("rgba(20,24,50,0.7)", 1.5);
+    for (i = 0; i < 12; i++) { a = (i % 6 + 0.5) / 6; b = i < 6 ? x - 210 + a * 164 : x + 46 + a * 176; y = 609 + 18.5 * 4 * a * (1 - a) + 3; circ(b, y, 3.2, ["#ffe28a", "#ff8a7a", "#9be0c0"][(i + Math.floor(T * 4)) % 3]); }
+  }
+
+  // ── 函馆：八幡坂一直通到海
+  x = at(X2, 1);
+  if (see(x, 420)) {
+    c.save(); c.globalAlpha = 1 - sm((q - 0.79) / 0.08);
+    // 海和对岸的山
+    g = c.createLinearGradient(x - 185, 0, x + 185, 0); g.addColorStop(0, "rgba(88,136,172,0)"); g.addColorStop(0.14, "#5888ac"); g.addColorStop(0.86, "#5888ac"); g.addColorStop(1, "rgba(88,136,172,0)"); c.fillStyle = g; c.fillRect(x - 185, 584, 370, 110);
+    c.beginPath(); c.moveTo(x - 120, 586); c.quadraticCurveTo(x - 40, 540, x + 20, 556); c.quadraticCurveTo(x + 90, 566, x + 150, 586); c.closePath(); fill("#8fb0c8");
+    c.beginPath(); for (i = 0; i < 5; i++) { a = x - 90 + i * 40 + Math.sin(T * 1.5 + i) * 4; c.moveTo(a, 600 + (i % 3) * 12); c.lineTo(a + 18, 600 + (i % 3) * 12); } line("rgba(255,255,255,0.7)", 1.6);
+    // 小船
+    poly([x - 30, 598, x + 2, 598, x - 3, 607, x - 25, 607], "#fff"); box(x - 20, 589, 13, 9, 1, "#c8503e");
+    // 两边的房子
+    [[-150, 90, 62, "#d9a45c"], [-92, 66, 44, "#7fa08e"], [92, 66, 46, "#c77f6a"], [152, 94, 62, "#8593b8"]].forEach(function (o) {
+      var hx = x + o[0], hw = o[2], hy = 690 - o[1]; box(hx - hw / 2, hy, hw, o[1] + 20, 2, o[3]); poly([hx - hw / 2 - 6, hy + 2, hx, hy - 24, hx + hw / 2 + 6, hy + 2], "#fff");
+      for (var n = 0; n < 2; n++) box(hx - hw / 4 - 5 + n * hw / 2, hy + 18, 10, 14, 1, "#fff0c0");
+    });
+    // 坡
+    poly([x - 30, 640, x + 30, 640, x + 96, 720, x - 96, 720], "#dfe8ef"); poly([x - 14, 640, x + 14, 640, x + 46, 720, x - 46, 720], "#b9c6d2");
+    c.beginPath(); for (i = 0; i < 6; i++) { a = i / 6; y = 642 + a * a * 74; b = 14 + (y - 640) * 0.4; c.moveTo(x - b, y); c.lineTo(x + b, y); } line("rgba(255,255,255,0.75)", 1.5);
+    for (i = 0; i < 3; i++) { a = 1 - i * 0.3; [-1, 1].forEach(function (n) { b = x + n * (32 + 56 * (a - 0.4) / 0.6); y = 640 + 62 * (a - 0.4) / 0.6; c.beginPath(); c.moveTo(b, y + 8); c.lineTo(b, y - 54 * a); line("#47566a", 3 * a); circ(b, y - 56 * a, 6 * a, "#fff3c4"); }); }
+    c.restore();
+  }
+
+  // ── 雪地
+  if (cam > X1 - 1000 * K && q < 0.88) {
+    c.globalAlpha = 1 - sm((q - 0.79) / 0.08);
+    a = at(X1 - 330 * K, 1); b = at(X2 + 330 * K, 1);
+    if (a < vw && b > 0) { c.beginPath(); c.moveTo(a - 60, 860); c.quadraticCurveTo(a + 30, 700, a + 150, 694); for (x = Math.max(a + 150, -20); x < Math.min(b - 150, vw + 20); x += 20) c.lineTo(x, 694 + Math.sin((x + cam) * 0.02) * 4); c.lineTo(b - 150, 694); c.quadraticCurveTo(b - 30, 700, b + 60, 860); c.closePath(); g = c.createLinearGradient(0, 690, 0, 844); g.addColorStop(0, night > 0.5 ? "#dfe6f7" : "#fff"); g.addColorStop(1, night > 0.5 ? "#a9b6dc" : "#cfe0ee"); c.fillStyle = g; c.fill(); }
+    c.globalAlpha = 1;
+  }
+  // 北斗号：从札幌往函馆开，比飞机慢一点
+  x = at(X1 + 330 * K + Math.max(0, T - 1.6) * 60, 1);
+  if (see(x, 260)) {
+    c.beginPath(); c.moveTo(x - 400, 742); c.lineTo(x + 420, 742); line("rgba(80,96,130,0.5)", 3);
+    for (i = 0; i < 3; i++) { a = x - 172 + i * 88; if (i < 2) box(a, 700, 85, 36, 5, "#f7f8fb"); else { c.beginPath(); c.moveTo(a, 705); c.quadraticCurveTo(a, 700, a + 5, 700); c.lineTo(a + 62, 700); c.quadraticCurveTo(a + 92, 706, a + 98, 730); c.quadraticCurveTo(a + 98, 736, a + 92, 736); c.lineTo(a, 736); c.closePath(); fill("#f7f8fb"); poly([a + 66, 704, a + 80, 709, a + 89, 720, a + 68, 720], "#33415e"); circ(a + 92, 727, 2.6, "#ffe08a"); }
+      box(a + 2, 726, i < 2 ? 81 : 86, 4, 1, "#6a5bb0"); for (j = 0; j < (i < 2 ? 5 : 3); j++) box(a + 8 + j * 15, 708, 10, 10, 2, "#ffe7a6"); for (j = 0; j < 2; j++) circ(a + 18 + j * 48, 738, 4, "#3a4256"); }
+    for (i = 0; i < 5; i++) { a = (T * 1.6 + i * 0.2) % 1; circ(x - 176 - a * 70, 736 - Math.sin(a * 3) * 12, 5 + a * 10, "rgba(255,255,255," + (0.75 * (1 - a)).toFixed(2) + ")"); }
+  }
+  // 地名的牌子
+  var sign = function (sx, sy, txt, d) { box(sx - 2.5, sy, 5, 44, 1, "#6b4a36"); box(sx - 35, sy - 24, 70, 34, 6, "#fff8ea"); box(sx - 35, sy - 24, 70, 8, 4, "#e8703c"); c.fillStyle = "#33264a"; c.font = "bold 16px " + FF; c.fillText(txt, sx, sy + 3); if (d) { c.beginPath(); c.moveTo(sx - 37, sy - 22); c.quadraticCurveTo(sx - 20, sy - 34, sx, sy - 29); c.quadraticCurveTo(sx + 24, sy - 35, sx + 37, sy - 22); c.closePath(); fill("#fff"); } };
+  // 雪鸭子
+  var duck = function (dx, dy, z, flag, hop) {
+    c.save(); c.translate(dx, dy - hop); c.scale(z, z);
+    if (flag) { c.save(); c.translate(10, 0); c.rotate(0.25 + Math.sin(T * 9 + dx) * 0.3); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -34); line("#6b4a36", 2); poly([0, -34, 19, -28, 0, -21], flag); c.restore(); }
+    c.beginPath(); c.moveTo(-20, 2); c.quadraticCurveTo(-23, 15, -10, 15); c.lineTo(8, 15); c.quadraticCurveTo(23, 15, 20, -1); c.quadraticCurveTo(13, 5, 4, 3); c.quadraticCurveTo(9, -16, -7, -16); c.quadraticCurveTo(-20, -15, -18, -2); c.closePath(); fill("#fbfdff"); line("#b9c8de", 1.6);
+    circ(-8, -6, 1.9, "#33264a"); poly([-16, -4, -25, -1, -16, 2], "#f2a23a"); c.restore();
+  };
+  x = at(X1 + 40 * K, 1.15); if (see(x, 60)) sign(x, 752, "札幌", 1);
+  x = at(X2 + 20 * K, 1.15); if (see(x, 60) && q < 0.85) sign(x, 752, "函馆", 1);
+  for (i = 0; i < 6; i++) { x = at(X1 + (110 + i * 44) * K, 1.15); if (see(x, 30)) duck(x, 772 + (i % 2) * 7, 0.85, null, Math.abs(Math.sin(T * 6 + i * 0.8)) * 7); }
+
+  // ── 东京：日落、富士山、两座塔、天台
+  x = at(X3, 0.35); var city = sm((q - 0.8) / 0.08);
+  if (city > 0.01) {
+    c.globalAlpha = city; y = 596;
+    g = c.createRadialGradient(x, y, 20, x, y, 250); g.addColorStop(0, "rgba(255,240,170,0.85)"); g.addColorStop(0.35, "rgba(255,196,110,0.4)"); g.addColorStop(1, "rgba(255,170,110,0)"); c.fillStyle = g; c.fillRect(x - 250, y - 250, 500, 500);
+    circ(x, y, 74, "#fff0b8");
+    a = x + 128; c.beginPath(); c.moveTo(a - 90, 680); c.quadraticCurveTo(a - 34, 650, a - 12, 612); c.quadraticCurveTo(a, 608, a + 12, 612); c.quadraticCurveTo(a + 34, 650, a + 90, 680); c.closePath(); fill("#8d4a7e"); poly([a - 12, 612, a, 609, a + 12, 612, a + 20, 626, a + 8, 621, a, 628, a - 9, 621, a - 20, 626], "#ffe3d6");
+    // 远的一排楼
+    c.beginPath(); for (i = -34; i < 34; i++) { b = at(X3, 0.6) + i * 27; if (!see(b, 40)) continue; r = 26 + rn(i + 80) * 56; c.rect(b, 706 - r, 28, 160); } fill("#a04a78");
+    // 晴空塔
+    a = at(X3, 0.8) - 138; poly([a - 9, 730, a - 4, 540, a + 4, 540, a + 9, 730], "#efe0ee"); poly([a - 9, 546, a + 9, 546, a + 6, 556, a - 6, 556], "#fff"); poly([a - 7, 514, a + 7, 514, a + 5, 522, a - 5, 522], "#fff"); c.beginPath(); c.moveTo(a, 540); c.lineTo(a, 462); line("#efe0ee", 3);
+    // 东京塔
+    a = at(X3, 0.9) + 118; c.beginPath(); c.moveTo(a - 27, 740); c.quadraticCurveTo(a - 9, 660, a - 3, 552); c.moveTo(a + 27, 740); c.quadraticCurveTo(a + 9, 660, a + 3, 552); line("#f0532f", 4.4); c.beginPath(); for (i = 0; i < 7; i++) { y = 730 - i * 24; b = 25 * Math.pow(1 - i / 7.6, 1.5) + 3; r = 25 * Math.pow(1 - (i + 1) / 7.6, 1.5) + 3; c.moveTo(a - b, y); c.lineTo(a + r, y - 24); c.moveTo(a + b, y); c.lineTo(a - r, y - 24); } line("#f0532f", 1.7); box(a - 13, 652, 26, 10, 2, "#fff4e0"); box(a - 7, 592, 14, 7, 2, "#fff4e0"); c.beginPath(); c.moveTo(a, 552); c.lineTo(a, 514); line("#fff4e0", 2.6);
+    // 近的一排楼，窗户一格一格亮着
+    var win = [];
+    c.beginPath(); for (i = -26; i < 26; i++) { b = at(X3, 1) + i * 38; if (!see(b, 60)) continue; r = 34 + rn(i + 40) * 62 - (Math.abs(i) < 3 ? 14 : 0); c.rect(b, 770 - r, 39, 160); for (j = 0; j < 4; j++) for (k = 0; k < 6; k++) if (rn(i * 31 + j * 7 + k * 3) > 0.52) win.push(b + 5 + j * 8, 778 - r + k * 12); } fill("#4a2558");
+    c.beginPath(); for (i = 0; i < win.length; i += 2) c.rect(win[i], win[i + 1], 4.4, 6); fill("#ffcf7a");
+    c.globalAlpha = 1;
+    // 天台：一排雪鸭子举着小旗子
+    y = 772 + (1 - city) * 90; c.fillStyle = "#2c1838"; c.fillRect(0, y + 14, vw, 100); c.fillStyle = "#3d2350"; c.fillRect(0, y + 10, vw, 6);
+    k = T > NTO.POP ? 1 : 0; for (i = 0; i < 7; i++) duck(vw / 2 + (i - 3) * 50 + (at(X3, 1.15) - vw / 2), y - 4, 0.92, ["#e8703c", "#ffd24a", "#7bc3a8", "#ef7f9d", "#8ea6ee", "#ffd24a", "#e8703c"][i], Math.abs(Math.sin(T * (k ? 9 : 5) + i * 0.7)) * (k ? 17 : 6));
+  }
+
+  // ── 汤咖喱热气球：气球是一片莲藕
+  x = at(X2 + 250 * K, 0.95);
+  if (see(x, 100)) {
+    y = 470 + Math.sin(T * 1.6) * 9; c.save(); c.translate(x, y); c.rotate(Math.sin(T * 1.3) * 0.05); c.scale(1.15, 1.15);
+    c.beginPath(); c.moveTo(-34, 34); c.lineTo(-30, 80); c.moveTo(34, 34); c.lineTo(30, 80); c.moveTo(0, 48); c.lineTo(0, 78); line("#8a6a4a", 1.8);
+    circ(0, 0, 50, "#d8b884"); circ(0, 0, 46, "#f5e4bf"); circ(0, 0, 7, "#a9835a"); for (i = 0; i < 7; i++) oval(Math.cos(i * 0.8976 + T * 0.3) * 27, Math.sin(i * 0.8976 + T * 0.3) * 27, 8, 8, "#a9835a");
+    oval(0, 82, 42, 11, "#2f2b30"); oval(0, 82, 37, 8, "#ec8a2e"); circ(-17, 81, 6, "#f7ecd0"); circ(-17, 81, 2.4, "#f0b429"); box(-6, 75, 20, 6, 3, "#5f9a45"); box(12, 80, 16, 5, 2.5, "#d8483a");
+    c.beginPath(); c.moveTo(-42, 83); c.quadraticCurveTo(-36, 118, -13, 120); c.lineTo(13, 120); c.quadraticCurveTo(36, 118, 42, 83); c.quadraticCurveTo(0, 104, -42, 83); c.closePath(); fill("#2f2b30");
+    c.restore();
+  }
+
+  // ── 飘雪，以及从眼前掠过的云
+  a = sm((q - 0.2) / 0.08) * (1 - sm((q - 0.7) / 0.12));
+  if (a > 0.01) { c.globalAlpha = 0.85 * a; c.fillStyle = "#fff"; c.beginPath(); for (i = 0; i < 80; i++) { r = 1.3 + rn(i + 5) * 2.4; x = (rn(i) * (vw + 60) - cam * 0.25 * (0.5 + r * 0.2) + Math.sin(T + i) * 10) % (vw + 60); if (x < 0) x += vw + 60; y = (rn(i + 33) * 880 + T * (52 + r * 26)) % 880 - 20; c.moveTo(x - 30 + r, y); c.arc(x - 30, y, r, 0, TAU); } c.fill(); c.globalAlpha = 1; }
+  [[300, 610, 2.6], [350, 420, 1.7], [860, 250, 1.6], [1450, 640, 2.6], [1500, 330, 1.8], [1420, 760, 2.4]].forEach(function (o) { x = at(o[0] * K, 1.9); if (see(x, 210)) cloud(x, o[1], o[2], 0.92, o[0] > 1000 ? "#fff4ec" : "#fff"); });
+
+  // ── 飞机。CD 机也是飞机：黄色机身，侧面一张会转的 CD
+  var plane = function (px, py, z, rot, cheer) {
+    c.save(); c.translate(px, py); c.rotate(rot); c.scale(z, z);
+    // 开飞机的是 Nana：皮衣、白围巾。后座是熊猫鱼。画法在上面的 nanaFigNana / nanaFigFish 里
+    var kid = function (kx, isNana) {
+      c.save(); c.translate(kx, -33 + Math.sin(T * 7 + kx) * 0.8); c.scale(0.92, 0.92); if (isNana) c.rotate(0.05);
+      var y1 = Math.sin(T * 13 + kx) * 5, y2 = Math.sin(T * 13 + kx + 1) * 7;
+      c.beginPath(); c.moveTo(-6, 18); c.quadraticCurveTo(-26, 14 + y1, isNana ? -50 : -44, 26 + y2); line(isNana ? "#fdfdfb" : "#e8703c", 9); if (isNana) { c.beginPath(); c.moveTo(-10, 21); c.quadraticCurveTo(-24, 14 + y1, -40, 14 + y2); line("#dfe3ea", 5); }
+      var bl = (T + (isNana ? 0 : 0.9)) % 2.6 < 0.12, e = T - NTO.POP, m = bl && !cheer ? "blink" : "smile";
+      if (cheer > 0.3) m = isNana ? (e > 0.55 && e < 1.7 ? "wink" : "grin") : "grin";
+      nanaFigCanvas(c, isNana ? nanaFigNana({ mood: m, wind: 1, t: T, scarf: "#fdfdfb", arm: cheer > 0.3 ? "peace" : "" }) : nanaFigFish({ mood: m, wind: 1, t: T, scarf: "#e8703c", arms: cheer }));
+      c.restore();
+    };
+    // 尾巴
+    c.beginPath(); c.moveTo(-60, -4); c.lineTo(-92, -40); c.quadraticCurveTo(-78, -46, -70, -38); c.lineTo(-42, -10); c.closePath(); fill("#c8382e");
+    poly([44, -10, 55, -31, 60, -10], "rgba(220,240,255,0.75)");
+    c.save(); c.beginPath(); c.rect(-160, -140, 320, 142); c.clip(); kid(-33, false); kid(23, true); c.restore();
+    // 机身
+    c.beginPath(); c.moveTo(-90, -6); c.quadraticCurveTo(-40, -14, 48, -14); c.quadraticCurveTo(74, -10, 74, 5); c.quadraticCurveTo(72, 24, 40, 27); c.quadraticCurveTo(-30, 28, -90, -6); c.closePath(); fill("#f6c824");
+    c.beginPath(); c.moveTo(-79, 0); c.quadraticCurveTo(-20, 17, 74, 7); c.quadraticCurveTo(71, 24, 40, 27); c.quadraticCurveTo(-28, 28, -79, 0); c.closePath(); fill("#c8382e");
+    // CD
+    c.save(); c.translate(-14, 5); circ(0, 0, 15.5, "#1c1a26"); circ(0, 0, 13.5, "#dfe5f0"); c.rotate(T * 5); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 13.5, -0.4, 0.5); c.closePath(); fill("#f7c0dc"); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 13.5, 2.74, 3.64); c.closePath(); fill("#b4e4f2"); circ(0, 0, 4.4, "#1c1a26"); circ(0, 0, 1.8, "#dfe5f0"); c.restore();
+    // 机翼、尾翼、轮子
+    c.beginPath(); c.moveTo(34, 10); c.quadraticCurveTo(42, 14, 34, 20); c.lineTo(-10, 42); c.quadraticCurveTo(-26, 44, -22, 36); c.lineTo(8, 12); c.closePath(); fill("#ffdb55"); line("#d9a514", 1.4);
+    c.beginPath(); c.moveTo(-70, -5); c.lineTo(-98, 6); c.quadraticCurveTo(-100, 0, -92, -6); c.closePath(); fill("#ffdb55");
+    c.beginPath(); c.moveTo(44, 26); c.lineTo(48, 38); line("#6b4a36", 3); circ(49, 40, 6.4, "#2f2b30"); circ(49, 40, 2.4, "#cfd6e6");
+    // 螺旋桨
+    circ(76, 3, 5.4, "#2f2b30"); oval(80, 3, 4, 27, "rgba(255,255,255,0.42)"); a = Math.sin(T * 46) * 25; c.beginPath(); c.moveTo(80, 3 - a); c.lineTo(80, 3 + a); line("rgba(70,50,60,0.75)", 3.4);
+    c.restore();
+  };
+
+  // ── 用云写「Nana」
+  var LX = vw / 2 - 157, LY = 122, wp = sm((T - NTO.WRITE) / NTO.WLEN) * 0.35 + cl((T - NTO.WRITE) / NTO.WLEN) * 0.65, done = wp * pen.len, tip = null;
+  if (T >= NTO.WRITE) {
+    var trace = function () { c.beginPath(); for (var n = 0; n < pen.length && pen[n].l <= done; n++) { var p = pen[n]; if (n && pen[n - 1].s === p.s) c.lineTo(LX + p.x, LY + p.y); else c.moveTo(LX + p.x, LY + p.y); } };
+    // 云的毛边：一团一团，刚写出来的小，慢慢鼓起来
+    a = sm((T - NTO.POP) / 0.8);
+    trace(); line("rgba(120,40,90,0.22)", 21);
+    c.fillStyle = "#fff"; c.beginPath(); for (i = 0; i < pen.length && pen[i].l <= done; i += 2) { r = (4.4 + rn(i) * 3.2) * (0.45 + 0.55 * cl((done - pen[i].l) / 90)) + Math.sin(T * 2.4 + i) * 0.5; x = LX + pen[i].x + (rn(i + 7) - 0.5) * 6; y = LY + pen[i].y + (rn(i + 17) - 0.5) * 6; c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU); } c.fill();
+    trace(); line("#fff", 10); if (a > 0) { trace(); line("rgba(255,214,120," + (0.95 * a).toFixed(2) + ")", 4.2); }
+    for (i = 1; i < pen.length - 1 && pen[i].l < done; i++) {}
+    tip = pen[i];
+  }
+
+  // 飞机飞到哪了：路上在屏幕中间；写字的时候变小，机头跟着笔画转；写完绕出去，再从左边飞回来
+  var hx = vw * 0.5 + Math.sin(T * 0.9) * 10, hy = 372 + Math.sin(T * 2.1) * 11, hr = Math.sin(T * 2.1 + 1) * 0.05 - 0.04;
+  if (T < 1.1) { a = 1 - Math.pow(1 - cl(T / 1.1), 3); hx = -130 + (hx + 130) * a; hy += (1 - a) * 120; hr -= (1 - a) * 0.3; }
+  if (T < NTO.WRITE) {
+    a = sm((T - NTO.WRITE + 0.75) / 0.75); x = LX + pen[0].x; y = LY + pen[0].y;
+    if (T > 0.5 && a < 0.4) { c.setLineDash([10, 11]); c.lineDashOffset = T * 200; c.beginPath(); c.moveTo(hx - 108, hy + 2); for (i = 1; i < 14; i++) c.lineTo(hx - 108 - i * 22, hy + 2 + Math.sin(T * 2.1 - i * 0.26) * 11 * cl(i / 4) + (T < 1.4 ? i * i * 0.5 : 0)); c.globalAlpha = (1 - a * 2.5) * 0.9; line("#fff", 3.4); c.setLineDash([]); c.globalAlpha = 1; }
+    plane(hx + (x - hx) * a, hy + (y - hy) * a + Math.sin(a * 3.1416) * 40, 1.14 - 0.7 * a, hr * (1 - a) - a * 1.4 * sm(a), 0);
+  } else if (T < NTO.WRITE + NTO.WLEN) {
+    var p0 = pen[Math.max(0, i - 5)], p1 = pen[Math.min(pen.length - 1, i + 5)]; if (p0.s !== tip.s) p0 = tip; if (p1.s !== tip.s) p1 = tip;
+    var p2 = pen[i - 1], f = cl((done - p2.l) / Math.max(0.01, tip.l - p2.l)); plane(LX + p2.x + (tip.x - p2.x) * f, LY + p2.y + (tip.y - p2.y) * f, 0.44, Math.atan2(p1.y - p0.y, p1.x - p0.x), 0);
+  } else {
+    a = (T - NTO.WRITE - NTO.WLEN) / 0.55; k = pen[pen.length - 1];
+    if (a < 1) plane(LX + k.x + a * a * (vw - LX - k.x + 120), LY + k.y - Math.sin(a * 2.2) * 60, 0.44 + a * 0.3, -0.9 + a * 0.9, 0);
+    else { b = 1 - Math.pow(1 - cl((T - NTO.WRITE - NTO.WLEN - 0.55) / 0.95), 3); plane(-150 + (vw * 0.5 + 6 + 150) * b, 584 + Math.sin(T * 2.3) * 8 + (1 - b) * 40, 1.36, -0.05 + Math.sin(T * 2.3 + 1) * 0.04 - (1 - b) * 0.14, sm((T - NTO.POP) / 0.3)); }
+  }
+
+  // ── 字
+  var word = function (txt, wx, wy, size, z, al, col, edge) { if (al <= 0 || z <= 0) return; c.save(); c.globalAlpha = al; c.translate(wx, wy); c.scale(z, z); c.font = "bold " + size + "px " + FF; c.strokeStyle = edge; c.lineWidth = size > 24 ? size * 0.2 : 3; c.strokeText(txt, 0, 0); c.fillStyle = col; c.fillText(txt, 0, 0); c.restore(); };
+  a = 1 - sm((T - 4.3) / 0.35); b = "rgba(34,38,84,0.72)";
+  if (a > 0) {
+    word("和 Nana 一起的旅行", vw / 2, 150 + (1 - sm((T - 0.55) / 0.5)) * 14, 29, 1, a * sm((T - 0.55) / 0.5), "#fff", b);
+    ["实", "在", "太", "棒", "了", "！"].forEach(function (o, n) { r = cl((T - 2.2 - n * 0.07) / 0.45); word(o, vw / 2 + (n - 2.35) * 46, 212 + Math.sin(T * 5 - n * 0.7) * 2.5, 45, pop(r), a * cl(r * 5), "#ffdf7a", b); });
+  }
+  // 三枚奖章，一枚一枚蹦出来
+  ["会帮忙吵架", "会看导航", "会照顾人"].forEach(function (o, n) {
+    r = cl((T - NTO.MED - n * 0.62) / 0.5); if (r <= 0) return;
+    var mx = vw / 2 + (n - 1) * 119, my = 310 + Math.sin(T * 2.6 + n) * 3, e = T - NTO.MED - n * 0.62, m;
+    if (e < 0.7) { c.globalAlpha = 1 - e / 0.7; c.beginPath(); for (m = 0; m < 12; m++) { c.moveTo(mx + Math.cos(m * 0.5236) * (44 + e * 30), my + Math.sin(m * 0.5236) * (44 + e * 30)); c.lineTo(mx + Math.cos(m * 0.5236) * (50 + e * 58), my + Math.sin(m * 0.5236) * (50 + e * 58)); } line("#ffe9a0", 3); c.globalAlpha = 1; }
+    c.save(); c.translate(mx, my); c.scale(pop(r), pop(r)); c.rotate((1 - r) * -0.8 + Math.sin(T * 2 + n) * 0.03);
+    c.beginPath(); for (m = 0; m <= 72; m++) { a = m / 72 * TAU; b = 46 + Math.cos(a * 18) * 2.4; if (m) c.lineTo(Math.cos(a) * b, Math.sin(a) * b); else c.moveTo(b, 0); } c.closePath(); fill("#ffc928"); line("rgba(92,28,84,0.6)", 2.4);
+    circ(0, 0, 40, "#fff3cf"); circ(0, 0, 37, ["#ffd9c2", "#cfe6f4", "#dcd6f5"][n]);
+    if (n === 0) { // 一摞书，盖了「已退」；旁边冒出一个感叹号
+      [["#5aa7c8", -21, 15, 42], ["#f3ead8", -18, 5, 39], ["#e8703c", -22, -5, 41], ["#7bb07a", -18, -15, 38]].forEach(function (v) { box(v[1], v[2], v[3], 9.4, 2, v[0]); box(v[1] + v[3] - 6, v[2] + 1.6, 5, 6.2, 1, "#fffdf4"); });
+      b = cl((e - 0.42) / 0.16); if (b > 0) { c.save(); c.translate(-2, 9); c.rotate(-0.22); c.scale(2.2 - 1.2 * b, 2.2 - 1.2 * b); c.globalAlpha = b; box(-19, -11, 38, 22, 4, "#fffaf0"); c.beginPath(); c.rect(-16.5, -8.5, 33, 17); line("#c8382e", 2); c.fillStyle = "#c8382e"; c.font = "bold 14px " + FF; c.fillText("已退", 0, 5.2); c.restore(); }
+      c.save(); c.translate(21, -21); c.rotate(Math.sin(T * 10) * 0.12); circ(0, 0, 13, "#fff"); poly([-10, 6, -15, 15, -2, 12], "#fff"); c.fillStyle = "#c8382e"; c.font = "bold 21px " + FF; c.fillText("！", 5, 7.5); c.restore();
+    } else if (n === 1) { // 手机地图，路线自己画出来，终点落下一枚图钉
+      c.save(); c.rotate(0.1); box(-19, -30, 38, 60, 7, "#2f2b30"); box(-15.5, -26, 31, 52, 4, "#e6f0dc"); c.beginPath(); c.moveTo(-15, -8); c.lineTo(15, -14); c.moveTo(-15, 12); c.lineTo(15, 6); c.moveTo(-5, -25); c.lineTo(3, 25); line("#fff", 5);
+      c.setLineDash([60 * cl((e - 0.3) / 0.7), 200]); c.beginPath(); c.moveTo(-9, 21); c.lineTo(-10.5, 11.5); c.lineTo(0, 9.5); c.lineTo(-3.4, -10); c.lineTo(9, -12.4); line("#3d7de0", 3.8); c.setLineDash([]); circ(-9, 21, 3.6, "#3d7de0");
+      b = cl((e - 0.8) / 0.3); if (b > 0) { c.translate(9, -13 - (1 - b * b) * 20 - Math.abs(Math.sin(T * 4)) * 2 * b); c.globalAlpha = b; c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-3, -7, -9, -9, -9, -16); c.arc(0, -16, 9, Math.PI, 0); c.bezierCurveTo(9, -9, 3, -7, 0, 0); c.closePath(); fill("#e5483a"); circ(0, -16, 3.6, "#fff"); }
+      c.restore();
+    } else { // 下着雪，有人给小鸭子撑了伞、围了围巾
+      c.fillStyle = "#fff"; for (m = 0; m < 9; m++) { a = (m * 0.137 + T * 0.35) % 1; b = -30 + m * 7.5; if (Math.abs(b) < 21 && a > 0.3) continue; circ(b, -24 + a * 46, 1.7, "#fff"); }
+      c.beginPath(); c.moveTo(13, 20); c.lineTo(9, -14); line("#6b4a36", 2.4); duck(-3, 11, 0.92, null, Math.abs(Math.sin(T * 5)) * 1.6);
+      c.beginPath(); c.moveTo(-16, 9); c.quadraticCurveTo(-7, 14, 2, 8); line("#e8703c", 4.6); c.beginPath(); c.moveTo(1, 9); c.lineTo(5, 18); line("#e8703c", 4.4);
+      b = pop((e - 0.35) / 0.45); c.save(); c.translate(9, -13); c.rotate(-0.16); c.scale(Math.max(0.12, b), 1); c.beginPath(); c.moveTo(-28, 4); c.quadraticCurveTo(-24, -19, 0, -20); c.quadraticCurveTo(24, -19, 28, 4); c.quadraticCurveTo(18.6, -3, 9.3, 4); c.quadraticCurveTo(0, -3, -9.3, 4); c.quadraticCurveTo(-18.6, -3, -28, 4); c.closePath(); fill("#e5574a"); c.beginPath(); c.moveTo(-9.3, 4); c.quadraticCurveTo(-8, -14, 0, -20); c.quadraticCurveTo(8, -14, 9.3, 4); line("rgba(255,255,255,0.55)", 1.6); c.restore();
+    }
+    c.restore();
+    word(o, mx, 384, 21, 1, cl((e - 0.2) / 0.25), "#fff", "rgba(92,28,84,0.85)");
+  });
+  if (T > NTO.POP) {
+    ["真", "的", "好", "厉", "害", "！"].forEach(function (o, n) { r = cl((T - NTO.POP - n * 0.08) / 0.5); word(o, vw / 2 + (n - 2.35) * 54, 452 + Math.sin(T * 5 - n * 0.7) * 3, 53, pop(r), cl(r * 5), "#ffe27a", "rgba(92,28,84,0.85)"); });
+    // 一顶小王冠，掉下来，歪着戴在 N 上
+    r = cl((T - NTO.POP - 0.45) / 0.75); if (r > 0) { a = r < 0.55 ? 1 - Math.pow(r / 0.55, 2) : Math.sin((r - 0.55) / 0.45 * 3.1416) * 0.1; c.save(); c.translate(LX + 20, LY - 8 - a * 240); c.rotate(-0.24 + (1 - r) * 0.5); c.beginPath(); c.moveTo(-21, 0); c.lineTo(-25, -24); c.lineTo(-11, -13); c.lineTo(0, -31); c.lineTo(11, -13); c.lineTo(25, -24); c.lineTo(21, 0); c.closePath(); fill("#ffc928"); line("#b9791a", 2.2); circ(-25, -25, 3.4, "#ff7a6a"); circ(0, -32, 3.8, "#7bd0e8"); circ(25, -25, 3.4, "#ff7a6a"); box(-21, -5, 42, 6, 2, "#ff9d2e"); c.restore(); }
+    // 彩纸：从两边喷出来，再慢慢飘下去
+    r = T - NTO.POP - 0.1; if (r > 0) for (i = 0; i < 84; i++) { k = i % 2 ? 1 : -1; a = 1 - Math.pow(0.12, r); x = vw / 2 - k * (vw / 2 + 10) + k * (40 + rn(i) * vw * 0.95) * a; y = 640 - (190 + rn(i + 50) * 470) * a + r * r * (16 + rn(i + 90) * 26); if (y > 850) continue; c.save(); c.globalAlpha = cl(r * 6) * cl((3.4 - r) / 0.7); c.translate(x + Math.sin(T * 3 + i) * 6, y); c.rotate(T * (2 + rn(i) * 4) + i); c.scale(1, Math.cos(T * 6 + i)); c.fillStyle = ["#ffd24a", "#ff7a6a", "#7bd0c0", "#fff", "#9fb4ff", "#ffa9c8"][i % 6]; c.fillRect(-4, -2.6, 8, 5.2); c.restore(); }
+  }
+  c.restore();
+};
+function TripOpening(_refTO) {
+  var onClose = _refTO.onClose;
+  var h = React.createElement;
+  var _g = useState(false); var gone = _g[0]; var setGone = _g[1];
+  var doneRef = useRef(false);
+  var cvRef = useRef(null);
+  var finish = function () { if (doneRef.current) return; doneRef.current = true; setGone(true); setTimeout(function () { onClose(); }, 700); };
+  useEffect(function () {
+    var cv = cvRef.current, raf = 0, alive = true, t0 = 0, last = 0, t = 0;
+    var ctx = cv && cv.getContext ? cv.getContext("2d") : null;
+    if (!ctx) { t = setTimeout(finish, 1200); return function () { clearTimeout(t); }; }
+    // 完整的看过一次，以后只放写名字那一段；手机设了「减少动态效果」的，只给最后那张不动的画面
+    var calm = false, seen = false, force = "";
+    try { calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (_) {}
+    try { force = ((location.search || "").match(/[?&]trip=([12])/) || [])[1] || ""; seen = localStorage.getItem("nana-trip-open") === "1"; } catch (_) {}
+    var from = (force ? force === "2" : seen) ? NTO.SHORT : 0;
+    var pen = nanaTripOpenPen(), W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+    var paint = function (T) { try { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); nanaTripOpenDraw(ctx, W, H, T, pen); return true; } catch (_) { finish(); return false; } };
+    var fit = function () { W = cv.clientWidth || window.innerWidth; H = cv.clientHeight || window.innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (calm) paint(NTO.END - 1); };
+    fit(); window.addEventListener("resize", fit);
+    // 不管动画跑得怎样，到点一定退场，不挡着进门
+    t = setTimeout(finish, calm ? 3200 : (NTO.END - from) * 1000 + 300);
+    var slow = 0, n = 0;
+    var frame = function (now) {
+      if (!alive) return; if (!t0) { t0 = now; last = now; }
+      // 手机跟不上就把清晰度降一档，先保证顺
+      n++; if (n > 5 && dpr > 1 && now - last > 40 && now - last < 400) { slow++; if (slow > 12) { slow = 0; dpr = Math.max(1, dpr - 0.5); fit(); } } last = now;
+      var T = from + (now - t0) / 1000;
+      if (!seen && !force && T > NTO.POP) { seen = true; try { localStorage.setItem("nana-trip-open", "1"); } catch (_) {} }
+      if (paint(T)) raf = requestAnimationFrame(frame);
+    };
+    if (!calm) raf = requestAnimationFrame(frame);
+    return function () { alive = false; clearTimeout(t); try { cancelAnimationFrame(raf); } catch (_) {} window.removeEventListener("resize", fit); };
+  }, []);
+  return h("div", { "data-k": "tripopen", role: "img", "aria-label": "和 Nana 一起的旅行，实在太棒了！Nana 会帮忙吵架，会看导航，会照顾人，真的好厉害！", onClick: finish, style: { position: "fixed", left: 0, top: 0, right: 0, bottom: 0, zIndex: 10000, background: "linear-gradient(180deg,#60aae2,#ffe2c8)", cursor: "pointer", opacity: gone ? 0 : 1, transition: "opacity 0.7s ease", overflow: "hidden" } },
+    h("canvas", { ref: cvRef, style: { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", display: "block" } }),
+    h("div", { style: { position: "absolute", left: 0, right: 0, bottom: "calc(14px + env(safe-area-inset-bottom))", textAlign: "center", color: "rgba(255,255,255,0.9)", fontSize: "0.72rem", fontFamily: "'Nunito', system-ui", letterSpacing: "1px", textShadow: "0 1px 4px rgba(0,0,0,0.55)" } }, "（点一下进门）"));
+}
+// 开屏跟着皮肤走：日落海滨用上面那段，贝克街还是小鲨鱼猫；十二月两套皮肤都换成粒子圣诞树；旅行开屏在的日子先放它
 function PhotoOpeningEgg(_refPO3) {
-  return React.createElement(nanaXmasDay() ? XmasTreeOpening : (NANA_SKIN() === "sunset" ? SunsetOpening : CatOpening), _refPO3);
+  return React.createElement(nanaTripOpenOn() ? TripOpening : nanaXmasDay() ? XmasTreeOpening : (NANA_SKIN() === "sunset" ? SunsetOpening : CatOpening), _refPO3);
 }
 function NanasHome() {
   var _useState321 = useState(true),
@@ -31538,7 +32394,7 @@ function NanasHome() {
     }
   }, home && !nanaBakerOn() && /*#__PURE__*/React.createElement(HouseMap, {
     onEnter: enterRoom
-  }), room && !activity && room.id !== "bedroom" && room.id !== "living" && room.id !== "basement" && room.id !== "london" && room.id !== "travel" && room.id !== "disney" && room.id !== "meisha" && room.id !== "hk2" && room.id !== "hkd" && /*#__PURE__*/React.createElement("div", null, room.id !== "gaming" && /*#__PURE__*/React.createElement("button", {
+  }), room && !activity && room.id !== "bedroom" && room.id !== "living" && room.id !== "basement" && room.id !== "london" && room.id !== "travel" && room.id !== "disney" && room.id !== "meisha" && room.id !== "hk2" && room.id !== "trip" && room.id !== "hkd" && /*#__PURE__*/React.createElement("div", null, room.id !== "gaming" && /*#__PURE__*/React.createElement("button", {
     onClick: function onClick() {
       return setRoom(null);
     },
