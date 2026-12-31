@@ -8340,7 +8340,7 @@ function NanaLightbox(_refLB) {
 }
 
 // ── 💕 我们的小本本（Supabase 共享存储，双人互看）──────────────
-var NANA_VER = "v2026.8.2-386";
+var NANA_VER = "v2026.8.2-387";
 // 🌴 小屋皮肤：baker = 贝克街 221B（原来的样子）；sunset = 日落海滨霓虹（原创的配色和图案）。存在本机，「更多」里能切。
 // 预览：网址加 ?skin=sunset / ?skin=baker
 var NANA_SKIN = function () {
@@ -17677,7 +17677,9 @@ var TRIP_SCENES = [
   // 回程
   { id: "plane",   ch: "back", d: "12/30", phs: ["peek", "peek", "plane"], t: "最后还是拿出来了",   b: "上飞机了，先听 CD。Tower 限定的 CD 机，黄色的。不能托运，又从行李里拿了出来。", hint: ["👆 CD 后面是谁", "👆 给 CD 机办个登机牌"], steps: 2, b2: "那套漫画没带走，它坐进了客舱，还占了一整张小桌板。" },
   { id: "meal2",   ch: "back", d: "12/30", ph: "meal2",  t: "第二份飞机餐",       b: "还是六格小菜。", hint: "👆 和 23 号那份摆在一起", b2: "去的时候有一瓶养乐多，回来的时候有一包米果。一头一尾。" },
+  { id: "alarm",   ch: "back", d: "闹钟", t: "敲锣打鼓", b: "Nana 说，我的闹钟是敲锣打鼓。", hint: ["👆 闹钟响了（点了有声音）", "👆 第二天", "👆 换个铃声", "👆 再换一个", "👆 再换一个", "👆 再换一个"], steps: 6, b2: "连着两天，把睡得很轻的她吵醒了，又烦躁又难受。然后她让我换铃声，还要一个一个放给她听，看看哪个不吵闹。哈哈哈。" },
   { id: "clinks",  ch: "back", d: "12/24 - 12/27", pre: ["mug", "choco", "kampai2", "cheese"], t: "一路都在碰杯", b: "酒碰酒，饼干碰饼干，酒碰酒，奶酪碰布丁。", hint: "👆 一起碰", b2: "叮，叮，叮，叮。" },
+  { id: "gift",    ch: "back", d: "礼物", ph: "gift", t: "Nana 给我买的", b: "两张小卡片，放在一块蓝布上。", hint: ["👆 翻开一张", "👆 再翻一张", "👆 泡进去"], steps: 3, b2: "一对橙色的，上面有金色的玫瑰。一对蓝色的，像两小池温泉。函馆房间里那池带不走，这两池可以。" },
   { id: "end",     ch: "back", d: "12/30",               t: "感觉要被腌入味儿了", b: "我们吃了好多汤咖喱。", hint: "👆 再泡一次", b2: "入味了。", c: 6 }
 ];
 // 要在图上找的东西：[名字, x, y, 半径, 标签往哪放]
@@ -17697,6 +17699,44 @@ var TRIP_PICK = {
   shoes: [["L", 60, 0, 85, 200, 84, 176, "选左边", 1], ["R", 145, 0, 85, 200, 218, 176, "选右边", 1]]
 };
 var tripDone = function (sc, st) { var F = TRIP_FIND[sc.id]; return F ? F.every(function (x) { return (st.f || {})[x[0]]; }) : (st.n || 0) >= (sc.steps || 1); };
+// 闹钟那一幕的声音，都是现算出来的，没用别人的铃声。只在点的时候响；手机不支持、或者关了声音，画面照样能玩
+var TRIP_SND = { ac: null, out: null, off: false };
+var TRIP_RINGS = ["叮铃铃", "滴滴滴", "小鸟叫", "八音盒"];
+// 一个音：什么时候响、频率从多少到多少、多响、多长、什么波形
+var tripTone = function (ac, out, t, f0, f1, v, len, type) {
+  var o = ac.createOscillator(), g = ac.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.6);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(out); o.start(t); o.stop(t + len + 0.02);
+};
+var tripHiss = function (ac, out, t, hz, v, len) {
+  var n = Math.floor(ac.sampleRate * len), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), k, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  for (k = 0; k < n; k++) d[k] = Math.random() * 2 - 1;
+  s.buffer = b; f.type = "bandpass"; f.frequency.value = hz; f.Q.value = 0.7; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f); f.connect(g); g.connect(out); s.start(t);
+};
+// 锣鼓点：[第几拍, 敲什么]，画面跟着同一张表跳。一拍 0.16 秒，就是画面的两格
+var TRIP_BEAT = [[0, "咚"], [1, "咚"], [2, "锵"], [4, "咚"], [5, "咚"], [6, "锵"], [8, "咚"], [9, "锵"], [10, "咚"], [11, "锵"], [12, "咣"]];
+var tripRingAt = function (ac, out, n, t) {
+  if (n <= 2) TRIP_BEAT.forEach(function (b) {
+    var u = t + b[0] * 0.16;
+    if (b[1] === "咚") { tripTone(ac, out, u, 170, 62, 0.5, 0.26); tripHiss(ac, out, u, 420, 0.16, 0.05); }
+    else if (b[1] === "锵") { tripHiss(ac, out, u, 6200, 0.32, 0.24); tripTone(ac, out, u, 1240, 1190, 0.07, 0.3, "triangle"); }
+    else [[196, 0.26], [287, 0.16], [409, 0.12], [563, 0.08], [811, 0.05]].forEach(function (p) { tripTone(ac, out, u, p[0] * 1.03, p[0], p[1], 1.5); });
+  });
+  else if (n === 3) { for (var k = 0; k < 26; k++) if (k % 13 < 10) tripTone(ac, out, t + k * 0.075, k % 2 ? 1568 : 1319, k % 2 ? 1568 : 1319, 0.16, 0.12, "triangle"); }
+  else if (n === 4) [0, 1, 2, 5, 6, 7, 10, 11, 12].forEach(function (k) { tripTone(ac, out, t + k * 0.14, 2093, 2093, 0.07, 0.1, "square"); });
+  else if (n === 5) [[0, 2700, 3500], [0.13, 3300, 2900], [0.5, 2500, 3700], [0.64, 3600, 3000], [0.77, 2900, 3500], [1.35, 2700, 3400], [1.5, 3400, 2800], [1.66, 2800, 3300]].forEach(function (p) { tripTone(ac, out, t + p[0], p[1], p[2], 0.11, 0.13); });
+  else [[0, 784], [1, 988], [2, 1175], [3, 988], [4, 880], [5, 1047], [6, 784], [8, 659], [9, 784]].forEach(function (p) { tripTone(ac, out, t + p[0] * 0.24, p[1], p[1], 0.15, 0.9); tripTone(ac, out, t + p[0] * 0.24, p[1] * 3, p[1] * 3, 0.025, 0.35); });
+};
+var tripHush = function () { var S = TRIP_SND; try { if (S.out) { S.out.gain.setTargetAtTime(0.0001, S.ac.currentTime, 0.03); S.out = null; } } catch (_) {} };
+var tripRing = function (n) {
+  var S = TRIP_SND; tripHush(); if (S.off) return;
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    if (!S.ac) S.ac = new AC();
+    if (S.ac.state !== "running" && S.ac.resume) S.ac.resume();
+    S.out = S.ac.createGain(); S.out.gain.value = 1.2; S.out.connect(S.ac.destination);
+    tripRingAt(S.ac, S.out, n, S.ac.currentTime + 0.05);
+  } catch (_) {}
+};
 // 这一幕现在该放哪张照片：phs 是点几下换哪张，空着的那一格是画的；pre 是画里要用的小图
 var tripPh = function (sc, st) { return sc.phs ? sc.phs[Math.min(sc.phs.length - 1, st.n || 0)] : sc.ph || ""; };
 var tripPhAll = function (sc) { return (sc.phs || [sc.ph]).concat(sc.pre || []).filter(function (p, i, a) { return p && a.indexOf(p) === i; }); };
@@ -17761,10 +17801,34 @@ var tripArt = function (sc, T, st, act) {
     chin: [["M-17 58 Q-31 40 -19 18", null, "CD", 9], ["M-17 58 Q-31 40 -19 18", null, "CC", 7.6], [nanaFigOval(-16.4, 14, 5, 6), "#ffe3cf", "#f3c3a6", 0.8]]
   };
   // 一个小人：谁、神情衣服、脸在哪、多大、歪多少、换什么颜色、身上加什么
+  // 被吵醒的 Nana：在平常的小人上换掉眼睛、眉毛和嘴，再加乱头发、捂耳朵。小人本身不动，开屏也在用
+  var grump = function (V, g) {
+    var P = [], O = nanaFigOval, ink = NFG.ink, eyes = 0, q;
+    V.forEach(function (p) {
+      var d = p[0];
+      if (g.ears && (/^M-?13 24 Q/.test(d) || d === O(-15.4, 47.6, 3.4, 3.4) || d === O(15.4, 47.6, 3.4, 3.4))) return;
+      if (/^M-10\.6 -5\.6/.test(d)) {
+        if (g.eye === "shut") P.push(["M-11.4 0.2 L-5 3.8 L-11.4 7.2 M11.4 0.2 L5 3.8 L11.4 7.2", null, ink, 1.9]);
+        else if (g.eye === "half") [-7.8, 7.8].forEach(function (x) { P.push(["M" + (x - 5) + " -4 H" + (x + 5) + " V3 H" + (x - 5) + " Z", NFG.skin]); P.push(["M" + (x - 4.4) + " " + (x < 0 ? 2.2 : 3.4) + " L" + (x + 4.4) + " " + (x < 0 ? 3.4 : 2.2), null, ink, 1.8]); });
+        if (g.bags) P.push(["M-11 10.4 Q-7.8 12.4 -4.8 10.6 M4.8 10.6 Q7.8 12.4 11 10.4", null, "#a98aa8", 1.3]);
+        P.push([g.brow > 1 ? "M-12 -7.4 L-3 -2.6 M3 -2.6 L12 -7.4" : g.brow ? "M-11.6 -6 L-3.8 -3.4 M3.8 -3.4 L11.6 -6" : d, null, "#8f2438", g.brow ? 1.9 : 1.1]); eyes = 0; return;
+      }
+      if (eyes && g.eye === "shut") return;
+      if (/^M-2 11\.4/.test(d) && g.mouth) { P.push(g.mouth === "yell" ? ["M-4.4 14.6 Q-4 9.8 0 9.8 Q4 9.8 4.4 14.6 Q0 12.8 -4.4 14.6 Z", "#b23a48", ink, 0.8] : g.mouth === "wave" ? ["M-4.6 13 Q-3 10.4 -1.5 12.4 T1.6 12.4 T4.6 12.2", null, "#a8433f", 1.6] : ["M-3.4 13.4 Q0 10.2 3.4 13.4", null, "#a8433f", 1.6]); return; }
+      P.push(p); if (/^M-18\.4 -3 C/.test(d)) eyes = 1;
+    });
+    if (g.hair) nanaFigLocks(P, [[-16, -20, -30, -29, 6, 3], [15, -21, 28, -32, 6, -3], [4, -27, 15, -41, 5, 3]], NFG.r2);
+    if (g.hair > 1) nanaFigLocks(P, [[-19, -12, -35, -13, 6, 3], [20, -12, 35, -17, 6, -3], [-9, -25, -20, -41, 6, 3], [-20, -4, -33, 4, 5, -3], [20, -4, 33, 1, 5, 3]], NFG.r2);
+    if (g.hair) nanaFigLocks(P, [[-15, -21, -26, -27, 2.4, 2], [14, -22, 24, -30, 2.4, -2]], NFG.r3, 0.5);
+    if (g.tear) [-1, 1].forEach(function (n) { P.push(["M" + n * 14 + " 5.6 q-2.4 4 0 5.4 q2.4 -1.4 0 -5.4 Z", "#8fd0f5", "#5aa6d8", 0.5]); });
+    if (g.ears) for (q = -1; q < 2; q += 2) { P.push(["M" + q * 13 + " 26 Q" + q * 34 + " 27 " + q * 24 + " 9", null, "#b9c1aa", 7.6]); P.push(["M" + q * 13 + " 26 Q" + q * 34 + " 27 " + q * 24 + " 9", null, "#e9ecdf", 6.4]); P.push([O(q * 20.6, 3.4, 4.6, 5.6), NFG.skin, "#e0a98c", 0.7]); P.push(["M" + q * 17.6 + " 1.4 h" + q * 3.4 + " M" + q * 17.4 + " 4 h" + q * 3.6, null, "#e0a98c", 0.8]); }
+    if (g.vein) P.push(["M21 -33 q3 3 0 6 M31 -33 q-3 3 0 6 M23 -35 q3 3 6 0 M23 -25 q3 -3 6 0", null, "#ff4a4a", 2]);
+    return P;
+  };
   var fig = function (key, who, o, fx, fy, z, rot, dye, add) {
     var N = who === "nana", bob = Math.sin(T * 0.09 + (N ? 0 : 2)) * 1.1, V;
     if (!o.mood) o.mood = (T + (N ? 0 : 23)) % 58 < 3 ? "blink" : "smile"; if (!o.show) o.show = "bust"; if (N && !o.coat) o.coat = "parka";
-    V = N ? nanaFigNana(o) : nanaFigFish(o); if (dye) V = V.map(function (p) { return [p[0], dye[p[1]] || p[1], dye[p[2]] || p[2], p[3], p[4]]; });
+    V = N ? nanaFigNana(o) : nanaFigFish(o); if (o.grump) V = grump(V, o.grump); if (dye) V = V.map(function (p) { return [p[0], dye[p[1]] || p[1], dye[p[2]] || p[2], p[3], p[4]]; });
     (add || []).forEach(function (a) { V = V.concat(ON[a].map(function (p) { var c = N ? "#f4f6f9" : "#41536f", d = N ? "#c3ccd8" : "#2c3a52"; return [p[0], p[1], p[2] === "CC" ? c : p[2] === "CD" ? d : p[2], p[3]]; })); });
     return h("g", { key: key, transform: "translate(" + fx.toFixed(1) + " " + (fy + bob).toFixed(1) + ") rotate(" + (rot || 0).toFixed(1) + ") scale(" + z + ")" }, nanaFigSvg(h, "fig", V));
   };
@@ -17852,6 +17916,61 @@ var tripArt = function (sc, T, st, act) {
   } else if (id === "plane" && N0 < 2) {
     ph = N0 ? Math.min(1, dt / 8) : 0; el.push(fig("fi", "fish", { mood: N0 ? "grin" : "calm" }, 66, 124, 1.4, 0)); x = 66 + Math.sin(T * 0.09) * 1; y = 128 + ph * 58;
     el.push(h("g", { key: "cd", transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + (-6 + ph * 3) + ")" }, h("rect", { x: -33, y: -33, width: 66, height: 64, rx: 2.4, fill: "#f3ecd6", stroke: "#b9b093", strokeWidth: 1.4 }), h("rect", { x: -33, y: -33, width: 6, height: 64, fill: "rgba(120,110,80,0.35)" }), h("circle", { cx: 6, cy: -2, r: 19, fill: "none", stroke: "#a8bf8e", strokeWidth: 6 }), h("circle", { cx: 6, cy: -2, r: 7, fill: "#e59a86" }), h("circle", { cx: -28, cy: 26, r: 6.4, fill: "#ffe3cf", stroke: "#f3c3a6", strokeWidth: 0.8 }), h("circle", { cx: 32, cy: 26, r: 6.4, fill: "#ffe3cf", stroke: "#f3c3a6", strokeWidth: 0.8 })));
+  } else if (id === "alarm") {
+    // 前两下是两天早上，后四下一个一个换铃声。最后换成哪个熊猫鱼没说，所以不定
+    var loud = N0 === 1 || N0 === 2, test = N0 > 2, bt = loud && dt < 40 ? dt / 2 : -1, PJ = { "#e9ecdf": "#bcd4f2", "#b9c1aa": "#86a6d0", "#f6f7ef": "#e4eefb" }, PK2 = { "#e9ecdf": "#f6cfd6", "#b9c1aa": "#d59aa8", "#f6f7ef": "#fdeaee" };
+    var hitN = bt < 0 ? null : TRIP_BEAT.filter(function (b) { return b[0] <= bt; }).pop(), kick = hitN ? Math.max(0, 1 - (bt - hitN[0]) / 1.6) : 0, jx = kick * Math.sin(T * 2.3) * 2.2;
+    el.push(h("rect", { key: "wl", x: 0, y: 0, width: W, height: 200, fill: test ? "#f1dcc0" : loud ? "#6f6596" : "#2c2f55" })); el.push(h("rect", { key: "fl", x: 0, y: 150, width: W, height: 50, fill: test ? "#c99f70" : loud ? "#544a72" : "#22243f" }));
+    el.push(h("rect", { key: "wn", x: 96, y: 8, width: 68, height: 56, rx: 4, fill: test ? "#bfe3f7" : loud ? "#ffc58a" : "#4a4c86", stroke: test ? "#fff" : "#c9bfe0", strokeWidth: 4 })); el.push(h("path", { key: "wn2", d: "M130 8 V64 M96 36 H164", stroke: test ? "#fff" : "#c9bfe0", strokeWidth: 2.6 }));
+    var up = test ? 1 : loud ? Math.min(1, dt / 3) : 0, who = [[92, "nana"], [168, "fish"]], lift = who.map(function (b, i) { return i && loud ? up * 0.45 : up; });
+    el.push(h("rect", { key: "hb", x: 38, y: 82, width: 184, height: 92, rx: 14, fill: test ? "#a8703e" : "#4a3a52" })); el.push(h("rect", { key: "hb2", x: 46, y: 90, width: 168, height: 40, rx: 9, fill: test ? "#b98150" : "#574660" }));
+    who.forEach(function (b, i) { el.push(h("rect", { key: "pl" + i, x: b[0] - 37, y: 104, width: 74, height: 44, rx: 15, fill: test ? "#fffaf0" : "#d8d6ea" })); });
+    who.forEach(function (b, i) {
+      var y0 = 128 - lift[i] * 30 - (loud && !i ? kick * 5 : 0), md = !N0 ? "blink" : i ? (N0 < 5 ? "calm" : "smile") : N0 === 6 ? "smile" : "calm";
+      // 第一天捂耳朵，第二天更糟；铃声一个比一个轻，Nana 也一点点缓过来
+      var gr = i || !N0 ? null : N0 === 1 ? (bt >= 0 ? { eye: "shut", brow: 1, mouth: "wave", ears: 1, hair: 1 } : { eye: "half", brow: 1, mouth: "frown", hair: 1 }) : N0 === 2 ? (bt >= 0 ? { eye: "shut", brow: 2, mouth: "yell", ears: 1, hair: 2, vein: 1, tear: 1 } : { eye: "half", brow: 2, mouth: "wave", hair: 2, bags: 1, vein: 1 }) : [{ eye: "shut", brow: 2, mouth: "frown", ears: 1, hair: 2, bags: 1 }, { eye: "half", brow: 1, mouth: "frown", hair: 2, bags: 1 }, { eye: "half", hair: 1 }, { hair: 1 }][N0 - 3];
+      el.push(fig("p" + i, b[1], { mood: md, coat: "shirt", show: up ? "bust" : "head", grump: gr }, b[0] + (i ? 0 : jx), y0, 1.12, up ? (i ? -3 : 3) : i ? -7 : 7, i ? PK2 : PJ));
+      if (!N0) [0, 1, 2].forEach(function (q) { ph = (T * 0.01 + q * 0.33 + i * 0.2) % 1; el.push(h("text", { key: "z" + i + q, x: (b[0] + (i ? 34 + ph * 14 : -34 - ph * 14)).toFixed(1), y: (98 - ph * 46).toFixed(1), fontSize: 10 + ph * 9, textAnchor: "middle", fill: "#cfd4ff", fontWeight: "bold", fillOpacity: Math.sin(ph * 3.14).toFixed(2) }, "z")); });
+    });
+    if (loud || N0 === 3 || N0 === 4) el.push(h("path", { key: "swt", d: "M196 76 q-4.4 7 0 9.4 q4.4 -2.4 0 -9.4 Z", fill: "#8fd0f5", stroke: "#5aa6d8", strokeWidth: 0.6 }));   // 熊猫鱼心虚
+    var q0 = (147 + lift[0] * 8).toFixed(1), q1 = (147 + lift[1] * 8).toFixed(1);
+    el.push(h("path", { key: "bl", d: "M32 200 V162 Q34 " + q0 + " 54 " + q0 + " Q92 " + (+q0 + 5) + " 130 " + ((+q0 + +q1) / 2 - 2).toFixed(1) + " Q168 " + (+q1 + 5) + " 206 " + q1 + " Q226 " + q1 + " 228 162 V200 Z", fill: "#d9705c" })); el.push(h("path", { key: "bm", d: "M33 167 Q92 " + (170 + lift[0] * 5).toFixed(1) + " 130 167 Q168 " + (170 + lift[1] * 5).toFixed(1) + " 227 167", fill: "none", stroke: "#c25a48", strokeWidth: 5 })); el.push(h("path", { key: "bn", d: "M128 172 Q132 186 129 200", fill: "none", stroke: "#c25a48", strokeWidth: 1.6, opacity: 0.6 }));
+    if (!test) {
+      el.push(h("path", { key: "tb", d: "M245 148 H287 V200 H245 Z", fill: "#7a5a4a" })); el.push(h("rect", { key: "tb2", x: 240, y: 143, width: 52, height: 7, rx: 2, fill: "#94705c" }));
+      el.push(h("g", { key: "phn", transform: "translate(" + (266 + jx * 1.6).toFixed(1) + " " + (143 - kick * 7).toFixed(1) + ") rotate(" + (jx * 4).toFixed(1) + ")" }, h("rect", { x: -11, y: -36, width: 22, height: 36, rx: 4, fill: "#15132c", stroke: "#8f88b8", strokeWidth: 1.2 }), h("rect", { x: -8.6, y: -33, width: 17.2, height: 30, rx: 2, fill: loud ? "#ff8a4a" : "#2f3260" }), h("text", { x: 0, y: -12, fontSize: 13, textAnchor: "middle" }, "⏰")));
+    }
+    if (loud) {
+      el.push(pill("day", 34, 17, N0 === 1 ? "第一天" : "第二天", 52, "#ffe08a", "#33264a"));
+      if (bt >= 0) {
+        var on = function (c) { return hitN && hitN[1] === c ? kick : 0; }, pop = Math.min(1, dt / 4);
+        for (k = 0; k < 14; k++) { x = k * 0.449 + T * 0.03; y = 27 + kick * 9; el.push(h("path", { key: "ry" + k, d: "M" + (266 + Math.cos(x) * y).toFixed(1) + " " + (122 + Math.sin(x) * y).toFixed(1) + " L" + (266 + Math.cos(x) * (y + 10 + kick * 8)).toFixed(1) + " " + (122 + Math.sin(x) * (y + 10 + kick * 8)).toFixed(1), stroke: "#ffe08a", strokeWidth: 3, strokeLinecap: "round", opacity: 0.85 })); }
+        el.push(h("g", { key: "gong", transform: "translate(130 30) scale(" + (pop * (1 + on("咣") * 0.2)).toFixed(2) + ")" }, h("path", { d: "M-22 -22 L-16 -13 M22 -22 L16 -13", stroke: "#c8382e", strokeWidth: 3 }), h("circle", { r: 23, fill: "#b8791f" }), h("circle", { r: 20, fill: "#e8b23e" }), h("circle", { r: 8, fill: "#f7d77a", stroke: "#b8791f", strokeWidth: 1.4 })));
+        el.push(h("g", { key: "drum", transform: "translate(22 122) scale(" + (pop * (1 + on("咚") * 0.28)).toFixed(2) + ")" }, h("path", { d: "M-17 -7 Q-21 5 -15 16 H15 Q21 5 17 -7 Z", fill: "#d8402e", stroke: "#8f2418", strokeWidth: 1.4 }), h("ellipse", { cx: 0, cy: -7, rx: 17, ry: 6, fill: "#fff3d6", stroke: "#8f2418", strokeWidth: 1.4 }), [-12, -4, 4, 12].map(function (q) { return h("circle", { key: q, cx: q, cy: 1.4 - Math.abs(q) * 0.08, r: 1.3, fill: "#ffe08a" }); }), h("path", { d: "M-9 -9 L-17 " + (-25 + on("咚") * 9).toFixed(1) + " M9 -9 L17 " + (-25 + on("咚") * 9).toFixed(1), stroke: "#f0d8a8", strokeWidth: 3, strokeLinecap: "round" })));
+        el.push(h("g", { key: "cym", transform: "translate(222 66) scale(" + (pop * (1 + on("锵") * 0.28)).toFixed(2) + ")" }, [-1, 1].map(function (n) { return h("g", { key: n, transform: "translate(" + (n * (4 + (1 - on("锵")) * 6)).toFixed(1) + " 0) rotate(" + n * 12 + ")" }, h("ellipse", { rx: 5, ry: 18, fill: "#f0c04a", stroke: "#a8741c", strokeWidth: 1.4 }), h("circle", { cx: n * 4, r: 3.4, fill: "#c8382e" })); })));
+        TRIP_BEAT.forEach(function (b, i) { ph = (bt - b[0]) / 4.5; if (ph < 0 || ph >= 1) return; x = [40, 262, 24, 196, 74, 276, 44, 262, 176, 236, 130][i]; y = [62, 58, 84, 34, 36, 78, 60, 66, 36, 34, 192][i]; k = b[1] === "咣" ? 40 : 24; ["#33264a", { 咚: "#ff9a5a", 锵: "#ffe08a", 咣: "#ff5a4a" }[b[1]]].forEach(function (c, q) { el.push(h("text", { key: "ono" + i + q, x: x, y: y - ph * 9, fontSize: k * (1 + (1 - ph) * 0.25), textAnchor: "middle", fill: c, stroke: q ? "none" : c, strokeWidth: q ? 0 : 5, strokeLinejoin: "round", fontWeight: "bold", fontFamily: FF, fillOpacity: Math.min(1, 2.4 - ph * 2.4).toFixed(2), strokeOpacity: Math.min(1, 2.4 - ph * 2.4).toFixed(2), transform: "rotate(" + (i % 2 ? 9 : -9) + " " + x + " " + y + ")" }, b[1])); }); });
+      } else el.push(say("wk", 66, 40, N0 === 1 ? "谁在敲锣打鼓" : "又来了", -4));
+    }
+    if (test) {
+      el.push(h("rect", { key: "ph0", x: 227, y: 42, width: 68, height: 132, rx: 10, fill: "#15132c" })); el.push(h("rect", { key: "ph1", x: 231, y: 47, width: 60, height: 122, rx: 6, fill: "#fbf8ff" })); el.push(h("text", { key: "ph2", x: 261, y: 63, fontSize: 10, textAnchor: "middle", fill: "#33264a", fontWeight: "bold", fontFamily: FF }, "选铃声"));
+      TRIP_RINGS.forEach(function (r, i) { var cur = i === N0 - 3, was = i < N0 - 3; y = 70 + i * 24; el.push(h("rect", { key: "rr" + i, x: 235, y: y, width: 52, height: 20, rx: 6, fill: cur ? "#e8703c" : was ? "#e4dcf0" : "#f1ecf8" })); el.push(h("text", { key: "rt" + i, x: cur ? 253 : 261, y: y + 13.6, fontSize: 9.5, textAnchor: "middle", fill: cur ? "#fff" : "#4a4458", fontWeight: "bold", fontFamily: FF }, i > N0 - 3 ? "？" : r)); if (cur) [0, 1, 2].forEach(function (q) { x = dt < 28 ? 3 + Math.abs(Math.sin(T * 0.55 + q * 1.3)) * 8 : 3; el.push(h("rect", { key: "eq" + q, x: 273 + q * 4, y: y + 10 - x / 2, width: 2.6, height: x, rx: 1.3, fill: "#fff" })); }); });
+      if (dt < 28) [0].forEach(function (n) { [0, 1, 2].forEach(function (q) { ph = (T * [0.07, 0.07, 0.035, 0.03][N0 - 3] + q / 3) % 1; el.push(h("text", { key: "nt" + n + q, x: (222 - ph * 20 + q * 3).toFixed(1), y: (70 - ph * 48).toFixed(1), fontSize: [17, 14, 14, 16][N0 - 3], textAnchor: "middle", fill: ["#c8382e", "#c8382e", "#4a9a6a", "#7a5ab8"][N0 - 3], fillOpacity: Math.sin(ph * 3.14).toFixed(2), fontWeight: "bold", fontFamily: FF }, ["铃", "滴", "啾", "♪"][N0 - 3])); }); });
+      el.push(say("na", 68, 38, ["吵", "也吵", "嗯……", "再放一遍"][N0 - 3], -4));
+    }
+    // 右上角的小喇叭：不想出声就关掉
+    el.push(h("g", { key: "snd", "data-k": "trip-snd", style: { cursor: "pointer" }, onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); TRIP_SND.off = !TRIP_SND.off; if (TRIP_SND.off) tripHush(); } }, h("rect", { x: 256, y: 0, width: 44, height: 40, fill: "rgba(0,0,0,0)" }), h("circle", { cx: 281, cy: 18, r: 12, fill: "rgba(255,255,255,0.9)" }), h("path", { d: "M274.6 15.4 h3.2 l4.4 -3.8 v12.8 l-4.4 -3.8 h-3.2 Z", fill: "#33264a" }), h("path", { d: TRIP_SND.off ? "M284.6 15.4 l5 5.2 M289.6 15.4 l-5 5.2" : "M284.8 14.8 q2.6 3.2 0 6.4 M287.2 12.8 q4.2 5.2 0 10.4", fill: "none", stroke: "#33264a", strokeWidth: 1.6, strokeLinecap: "round" })));
+  } else if (id === "gift") {
+    // 两张卡片先扣着，点一下翻一张。最后两个人泡进蓝色那对里
+    [[[159, 20], [288, 16], [293.6, 109.4], [162.6, 116]], [[-3, 82], [129, 36.6], [170.6, 125.4], [39, 181.6]]].forEach(function (c, i) {
+      ph = N0 > i + 1 ? 1 : N0 === i + 1 ? Math.min(1, dt / 9) : 0; if (ph >= 1) return;
+      var cx = (c[0][0] + c[2][0]) / 2, cy = (c[0][1] + c[2][1]) / 2, a = Math.atan2(c[1][1] - c[0][1], c[1][0] - c[0][0]) * 57.296, d = "M" + c.map(function (p) { return p[0] + " " + p[1]; }).join(" L") + " Z", s = Math.max(0.02, Math.abs(Math.cos(ph * Math.PI))), w = Math.sqrt((c[1][0] - c[0][0]) * (c[1][0] - c[0][0]) + (c[1][1] - c[0][1]) * (c[1][1] - c[0][1])) + 2, g = Math.sqrt((c[3][0] - c[0][0]) * (c[3][0] - c[0][0]) + (c[3][1] - c[0][1]) * (c[3][1] - c[0][1])) + 3, R = "translate(" + cx.toFixed(1) + " " + cy.toFixed(1) + ") rotate(" + a.toFixed(1) + ")";
+      if (ph) { el.push(h("path", { key: "cl" + i, d: d, fill: "#434b95", stroke: "#434b95", strokeWidth: 5, strokeLinejoin: "round" })); el.push(h("path", { key: "cm" + i, d: [-48, -31, -12, 4, 23, 37, 52].map(function (q) { return "M" + (cx + q).toFixed(1) + " " + (cy - 38) + " V" + (cy + 38).toFixed(1); }).join(" "), fill: "none", stroke: "rgba(130,135,225,0.4)", strokeWidth: 1.6 })); }
+      if (ph < 0.5) el.push(h("g", { key: "bk" + i, transform: R + " scale(" + s.toFixed(3) + " 1)" }, h("rect", { x: -w / 2, y: -g / 2, width: w, height: g, rx: 1.5, fill: "#d3b48c" }), h("rect", { x: -w / 2 + 6, y: -g / 2 + 6, width: w - 12, height: g - 12, rx: 2, fill: "none", stroke: "#a58460", strokeWidth: 1.4, strokeDasharray: "5 4" }), h("text", { x: 0, y: 13, fontSize: 34, textAnchor: "middle", fill: "#8a6a48", fontWeight: "bold", fontFamily: FF }, "？")));
+      else el.push(h("defs", { key: "gd" + i }, h("clipPath", { id: "trG" + i }, h("path", { d: d }))), h("g", { key: "fr" + i, transform: R + " scale(" + s.toFixed(3) + " 1) rotate(" + (-a).toFixed(1) + ") translate(" + (-cx).toFixed(1) + " " + (-cy).toFixed(1) + ")" }, h("g", { clipPath: "url(#trG" + i + ")" }, h("image", { href: "ld/trip/gift.jpg", x: 0, y: 0, width: 300, height: 200, preserveAspectRatio: "xMidYMid slice" }))));
+    });
+    if (N0 >= 2) [[60.6, 124], [118.8, 101.4]].forEach(function (p, i) {
+      if (N0 === 3) { ph = Math.min(1, dt / 8); el.push(h("g", { key: "hd" + i }, fig("f" + i, i ? "fish" : "nana", { show: "head", mood: ph < 1 ? "smile" : i ? "grin" : "blink" }, p[0], p[1] - 4 - (1 - ph) * 34, 0.42, i ? 6 : -6), h("path", { d: "M" + (p[0] - 13) + " " + (p[1] + 3) + " Q" + p[0] + " " + (p[1] + 7 + Math.sin(T * 0.12 + i)).toFixed(1) + " " + (p[0] + 13) + " " + (p[1] + 3) + " L" + p[0] + " " + (p[1] + 16) + " Z", fill: "#35a9e6" }), h("ellipse", { cx: p[0], cy: p[1] + 4.4, rx: 11 + Math.sin(T * 0.1 + i) * 1.2, ry: 2.2, fill: "none", stroke: "#dff4ff", strokeWidth: 1, opacity: 0.8 }))); }
+      if (N0 > 2 || dt > 9) for (k = 0; k < 3; k++) { y = (T * 0.012 + k * 0.33 + i * 0.17) % 1; x = p[0] + (k - 1) * 9 + Math.sin(T * 0.05 + k) * 1.6; el.push(h("path", { key: "st" + i + k, d: "M" + x.toFixed(1) + " " + (p[1] - 14 - y * 22).toFixed(1) + " q-4 -5 0 -9 q4 -4 0 -9", fill: "none", stroke: "#fff", strokeWidth: 2.4, strokeLinecap: "round", opacity: (0.85 * Math.sin(y * 3.14)).toFixed(2) })); }
+    });
   } else if (id === "clinks") {
     ph = N0 ? Math.min(1, dt / 5) : 0; el.push(h("rect", { key: "bg", x: 0, y: 0, width: W, height: 200, fill: "#2f2648" })); y = N0 ? 5 * Math.sin(Math.min(1, dt / 6) * 3.14) + 9.5 * ph : 0;
     [["mug", -1, -1, "24 号", -4], ["choco", 1, -1, "25 号", 4], ["kampai2", -1, 1, "26 号", 3], ["cheese", 1, 1, "27 号", -3]].forEach(function (p, i) { el.push(h("g", { key: "tl" + i, transform: "translate(" + (150 + p[1] * (77 - y)).toFixed(1) + " " + (100 + p[2] * (52 - y * 0.6)).toFixed(1) + ") rotate(" + (p[4] + Math.sin(T * 0.07 + i * 2) * 0.8).toFixed(1) + ")" }, h("rect", { x: -66, y: -45, width: 132, height: 90, rx: 4, fill: "#fffaf0" }), h("image", { href: "ld/trip/" + p[0] + ".jpg", x: -62, y: -41, width: 124, height: 82, preserveAspectRatio: "xMidYMid slice" }), h("rect", { x: p[1] < 0 ? -62 : 26, y: p[2] < 0 ? -41 : 27, width: 36, height: 14, fill: "rgba(47,38,72,0.75)" }), h("text", { x: p[1] < 0 ? -44 : 44, y: p[2] < 0 ? -30.6 : 37.4, fontSize: 9.5, textAnchor: "middle", fill: "#ffe08a", fontWeight: "bold", fontFamily: FF }, p[3]))); });
@@ -18091,6 +18210,7 @@ function TripStoryActivity(_refTk) {
   }, []);
   // 照片一张一百多 KB，只提前取这一幕要换的和下一幕的，翻过去不用等
   useEffect(function () { [TRIP_SCENES[i], TRIP_SCENES[i + 1]].forEach(function (s) { if (s) tripPhAll(s).forEach(function (p) { try { var im = new Image(); im.src = "ld/trip/" + p + ".jpg"; } catch (_) {} }); }); }, [i]);
+  useEffect(function () { return tripHush; }, [i]);   // 翻走或者关掉，铃声就停
   var sc = TRIP_SCENES[i], st = play[sc.id] || {}, done = tripDone(sc, st), can = sc.hint && !done;
   var jump = function (n) { if (n !== i && onCozy) onCozy(2); setI(n); };
   var go = function (d) {
@@ -18107,7 +18227,7 @@ function TripStoryActivity(_refTk) {
     if (o.miss) { ns.miss = o.miss; put(ns); return; }
     ns.at = tick; ns.miss = 0;
     if (o.find) { ns.f = {}; for (k in (st.f || {})) ns.f[k] = 1; ns.f[o.find] = 1; }
-    else { ns.n = (st.n || 0) + 1; if (o.pick) ns.pick = o.pick; }
+    else { ns.n = (st.n || 0) + 1; if (o.pick) ns.pick = o.pick; if (sc.id === "alarm") tripRing(ns.n); }
     put(ns);
   };
   // 点图：还没玩的先玩，玩过了（或者这一幕没得玩）就翻下一幕
