@@ -7733,6 +7733,8 @@ var nanaMarkNoThumb = function (u) {
     if (a.indexOf(u) < 0) { a.push(u); if (a.length > 400) a = a.slice(-400); localStorage.setItem("nana-nothumb", JSON.stringify(a)); }
   } catch (_) {}
 };
+// 旧版本把「信号不好没下来」也记成了「这张没有小图」，手机上这份名单不可信，清一次；真没有的下次碰到会再记
+try { if (localStorage.getItem("nana-nothumb-v") !== "2") { localStorage.removeItem("nana-nothumb"); localStorage.setItem("nana-nothumb-v", "2"); } } catch (_) {}
 // ── 云图本机缓存：221B 的照片存在 Supabase，看过一次就存本机，之后不再走网络 ──
 var NANA_CLOUD_MEM = {}, NANA_CLOUD_MEMQ = [];
 var nanaCloudMemPut = function (u, data) {
@@ -7740,27 +7742,91 @@ var nanaCloudMemPut = function (u, data) {
   NANA_CLOUD_MEM[u] = data;
   while (NANA_CLOUD_MEMQ.length > 40) { delete NANA_CLOUD_MEM[NANA_CLOUD_MEMQ.shift()]; }
 };
+// 存图、取图共用一条数据库连接。以前每张图各开一条、从来不关，几十张图一起出来就是几十条；
+// iOS 把小屋挂起再回来时连接可能已经断了，取图既不成功也不报错，画面就一直停在「···」。
+// 现在：打不开有时限；切到后台就放掉，回来重新连。
+var NANA_CLOUD_DB = null, NANA_CLOUD_DBQ = null, NANA_CLOUD_DB_MS = 8000;
+var nanaCloudDBDrop = function (db) {
+  if (!db) return;
+  if (NANA_CLOUD_DB === db) NANA_CLOUD_DB = null;
+  try { db.close(); } catch (_) {}      // 手上没做完的读写会先做完再关
+};
+var nanaCloudDB = function (cb) {
+  if (NANA_CLOUD_DB) return cb(NANA_CLOUD_DB);
+  if (NANA_CLOUD_DBQ) { NANA_CLOUD_DBQ.push(cb); return; }
+  var q = NANA_CLOUD_DBQ = [cb], over = false, timer = null;
+  var end = function (db) {
+    if (over) return;
+    over = true; clearTimeout(timer);
+    NANA_CLOUD_DBQ = null; NANA_CLOUD_DB = db;
+    for (var i = 0; i < q.length; i++) { try { q[i](db); } catch (_) {} }
+  };
+  timer = setTimeout(function () { end(null); }, NANA_CLOUD_DB_MS);
+  nanaPhotoDB(function (err, db) {
+    if (err || !db) return end(null);
+    if (over || !db.objectStoreNames.contains("cloud")) { try { db.close(); } catch (_) {} return end(null); }
+    db.onclose = function () { if (NANA_CLOUD_DB === db) NANA_CLOUD_DB = null; };
+    db.onversionchange = function () { nanaCloudDBDrop(db); };
+    end(db);
+  });
+};
+try { document.addEventListener("visibilitychange", function () { if (document.hidden) nanaCloudDBDrop(NANA_CLOUD_DB); }); } catch (_) {}
+// 做一次读写：连接坏了、卡住了，就换一条新连接再来一次。cb(做成了没有, 取到的那条)
+var nanaCloudTx = function (mode, act, cb) {
+  var tries = 0;
+  var go = function () {
+    var over = false, timer = null, used = null, rq = null;
+    tries++;
+    var end = function (ok) {
+      if (over) return;
+      over = true; clearTimeout(timer);
+      if (!ok) nanaCloudDBDrop(used);
+      if (!ok && tries < 2) return go();
+      cb && cb(ok, ok && rq ? rq.result : null);
+    };
+    nanaCloudDB(function (db) {
+      if (!db) return end(false);
+      used = db;
+      timer = setTimeout(function () { end(false); }, NANA_CLOUD_DB_MS);
+      try {
+        var tx = db.transaction("cloud", mode);
+        tx.oncomplete = function () { end(true); };
+        tx.onerror = tx.onabort = function () { end(false); };
+        rq = act(tx.objectStore("cloud"));
+      } catch (_) { end(false); }
+    });
+  };
+  go();
+};
 var nanaCloudGet = function (u, cb) {
   if (NANA_CLOUD_MEM[u]) return cb(NANA_CLOUD_MEM[u]);
-  nanaPhotoDB(function (err, db) {
-    if (err || !db.objectStoreNames.contains("cloud")) return cb(null);
-    try {
-      var rq = db.transaction("cloud").objectStore("cloud").get(u);
-      rq.onsuccess = function () {
-        var d = rq.result && rq.result.data;
-        if (d) nanaCloudMemPut(u, d);
-        cb(d);
-      };
-      rq.onerror = function () { cb(null); };
-    } catch (_) { cb(null); }
+  nanaCloudTx("readonly", function (st) { return st.get(u); }, function (ok, row) {
+    var d = row && row.data;
+    if (d) nanaCloudMemPut(u, d);
+    cb(d || null);
   });
 };
 var nanaCloudPut = function (u, data) {
   nanaCloudMemPut(u, data);
-  nanaPhotoDB(function (err, db) {
-    if (err || !db.objectStoreNames.contains("cloud")) return;
-    try { db.transaction("cloud", "readwrite").objectStore("cloud").put({ u: u, data: data, ts: Date.now() }); } catch (_) {}
-  });
+  nanaCloudTx("readwrite", function (st) { return st.put({ u: u, data: data, ts: Date.now() }); });
+  nanaCloudKeep();
+};
+// 本机那份画不出来（坏了）：扔掉这一张，好重新下
+var nanaCloudDrop = function (u) {
+  delete NANA_CLOUD_MEM[u];
+  NANA_CLOUD_MEMQ = NANA_CLOUD_MEMQ.filter(function (x) { return x !== u; });
+  nanaCloudTx("readwrite", function (st) { return st["delete"](u); });
+};
+// 跟系统说一声：小屋存的图别在手机空间紧张的时候顺手清掉。不弹窗，不答应也不影响用
+var NANA_KEEP_ASKED = 0;
+var nanaCloudKeep = function () {
+  if (NANA_KEEP_ASKED) return;
+  NANA_KEEP_ASKED = 1;
+  try {
+    var sm = navigator.storage;
+    if (!sm || !sm.persist || !sm.persisted) return;
+    sm.persisted().then(function (yes) { if (!yes) return sm.persist(); })["catch"](function () {});
+  } catch (_) {}
 };
 // 跨境链路会把图片截断成"下了一半但连接正常关闭"，浏览器当它加载成功，
 // 于是画出一张白图，也不触发 onerror —— 之前所有兜底都没接住这种。
@@ -7779,116 +7845,198 @@ var nanaHardFail = function (err) {
   var st = err && err.st;
   return st >= 400 && st < 500 && st !== 408 && st !== 429;
 };
-// 一块一块拿（单独超时、单独重试）。块太小的话来回握手的开销比传数据还贵，
-// 跨境链路上 64KB/7 秒经常还没连上就超时了，加大到 192KB / 14 秒。
-var NANA_CHUNK = 196608, NANA_CHUNK_MS = 10000;
-var nanaFetchRange = function (u, start, end, cb) {
-  var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-  var late = false;
-  var timer = ctrl ? setTimeout(function () { late = true; try { ctrl.abort(); } catch (_) {} }, NANA_CHUNK_MS) : null;
-  try {
-    fetch(u, {
-      cache: "no-store",
-      headers: { "Range": "bytes=" + start + "-" + end },
-      signal: ctrl ? ctrl.signal : undefined
-    }).then(function (r) {
-      if (timer) { clearTimeout(timer); timer = null; }
-      if (!r || (r.status !== 206 && r.status !== 200)) {
-        var he = new Error("HTTP " + (r && r.status));
-        he.st = r ? r.status : 0;
-        throw he;
-      }
-      var total = -1;
-      var cr = r.headers.get("content-range");
-      if (cr) { var m = /\/(\d+)\s*$/.exec(cr); if (m) total = parseInt(m[1], 10); }
-      else if (r.status === 200) total = -2;   // 服务器不认 Range，整包回来了
-      return r.arrayBuffer().then(function (b) { cb(null, b, total); });
-    })["catch"](function (e) {
-      if (timer) clearTimeout(timer);
-      if (late) { var te = new Error("timeout"); te.to = true; return cb(te); }
-      cb(e);
-    });
-  } catch (e) { if (timer) clearTimeout(timer); cb(e); }
-};
 var nanaJoin = function (parts, len) {
   var out = new Uint8Array(len), at = 0;
   for (var i = 0; i < parts.length; i++) { out.set(new Uint8Array(parts[i]), at); at += parts[i].byteLength; }
   return out.buffer;
 };
+// 一块一块拿（单独重试）。块太小的话来回握手的开销比传数据还贵。
+// 时限看的是「多久没有动静」，不是「一共多久」：慢，但一直在来，就继续等。
+// 以前只管到服务器应声为止，内容传到一半卡住就没人管了，图永远停在「···」。
+var NANA_CHUNK = 196608, NANA_CHUNK_MS = 15000;
+// cb(err, buf, total)。失败时 err.part 是已经收到的那一截，下次接着下，不用从头来
+var nanaFetchBytes = function (u, cache, range, cb) {
+  var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var over = false, timer = null, parts = [], n = 0, total = -1;
+  var end = function (err, buf) {
+    if (over) return;
+    over = true; clearTimeout(timer);
+    if (!err) return cb(null, buf, total);
+    var e = new Error(String(err.message || err));
+    e.st = err.st; e.to = err.to; e.total = total;
+    e.part = n ? nanaJoin(parts, n) : null;
+    cb(e);
+  };
+  var arm = function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      var te = new Error("timeout"); te.to = true;
+      end(te);
+      try { if (ctrl) ctrl.abort(); } catch (_) {}
+    }, NANA_CHUNK_MS);
+  };
+  arm();
+  try {
+    var opt = { cache: cache, signal: ctrl ? ctrl.signal : undefined };
+    if (range) opt.headers = { "Range": range };
+    fetch(u, opt).then(function (r) {
+      if (over) return;
+      if (!r || (r.status !== 206 && r.status !== 200)) {
+        var he = new Error("HTTP " + (r && r.status));
+        he.st = r ? r.status : 0;
+        throw he;
+      }
+      if (r.status === 200) total = -2;   // 整包回来了（没要 Range，或者服务器不认）
+      else {
+        var m = /\/(\d+)\s*$/.exec(r.headers.get("content-range") || "");
+        if (m) total = parseInt(m[1], 10);
+      }
+      arm();
+      if (!r.body || !r.body.getReader) return r.arrayBuffer().then(function (b) { end(null, b); });
+      var rd = r.body.getReader();
+      var pump = function () {
+        return rd.read().then(function (x) {
+          if (over) return;
+          if (x.done) return end(null, nanaJoin(parts, n));
+          arm();
+          if (x.value && x.value.byteLength) { parts.push(x.value); n += x.value.byteLength; }
+          return pump();
+        });
+      };
+      return pump();
+    })["catch"](function (e) { end(e || new Error("net")); });
+  } catch (e) { end(e); }
+};
+var nanaBufToData = function (buf, cb) {
+  if (!buf || !nanaJpegOk(buf)) return cb(new Error("truncated"));
+  var fr = new FileReader();
+  fr.onload = function () { cb(null, String(fr.result)); };
+  fr.onerror = function () { cb(fr.error || new Error("read")); };
+  fr.readAsDataURL(new Blob([new Uint8Array(buf)], { type: "image/jpeg" }));
+};
+// 下到一半的先留着（只在内存里），信号回来接着下
+var NANA_CLOUD_HALF = {};
 // 自己把图下下来校验完整性，完整才显示、才存本机
 var nanaCloudFetch = function (u, cb) {
-  var parts = [], got = 0, total = -1;
-  var done = function (buf) {
-    if (!nanaJpegOk(buf)) return cb(new Error("truncated"));
-    var fr = new FileReader();
-    fr.onload = function () { cb(null, String(fr.result)); };
-    fr.onerror = function () { cb(fr.error || new Error("read")); };
-    fr.readAsDataURL(new Blob([buf], { type: "image/jpeg" }));
+  var h0 = NANA_CLOUD_HALF[u];
+  var parts = h0 ? [h0] : [], got = h0 ? h0.byteLength : 0, rounds = 0;
+  delete NANA_CLOUD_HALF[u];
+  var done = function () { nanaBufToData(nanaJoin(parts, got), cb); };
+  var quit = function (err) {
+    if (got && !nanaHardFail(err)) NANA_CLOUD_HALF[u] = nanaJoin(parts, got);
+    cb(err);
   };
   var step = function (tries) {
-    nanaFetchRange(u, got, got + NANA_CHUNK - 1, function (err, buf, tot) {
+    if (++rounds > 200) return cb(new Error("too many chunks"));
+    nanaFetchBytes(u, "no-store", "bytes=" + got + "-" + (got + NANA_CHUNK - 1), function (err, buf, total) {
+      var part = err ? err.part : buf;
+      if (err) total = err.total;
+      if (total === -2 && part) { parts = []; got = 0; }     // 不支持 Range，是从头给的
+      if (part && part.byteLength) { parts.push(part); got += part.byteLength; }
       if (err) {
-        // 第一块就拿不到，说明不是「大文件传一半断了」，磨下去没意义 —— 交回上层改用整包
-        if (got === 0 || nanaHardFail(err) || tries <= 1) return cb(err);
-        return setTimeout(function () { step(tries - 1); }, 600);
+        if (err.st === 416 && got) return done();            // 已经到头了
+        // 一点都没拿到，磨下去没意义 —— 交回上层改用整包
+        if (total === -2 || got === 0 || nanaHardFail(err) || (!part && tries <= 1)) return quit(err);
+        return setTimeout(function () { step(part ? 3 : tries - 1); }, 600);
       }
-      if (tot === -2) return done(buf);                       // 不支持 Range，一次就拿全了
-      if (!buf || !buf.byteLength) return cb(new Error("empty"));
-      parts.push(buf); got += buf.byteLength;
-      if (tot >= 0) total = tot;
-      if (total < 0 || got >= total) return done(nanaJoin(parts, got));
-      if (parts.length > 200) return cb(new Error("too many chunks"));
+      if (total === -2) return done();
+      if (!part || !part.byteLength) return cb(new Error("empty"));
+      if (total >= 0 ? got >= total : part.byteLength < NANA_CHUNK) return done();
       step(3);
     });
   };
   step(3);
 };
 // 分块是为了跨境断流，但有的网关就是不好好处理 Range —— 兜底再来一次整包 GET。
-var nanaCloudFetchPlain = function (u, cb) {
-  var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-  var late = false;
-  var timer = ctrl ? setTimeout(function () { late = true; try { ctrl.abort(); } catch (_) {} }, 30000) : null;
-  try {
-    fetch(u, { cache: "default", signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
-      if (timer) { clearTimeout(timer); timer = null; }
-      if (!r || !r.ok) { var he = new Error("HTTP " + (r && r.status)); he.st = r ? r.status : 0; throw he; }
-      return r.arrayBuffer();
-    }).then(function (buf) {
-      if (!nanaJpegOk(buf)) return cb(new Error("truncated"));
-      var fr = new FileReader();
-      fr.onload = function () { cb(null, String(fr.result)); };
-      fr.onerror = function () { cb(fr.error || new Error("read")); };
-      fr.readAsDataURL(new Blob([buf], { type: "image/jpeg" }));
-    })["catch"](function (e) {
-      if (timer) clearTimeout(timer);
-      if (late) { var te = new Error("timeout"); te.to = true; return cb(te); }
-      cb(e);
-    });
-  } catch (e) { if (timer) clearTimeout(timer); cb(e); }
+// 第一次先问浏览器自己有没有存着（图的地址定了内容就不变，旧的也能用）
+var nanaCloudFetchPlain = function (u, cache, cb) {
+  nanaFetchBytes(u, cache, null, function (err, buf) {
+    if (err) return cb(err);
+    nanaBufToData(buf, cb);
+  });
 };
 // 顺序：分块 → 整包 →（再来一轮）分块 → 整包。整包很早就轮到，不用干等分块磨完。
 var nanaCloudFetchRetry = function (u, tries, cb) {
   nanaCloudFetch(u, function (err, d) {
     if (!err && d) return cb(null, d);
     if (nanaHardFail(err)) return cb(err);
-    nanaCloudFetchPlain(u, function (e2, d2) {
+    if (NANA_CLOUD_HALF[u]) return cb(err);   // 已经下了一截，整包重来反而更慢；等会儿接着下
+    nanaCloudFetchPlain(u, tries > 1 ? "force-cache" : "reload", function (e2, d2) {
       if (!e2 && d2) return cb(null, d2);
-      if (nanaHardFail(e2) || tries <= 1) return cb(err || e2 || new Error("fail"));
+      if (nanaHardFail(e2) || tries <= 1) return cb(nanaHardFail(e2) ? e2 : (err || e2 || new Error("fail")));
       setTimeout(function () { nanaCloudFetchRetry(u, tries - 1, cb); }, 1200);
     });
   });
 };
-// 之前存过的可能是截断的白图，清一次让它们重下
+// ── 排队下图 ──
+// 以前一进 221B，没存过的图全部一起下，信号弱的时候每张都分不到多少，谁也下不完。
+// 现在一次三张，眼前的先下；同一张图几处都要，只下一次；人走开了，正在下的那几张也下完存好。
+// 没下来的歇一会儿自己再试；网回来了、切回小屋了，马上再试。
+var NANA_CQ = { jobs: {}, seq: 0, run: 0, max: 3, timer: null, rest: [6000, 15000, 30000, 60000] };
+var nanaCloudPump = function () {
+  if (NANA_CQ.timer) { clearTimeout(NANA_CQ.timer); NANA_CQ.timer = null; }
+  if (document.hidden) return;
+  var now = Date.now(), next = 0, best, k, j;
+  for (;;) {
+    best = null; next = 0;
+    for (k in NANA_CQ.jobs) {
+      j = NANA_CQ.jobs[k];
+      if (j.on) continue;
+      if (j.at > now) { if (!next || j.at < next) next = j.at; continue; }
+      if (!best || j.pri > best.pri || (j.pri === best.pri && (j.fails < best.fails || (j.fails === best.fails && j.seq < best.seq)))) best = j;
+    }
+    // 点开看的大图不用等位子
+    if (!best || NANA_CQ.run >= NANA_CQ.max + (best.pri >= 3 ? 1 : 0)) break;
+    nanaCloudRun(best);
+  }
+  if (next) NANA_CQ.timer = setTimeout(nanaCloudPump, Math.max(200, next - now));
+};
+var nanaCloudRun = function (j) {
+  j.on = true; NANA_CQ.run++;
+  nanaCloudFetchRetry(j.u, 2, function (err, d) {
+    if (!j.on) return;
+    j.on = false; NANA_CQ.run--;
+    if (!err && d) nanaCloudPut(j.u, d);
+    if ((!err && d) || nanaHardFail(err) || !j.subs.length) delete NANA_CQ.jobs[j.u];
+    else { j.at = Date.now() + NANA_CQ.rest[Math.min(j.fails, NANA_CQ.rest.length - 1)]; j.fails++; }
+    j.subs.slice().forEach(function (s) { try { s.cb(err, d); } catch (_) {} });
+    nanaCloudPump();
+  });
+};
+// 要一张图。pri：1 屏幕外的 · 2 眼前的 · 3 点开的大图。cb 可能先报没成、过一会儿又报成了，直到 off()
+var nanaCloudWant = function (u, pri, cb) {
+  var j = NANA_CQ.jobs[u] || (NANA_CQ.jobs[u] = { u: u, pri: pri, seq: ++NANA_CQ.seq, at: 0, fails: 0, on: false, subs: [] });
+  var me = { cb: cb, pri: pri };
+  var rank = function () { j.pri = j.subs.reduce(function (a, s) { return Math.max(a, s.pri); }, 0); };
+  j.subs.push(me); rank();
+  j.at = 0;
+  setTimeout(nanaCloudPump, pri >= 3 ? 0 : 80);   // 等这一屏的图都报完名、知道哪张在眼前，再排
+  return {
+    pri: function (p) { if (me.pri === p) return; me.pri = p; rank(); setTimeout(nanaCloudPump, 80); },
+    now: function () { j.at = 0; nanaCloudPump(); },
+    off: function () {
+      j.subs = j.subs.filter(function (s) { return s !== me; }); rank();
+      if (!j.subs.length && !j.on && NANA_CQ.jobs[u] === j) delete NANA_CQ.jobs[u];
+    }
+  };
+};
+var nanaCloudWake = function () {
+  if (document.hidden) return;
+  for (var k in NANA_CQ.jobs) { NANA_CQ.jobs[k].at = 0; NANA_CQ.jobs[k].fails = 0; }
+  nanaCloudPump();
+};
+try {
+  window.addEventListener("online", function () { setTimeout(nanaCloudWake, 500); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(nanaCloudWake, 300); });
+} catch (_) {}
+// 之前存过的可能是截断的白图，清一次让它们重下。
+// 先确认「清过了」记得住再清：手机存储满的时候这个记号写不进去，就会每次打开都把存好的图清光
 (function () {
   try {
     if (localStorage.getItem("nana-cloud-purge") === "1") return;
-    nanaPhotoDB(function (err, db) {
-      if (err || !db.objectStoreNames.contains("cloud")) return;
-      try {
-        db.transaction("cloud", "readwrite").objectStore("cloud").clear();
-        localStorage.setItem("nana-cloud-purge", "1");
-      } catch (_) {}
-    });
+    localStorage.setItem("nana-cloud-purge", "1");
+    if (localStorage.getItem("nana-cloud-purge") !== "1") return;
+    nanaCloudTx("readwrite", function (st) { return st.clear(); });
   } catch (_) {}
 })();
 // 图在页面上显示成功之后再存一份：这次 fetch 基本命中浏览器缓存，不会多花流量
@@ -7905,84 +8053,114 @@ var nanaCloudGrab = function (u) {
     })["catch"](function () {});
   } catch (_) {}
 };
-// 云图组件：先查本机，命中就秒开且完全不联网；没有才去 Supabase 拿，拿到后存起来
+// 云图组件：先查本机（小图、原图哪份在就用哪份），命中就秒开且完全不联网；都没有才去 Supabase 拿，拿到后存起来
 function NanaCloudImg(_refCI) {
   var u = _refCI.u, style = _refCI.style, onClick = _refCI.onClick, thumb = _refCI.thumb;
   var h = React.createElement;
-  var _w = useState(""); var want = _w[0], setWant = _w[1];
   var _s = useState(null); var src = _s[0], setSrc = _s[1];
   var _n = useState(0); var nonce = _n[0], setNonce = _n[1];
-  var _dd = useState(false); var dead = _dd[0], setDead = _dd[1];
+  // "" 在取 · "wait" 信号不好，歇一会儿自己再试 · "dead" 云上没有这张
+  var _ph = useState(""); var phase = _ph[0], setPhase = _ph[1];
   var _ot = useState(false); var onlyThumb = _ot[0], setOnlyThumb = _ot[1];
   // 自己怎么下都下不来的时候，把地址直接交给 <img>，让浏览器自己去拿
   var _dr = useState(false); var direct = _dr[0], setDirect = _dr[1];
+  var _sl = useState(false); var slow = _sl[0], setSlow = _sl[1];
+  var box = useRef(null), job = useRef(null), from = useRef(""), bad = useRef(0);
+  useEffect(function () { bad.current = 0; }, [u]);
   useEffect(function () {
-    setDead(false);
-    var t = (thumb && nanaNoThumb().indexOf(u) < 0) ? nanaThumbUrl(u) : null;
-    setWant(t || u);
-  }, [u, thumb, nonce]);
-  useEffect(function () {
-    if (!want) return;
-    var on = true, shown = false;
-    setSrc(null); setOnlyThumb(false); setDirect(false);
-    // 看大图时，先把本机已经存着的缩略图顶上去，不让画面空着
-    if (want === u && !thumb) {
-      var tu = nanaThumbUrl(u);
-      if (tu) nanaCloudGet(tu, function (td) {
-        if (!on || !td || shown) return;
-        shown = true; setSrc(td); setOnlyThumb(true);
+    var on = true, has = false, obs = null;
+    var tu = nanaThumbUrl(u);
+    setSrc(null); setOnlyThumb(false); setDirect(false); setPhase("");
+    var show = function (d, key) {
+      has = true; from.current = key;
+      setSrc(d); setOnlyThumb(key !== u); setDirect(false); setPhase("");
+    };
+    var net = function (want) {
+      if (job.current) job.current.off();
+      var mine = job.current = nanaCloudWant(want, thumb ? 1 : 3, function (err, d) {
+        if (!on || job.current !== mine) return;
+        if (!err && d) { mine.off(); job.current = null; return show(d, want); }
+        if (want !== u) {
+          // 云上确实没有小图（老信没传过）才记下来，以后直接要原图。
+          // 以前信号不好也这么记，结果存好的小图不再用，反过来去下十倍大的原图
+          if (err && (err.st === 400 || err.st === 404)) { nanaMarkNoThumb(u); return net(u); }
+          if (nanaHardFail(err) || (err && err.message === "truncated")) return net(u);
+        } else if (nanaHardFail(err)) {
+          mine.off(); job.current = null;
+          return setPhase("dead");
+        }
+        setPhase("wait");
+        if (!thumb && !has) setDirect(true);
       });
-    }
-    nanaCloudGet(want, function (data) {
+      // 滚到眼前的先下
+      if (thumb && !obs && box.current && typeof IntersectionObserver !== "undefined") {
+        try {
+          obs = new IntersectionObserver(function (es) {
+            if (job.current) job.current.pri(es[es.length - 1].isIntersecting ? 2 : 1);
+          }, { rootMargin: "300px 0px" });
+          obs.observe(box.current);
+        } catch (_) {}
+      }
+    };
+    var first = thumb ? (tu || u) : u, second = thumb ? u : tu;
+    nanaCloudGet(first, function (d1) {
       if (!on) return;
-      if (data) { shown = true; setSrc(data); setOnlyThumb(false); return; }
-      // 看大图时本机没存过：立刻让浏览器自己去拉原图顶上，别干等我们分块下完。
-      // 我们这边照样在后台下载校验，下好了再换成验证过的那份。
-      if (want === u && !thumb) setDirect(true);
-      nanaCloudFetchRetry(want, 2, function (err, d) {
+      if (d1) return show(d1, first);
+      var none = function () { net(thumb && tu && nanaNoThumb().indexOf(u) < 0 ? tu : u); };
+      if (!second || second === first) return none();
+      nanaCloudGet(second, function (d2) {
         if (!on) return;
-        if (!err && d) { nanaCloudPut(want, d); shown = true; setSrc(d); setOnlyThumb(false); setDirect(false); return; }
-        if (want !== u) { nanaMarkNoThumb(u); setWant(u); return; }   // 缩略图不行就退回原图
-        // 原图我们自己下不动 —— 交给浏览器直接加载，别让人只能看缩略图
-        if (!nanaHardFail(err)) { setDirect(true); return; }
-        if (shown) return;                // 缩略图已经撑着，别动它
-        // 4xx：这地址是真没有，给可点重试的占位
-        setDead(true);
+        if (d2) show(d2, second);
+        if (!d2 || !thumb) none();          // 看大图时先用小图顶着，原图接着取
       });
     });
-    return function () { on = false; };
-  }, [want, nonce, thumb, u]);
-  // 缩略图拿不到（老信没传过缩略图，或者这次没下完）就退回原图，并记住别再试
-  var giveUp = function () {
-    if (want && want !== u) { nanaMarkNoThumb(u); setWant(u); return; }
-    setDead(true);
+    return function () {
+      on = false;
+      if (obs) obs.disconnect();
+      if (job.current) { job.current.off(); job.current = null; }
+    };
+  }, [u, thumb, nonce]);
+  // 原图很快就到的话，别闪一下「先看小图」
+  useEffect(function () {
+    setSlow(false);
+    if (!onlyThumb || thumb) return;
+    var t = setTimeout(function () { setSlow(true); }, 1500);
+    return function () { clearTimeout(t); };
+  }, [onlyThumb, thumb, u, nonce]);
+  var st0 = style || {};
+  var hold = function (e) { e.stopPropagation(); };   // 看大图时整屏点一下就关，重试那一下别把图关了
+  var again = function (e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    if (job.current) { setPhase(""); job.current.now(); } else setNonce(nonce + 1);
   };
-  if (dead) return h("img", {
-    src: NANA_IMG_FALLBACK, alt: "", title: "点一下重新加载",
-    onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); setNonce(nonce + 1); },
-    style: Object.assign({}, style, { cursor: "pointer" })
-  });
-  if (direct) return h("img", {
+  // 本机存的那份画不出来：扔掉重下，最多两回
+  var broken = function () {
+    nanaCloudDrop(from.current);
+    if (bad.current++ < 2) setNonce(nonce + 1); else { setSrc(null); setPhase("dead"); }
+  };
+  if (direct && !src) return h("img", {
     key: "direct|" + u + "|" + nonce, src: u, alt: "", decoding: "async",
     onLoad: function () { try { nanaCloudGrab(u); } catch (_) {} },
-    onError: function () { setDirect(false); if (!src) setDead(true); },
+    onError: function () { setDirect(false); },
     onClick: onClick, style: style
   });
-  if (!src) return h("div", { onClick: onClick, style: Object.assign({ background: "#efe6dc", display: "flex", alignItems: "center", justifyContent: "center", color: "#b8a894", fontSize: "0.62rem", fontWeight: 700, letterSpacing: "1px" }, style) }, "···");
-  if (onlyThumb && !thumb) {
-    return h("div", { style: { position: "relative", display: "inline-block", lineHeight: 0 } },
-      h("img", { key: want + "|" + nonce, src: src, alt: "", decoding: "async", onClick: onClick, style: style }),
-      h("div", { onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); setDirect(true); setNonce(nonce + 1); },
-        style: { position: "absolute", left: 0, right: 0, bottom: 0, background: "rgba(20,26,32,0.72)", color: "#ffe6b0", fontSize: "0.66rem", fontWeight: 800, textAlign: "center", padding: "6px 8px", cursor: "pointer", borderRadius: "0 0 8px 8px" } },
-        "只有缩略图 · 点一下重试原图"));
-  }
-  var fromNet = src === want;
-  return h("img", {
-    key: want + "|" + nonce, src: src, alt: "", loading: "lazy", decoding: "async",
-    ref: fromNet ? nanaImgWatcher(giveUp) : null,
-    onError: giveUp,
-    onClick: onClick, style: style
+  if (!src && phase === "dead") return h("img", {
+    src: NANA_IMG_FALLBACK, alt: "", title: "点一下重新加载",
+    onClick: again, onTouchEnd: hold,
+    style: Object.assign({}, style, { cursor: "pointer", pointerEvents: "auto" })
   });
+  if (!src) return h("div", { ref: box, onClick: phase ? again : onClick, onTouchEnd: phase ? hold : undefined, style: Object.assign({ background: "#efe6dc", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", color: "#b8a894", fontSize: "0.62rem", fontWeight: 700, letterSpacing: "1px" }, style, phase ? { display: "flex", cursor: "pointer", pointerEvents: "auto" } : null) },
+    phase ? (typeof st0.width === "number" && st0.width < 80 ? "↻" : h("span", null, "信号不好", h("br", null), "点一下再试")) : "···");
+  var img = h("img", {
+    key: from.current + "|" + nonce, src: src, alt: "", loading: thumb ? "lazy" : undefined, decoding: "async",
+    onError: broken, onClick: onClick, style: style
+  });
+  if (!onlyThumb || thumb) return img;
+  if (!slow && !phase) return img;
+  return h("div", { style: { position: "relative", display: "inline-block", lineHeight: 0 } }, img,
+    h("div", { onClick: again, onTouchEnd: phase ? hold : undefined,
+      style: { position: "absolute", left: 0, right: 0, bottom: 0, background: "rgba(20,26,32,0.72)", color: "#ffe6b0", fontSize: "0.66rem", lineHeight: 1.5, fontWeight: 800, textAlign: "center", padding: "6px 8px", cursor: "pointer", borderRadius: "0 0 8px 8px" } },
+      phase === "dead" ? "云上没有原图，只有这张小的" : phase === "wait" ? "信号不好，先看小图 · 点一下再试" : "先看小图，原图在取…"));
 }
 // 照片显示组件：从 IndexedDB 取图
 function NanaPhoto(_refNP) {
@@ -8035,18 +8213,19 @@ function NanaLightbox(_refLB) {
     var take = function (d) { if (on && d) setData(d); };
     if (src && String(src).indexOf("data:") === 0) return take(src);
     if (src && String(src).indexOf("http") === 0) {
-      var tu = nanaThumbUrl(src);
-      // 原图拿不到时，至少让「保存」有缩略图可存
-      if (tu) nanaCloudGet(tu, function (td) { if (on && td && !data) { setData(td); setThumbOnly(true); } });
+      var tu = nanaThumbUrl(src), job = null, full = false;
       nanaCloudGet(src, function (d) {
         if (!on) return;
         if (d) { setThumbOnly(false); return take(d); }
-        nanaCloudFetchRetry(src, 2, function (err, d2) {
+        // 原图拿不到时，至少让「保存」有缩略图可存
+        if (tu) nanaCloudGet(tu, function (td) { if (on && td && !full) { setData(td); setThumbOnly(true); } });
+        // 跟画面上那张要的是同一份，排队那边只会下一次
+        job = nanaCloudWant(src, 3, function (err, d2) {
           if (!on || err || !d2) return;
-          nanaCloudPut(src, d2); setThumbOnly(false); take(d2);
+          full = true; setThumbOnly(false); take(d2);
         });
       });
-      return;
+      return function () { on = false; if (job) job.off(); };
     }
     if (pid) nanaPhotoGet(pid, function (err, d) { if (!err) take(d); });
     return function () { on = false; };
