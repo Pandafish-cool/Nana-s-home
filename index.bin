@@ -8340,13 +8340,13 @@ function NanaLightbox(_refLB) {
 }
 
 // ── 💕 我们的小本本（Supabase 共享存储，双人互看）──────────────
-var NANA_VER = "v2026.8.2-391";
+var NANA_VER = "v2026.8.2-392";
 // 🌴 小屋皮肤：baker = 贝克街 221B（原来的样子）；sunset = 日落海滨霓虹（原创的配色和图案）。存在本机，「更多」里能切。
-// santa = 圣诞小屋；newyear = 新年小屋；lemon = 柠檬小院；hokkaido = 雪国小站。预览：网址加 ?skin=sunset / santa / newyear / baker
-var NANA_SKINS = { baker: 1, sunset: 1, santa: 1, newyear: 1, lemon: 1, hokkaido: 1 };
+// santa = 圣诞小屋；newyear = 新年小屋；hokkaido = 雪国小站。预览：网址加 ?skin=sunset / santa / newyear / baker
+var NANA_SKINS = { baker: 1, sunset: 1, santa: 1, newyear: 1, hokkaido: 1 };
 // 默认的小屋按手机自己的日期换，每台手机每次只自动换一次，之后手动选的不再动：
-// 跨年到 1/1 是新年小屋（记号 ny27）；1/2 零点起是雪国小站（记号 hk27），「更多」里也从这时候才有雪国小站和柠檬小院。
-// 只在打开小屋、或者从后台切回来的时候换，正用着的时候不会忽然变。NANA_HK = 新的两套露面了没有
+// 跨年到 1/1 是新年小屋（记号 ny27）；1/2 零点起是雪国小站（记号 hk27），「更多」里也从这时候才有它。
+// 只在打开小屋、或者从后台切回来的时候换，正用着的时候不会忽然变。NANA_HK = 雪国小站露面了没有
 var NANA_HK = 0;
 var nanaSkinGate = function () {
   try {
@@ -27945,7 +27945,7 @@ function BottomNav(_ref135) {
     style: { textAlign: "center", fontSize: "0.56rem", color: "rgba(150,120,110,0.45)", margin: "10px 0 6px", fontWeight: 700 }
   }, "\uD83C\uDFE1 \u5C0F\u5C4B\u7248\u672C " + NANA_VER + (function () { try { return " · 返航" + (localStorage.getItem("nana-voyage-seen") === "2" ? "已看" : "未看") + " · home=" + (localStorage.getItem("nana-home") || "自动") + " · " + (localStorage.getItem("nana-author") || "?"); } catch (_) { return ""; } })()),
   /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", margin: "0 0 8px" } },
-    [["newyear", "🏮 新年小屋"], ["lemon", "🍋 柠檬小院"], ["hokkaido", "⛄ 雪国小站"], ["santa", "🎅 圣诞小屋"], ["sunset", "🌴 日落海滨"], ["baker", "🏠 贝克街 221B"]].filter(function (q) { return NANA_HK || q[0] !== "hokkaido" && q[0] !== "lemon"; }).map(function (q) { var cur = NANA_SKIN() === q[0];
+    [["newyear", "🏮 新年小屋"], ["hokkaido", "⛄ 雪国小站"], ["santa", "🎅 圣诞小屋"], ["sunset", "🌴 日落海滨"], ["baker", "🏠 贝克街 221B"]].filter(function (q) { return NANA_HK || q[0] !== "hokkaido"; }).map(function (q) { var cur = NANA_SKIN() === q[0];
       return /*#__PURE__*/React.createElement("button", { key: q[0], "data-k": "skin-" + q[0], onClick: function () { nanaSkinSet(q[0]); try { window.dispatchEvent(new Event("nana-upd")); } catch (_) {} }, style: { border: cur ? "1px solid #c8584a" : "1px solid rgba(150,120,110,0.35)", background: cur ? "#fbe3dc" : "rgba(255,255,255,0.8)", color: cur ? "#a83a2c" : "#8a6a64", borderRadius: 999, padding: "5px 12px", margin: "0 3px 6px", fontFamily: "inherit", fontSize: "0.66rem", fontWeight: 800, cursor: "pointer" } }, (cur ? "✓ " : "") + q[1]); })),
   /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", fontSize: "0.56rem", color: "rgba(150,120,110,0.6)", margin: "0 0 8px", fontWeight: 700, lineHeight: 1.6, padding: "0 16px" } },
     nanaUpdLine(), " ",
@@ -27958,9 +27958,9 @@ function BottomNav(_ref135) {
       transform: "translateX(-50%)",
       width: "100%",
       maxWidth: navW > 600 ? "none" : 600,
-      background: navSkin === "sunset" ? "linear-gradient(180deg, rgba(255,236,242,0.94), rgba(255,218,214,0.94))" : navSkin === "santa" ? "linear-gradient(180deg, rgba(255,251,248,0.95), rgba(255,230,226,0.95))" : navSkin === "lemon" ? "linear-gradient(180deg, rgba(255,253,240,0.95), rgba(226,241,250,0.95))" : navSkin === "hokkaido" ? "linear-gradient(180deg, rgba(255,255,255,0.95), rgba(222,235,247,0.95))" : navSkin === "newyear" ? "linear-gradient(180deg, rgba(255,250,240,0.95), rgba(255,232,212,0.95))" : "rgba(255,248,247,0.90)",
+      background: navSkin === "sunset" ? "linear-gradient(180deg, rgba(255,236,242,0.94), rgba(255,218,214,0.94))" : navSkin === "santa" ? "linear-gradient(180deg, rgba(255,251,248,0.95), rgba(255,230,226,0.95))" : navSkin === "hokkaido" ? "linear-gradient(180deg, rgba(255,255,255,0.95), rgba(222,235,247,0.95))" : navSkin === "newyear" ? "linear-gradient(180deg, rgba(255,250,240,0.95), rgba(255,232,212,0.95))" : "rgba(255,248,247,0.90)",
       backdropFilter: "blur(20px)",
-      borderTop: navSkin === "sunset" ? "1.5px solid rgba(255,130,185,0.6)" : navSkin === "santa" ? "1.5px solid rgba(214,51,47,0.5)" : navSkin === "lemon" ? "1.5px solid rgba(47,116,184,0.45)" : navSkin === "hokkaido" ? "1.5px solid rgba(47,111,176,0.45)" : navSkin === "newyear" ? "1.5px solid rgba(226,168,58,0.75)" : "1px solid rgba(213,194,196,0.4)",
+      borderTop: navSkin === "sunset" ? "1.5px solid rgba(255,130,185,0.6)" : navSkin === "santa" ? "1.5px solid rgba(214,51,47,0.5)" : navSkin === "hokkaido" ? "1.5px solid rgba(47,111,176,0.45)" : navSkin === "newyear" ? "1.5px solid rgba(226,168,58,0.75)" : "1px solid rgba(213,194,196,0.4)",
       display: "flex",
       alignItems: "stretch",
       zIndex: 100,
@@ -28979,7 +28979,7 @@ var nanaXmasDay = function () {
   return Math.min(25, d.getDate());
 };
 // 圣诞帽只在十二月、而且不是新年小屋的时候戴
-var nanaXmasHat = function () { var k = NANA_SKIN(); return k === "newyear" || k === "lemon" || k === "hokkaido" ? 0 : nanaXmasDay(); };
+var nanaXmasHat = function () { var k = NANA_SKIN(); return k === "newyear" || k === "hokkaido" ? 0 : nanaXmasDay(); };
 var NANA_XMAS_ITEMS = ["门上的花环", "邮筒的雪帽", "门口的小圣诞树", "窗上的雪花", "邮筒的围巾", "铃铛的蝴蝶结", "路牌上的冬青", "窗台的蜡烛", "窗下的圣诞袜", "门前的礼物", "路边的雪人", "栏杆上的拐杖糖", "窗上的小花环", "窗台的姜饼人", "门上的槲寄生", "路灯的蝴蝶结", "树上的彩球", "屋顶的驯鹿", "树顶的星星", "屋顶的雪橇", "栏杆上的松枝", "飘起来的雪", "探头的圣诞老人", "树下的大礼物盒", "圣诞快乐"];
 // 帕丁顿的圣诞帽：红色尖帽、白色毛边、帽尖一颗白绒球。(cx, cy) 是原来帽檐的中心，k 是大小
 var nanaSantaHat = function (h, cx, cy, k) {
@@ -29996,104 +29996,20 @@ var nanaNyBell = function () {
     tripRing(1, 6);
   } catch (_) {}
 };
-// 🍋🌂 蓝黄绿的两套小屋（Nana 喜欢这三种颜色）：lemon = 柠檬小院，rain = 雨后小屋。都盖在贝克街的房子上，全部自己画的。
+// ⛄ 雪国小站（蓝、黄、绿，Nana 喜欢的三种颜色）：盖在贝克街的房子上，全部自己画的。
 // 配色：房子里原有的零件（雨棚、窗框、门、栏杆、邮筒、路灯……）从这里拿颜色。n：是不是晚上
 var nanaCozyPal = function (skin, n) {
-  if (skin === "lemon") return { wall: n ? "#e9edf0" : "#fffdf4", side: n ? "#cfdbe6" : "#e6eff5", low: n ? "#f4d98c" : "#ffe9a3", awT: "#2f74b8", aw1: "#ffffff", aw2: "#3f8acb", nook: "#1f5590", bay: "#3f9a5c", dr: "#2f74b8", dp: "#4a92d2", ds: "#ffd75e", rail: "#3f9a5c", lamp: "#1f5590", box: "#2f74b8", boxD: "#1f5590", pave: n ? "#a9b6c4" : "#efe9d8", curb: n ? "#c5cfda" : "#fffdf4", water: n ? "#1f4a7c" : "#7cc6e4", bob: "#e8f3d8", ff: ["#ffcd3c", "#ffd95e", "#ffe68a", "#fff6cf"], fb: ["#2f74b8", "#6aaede"], title: "LEMON YARD · NANA'S", news: "小绿鸟" };
   if (skin === "hokkaido") return { wall: n ? "#f0c866" : "#ffdc7c", side: n ? "#dbe6f0" : "#ffffff", low: n ? "#3a7459" : "#4a8f6c", awT: "#1f4a7c", aw1: "#ffffff", aw2: "#3f86c6", nook: "#1f4a7c", bay: "#ffcd3c", dr: "#2f6fb0", dp: "#4a8fcf", ds: "#ffe07a", rail: "#ffffff", lamp: "#1f4a7c", box: "#cf3f34", boxD: "#9c2b24", pave: n ? "#b3aede" : "#ebe7f7", curb: n ? "#e6e2f8" : "#ffffff", water: n ? "#2f3a80" : "#76a8dc", ff: ["#ffcd3c", "#ffd95e", "#ffe68a", "#fff6cf"], fb: ["#2f6fb0", "#7fb4de"], title: "SNOW STATION · NANA'S", news: "小雪鸟" };
   return null;
 };
 var nanaCozySky = function (skin, night, dusk, dawn) {
-  if (skin === "lemon") return night ? ["#0f2150", "#1f4577", "#4a7f92"] : dusk ? ["#3f62a4", "#8fb6cc", "#ffe39a"] : dawn ? ["#6f93c8", "#bcd9e4", "#fff0b8"] : ["#8ecdf0", "#c8e8f6", "#fbf6d6"];
   if (skin === "hokkaido") return night ? ["#35296f", "#8450a0", "#ea93b8"] : dusk ? ["#5b4ba4", "#cf7fb8", "#ffc49c"] : dawn ? ["#8c8cd2", "#e6b0d4", "#ffe0c6"] : ["#b7a4e4", "#f0b4d6", "#ffe2cc"];
   return ["#8ecdf0", "#c8e8f6", "#fbf6d6"];
 };
-// 小绿鸟（绣眼鸟）：绿脑袋、白眼圈、黄下巴。和小羊、圣诞老人同一套坐标
-var nanaBirdHead = function (h, key) { return h("g", { key: key || "bird" },
-  h("path", { d: "M-1.6 -13 Q-0.6 -16.4 1.6 -16 Q1 -14.4 1.8 -12.6 Z", fill: "#3f9a5c" }), h("ellipse", { cx: 0, cy: -5.8, rx: 7.4, ry: 7.6, fill: "#7dbf4e" }), h("path", { d: "M-6.4 -2.2 Q0 -5.4 6.4 -2.2 Q4.4 2.6 0 2.4 Q-4.4 2.6 -6.4 -2.2 Z", fill: "#ffe06a" }),
-  h("circle", { cx: -3, cy: -7, r: 2.5, fill: "#ffffff" }), h("circle", { cx: 3, cy: -7, r: 2.5, fill: "#ffffff" }), h("circle", { cx: -2.8, cy: -6.9, r: 1.4, fill: "#26332a" }), h("circle", { cx: 2.8, cy: -6.9, r: 1.4, fill: "#26332a" }), h("circle", { cx: -2.3, cy: -7.4, r: 0.45, fill: "#fff" }), h("circle", { cx: 3.3, cy: -7.4, r: 0.45, fill: "#fff" }),
-  h("path", { d: "M-1.7 -4.6 Q0 -5.8 1.7 -4.6 L0 -2 Z", fill: "#3b5a78" }), h("circle", { cx: -5, cy: -3.8, r: 1.2, fill: "#ffb07a", opacity: 0.7 }), h("circle", { cx: 5, cy: -3.8, r: 1.2, fill: "#ffb07a", opacity: 0.7 })); };
-// 飞着送信的小绿鸟：扑着翅膀，嘴边一封信
-var nanaBirdBody = function (h, wing) { return h("g", { key: "bb" }, h("path", { d: "M5 8 L12.6 12.4 L10.4 14.6 L3 11 Z", fill: "#3f9a5c" }), h("ellipse", { cx: 0, cy: 5.4, rx: 6.8, ry: 7, fill: "#7dbf4e" }), h("ellipse", { cx: -0.8, cy: 6.8, rx: 4.6, ry: 5.2, fill: "#fff3bf" }), h("g", { style: { transformOrigin: "4px 1px", animation: wing } }, h("path", { d: "M3 0 Q12.6 0.6 12 9 Q6.6 9.4 3.4 5.6 Z", fill: "#4fa650" }), h("path", { d: "M5.4 2.8 Q9.4 3.6 10.6 7", fill: "none", stroke: "#2f7d45", strokeWidth: 0.6 }))); };
-var nanaBirdFig = function (h, letterAnim) { return [
-  h("path", { key: "ft", d: "M-2 11.6 v2 M2 11.6 v2", stroke: "#c98a2c", strokeWidth: 1, strokeLinecap: "round" }), nanaBirdBody(h, "lmFlap .32s ease-in-out infinite"), nanaBirdHead(h),
-  h("g", { key: "letter", style: letterAnim ? { animation: letterAnim } : null }, h("rect", { x: -14, y: 0.5, width: 9.5, height: 6.4, rx: 0.8, fill: "#fdf6e8", stroke: "#c8b48e", strokeWidth: 0.6, transform: "rotate(-10 -9 3.7)" }), h("path", { d: "M-13.8 1.4 L-9.3 4.1 L-4.7 1.4", fill: "none", stroke: "#c8b48e", strokeWidth: 0.6, transform: "rotate(-10 -9 3.7)" }), h("circle", { cx: -9.2, cy: 4, r: 0.9, fill: "#2f74b8" }))]; };
-// 送完信：站在邮筒顶上，抱着一颗柠檬啃
-var nanaBirdSit = function (h) { return h("g", { transform: "translate(160 303) scale(0.86)", style: { filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.3))" } },
-  h("path", { d: "M-2.4 11.4 v2.6 M2.4 11.4 v2.6", stroke: "#c98a2c", strokeWidth: 1.1, strokeLinecap: "round" }), nanaBirdBody(h, "none"), h("g", { style: { transformOrigin: "0px 6px", animation: "bfMunch 3.2s ease-in-out infinite" } }, nanaLemon(h, -5.4, 6, 0.86, -28, 0, "lm")), nanaBirdHead(h), h("text", { x: 9, y: -16, textAnchor: "middle", fontSize: 5.5, fill: "#e0607f", style: { animation: "bfPadHeart2 3.2s ease-out infinite", opacity: 0 } }, "♥")); };
-// 一颗柠檬（on：晚上变成小灯）
-var nanaLemon = function (h, x, y, k, rot, on, key) { return h("g", { key: key, transform: "translate(" + x + " " + y + ") rotate(" + (rot || 0) + ") scale(" + k + ")" },
-  on ? h("circle", { cx: 0, cy: 0, r: 13, fill: "url(#czGlow)" }) : null, h("path", { d: "M-5.2 0 C-4.4 -3.7 -2 -4.2 0.2 -4.2 C2.6 -4.2 4 -2.6 5 -1 Q6.6 0 5 1 C4 2.6 2.6 4.2 0.2 4.2 C-2 4.2 -4.4 3.7 -5.2 0 Z", fill: on ? "#fff0a0" : "#ffd23f", stroke: on ? "#ffd85a" : "#e8ad22", strokeWidth: 0.6 }), h("path", { d: "M-2.8 -1.6 Q-1.2 -2.9 1 -2.8", fill: "none", stroke: "#fffbe0", strokeWidth: 1, strokeLinecap: "round" })); };
 // 灯光：中间亮、边上淡出去
 var nanaGlowDef = function (h) { return h("radialGradient", { key: "gd", id: "czGlow" }, h("stop", { offset: "0%", stopColor: "#fff0a8", stopOpacity: 0.85 }), h("stop", { offset: "45%", stopColor: "#ffd95e", stopOpacity: 0.3 }), h("stop", { offset: "100%", stopColor: "#ffd95e", stopOpacity: 0 })); };
-var nanaLeaf = function (h, x, y, l, rot, c, key) { return h("path", { key: key, d: "M0 0 Q" + l * 0.5 + " " + -l * 0.36 + " " + l + " 0 Q" + l * 0.5 + " " + l * 0.36 + " 0 0 Z", fill: c, transform: "translate(" + x + " " + y + ") rotate(" + rot + ")" }); };
-// 柠檬片：圆心、半径
-var nanaSlice = function (h, x, y, r, on, key) { return h("g", { key: key, transform: "translate(" + x + " " + y + ") scale(" + r / 10 + ")" }, h("circle", { r: 10, fill: "#ffcd3c" }), h("circle", { r: 8.6, fill: "#fffbe6" }), [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) { return h("path", { key: a, d: "M0 -0.9 L-2.5 -6.4 Q0 -8.6 2.5 -6.4 Z", fill: on ? "#ffe98a" : "#ffdd55", transform: "rotate(" + a + ")" }); })); };
-// 蓝白花砖一条：x 起点，n 片，边长 s
-var nanaTiles = function (h, x, y, n, s, key) { var a = [], i, c, d; for (i = 0; i < n; i++) { c = x + s * (i + 0.5); d = y + s / 2; a.push(h("g", { key: i, transform: "translate(" + c + " " + d + ") scale(" + s / 12 + ")" }, h("rect", { x: -5.8, y: -5.8, width: 11.6, height: 11.6, rx: 0.6, fill: "#ffffff" }), h("path", { d: "M0 -5 Q2.6 -2.6 5 0 Q2.6 2.6 0 5 Q-2.6 2.6 -5 0 Q-2.6 -2.6 0 -5 Z", fill: i % 2 ? "#6aaede" : "#2f74b8" }), h("path", { d: "M-5.8 -5.8 h3 a3 3 0 0 1 -3 3 Z M5.8 -5.8 h-3 a3 3 0 0 0 3 3 Z M-5.8 5.8 h3 a3 3 0 0 0 -3 -3 Z M5.8 5.8 h-3 a3 3 0 0 1 3 -3 Z", fill: "#5aa868" }), h("circle", { r: 1.9, fill: "#ffd23f" }))); } return h("g", { key: key }, h("rect", { x: x - 0.6, y: y - 0.8, width: n * s + 1.2, height: s + 1.6, fill: "#cfe0ec" }), a); };
 var nanaCloud = function (h, x, y, k, d, c, key) { return h("g", { key: key, transform: "translate(" + x + " " + y + ") scale(" + k + ")" }, h("g", { style: { animation: "bfDrift " + d + "s ease-in-out infinite" } }, h("path", { d: "M-20 7 a6.5 6.5 0 0 1 3 -12 a9.5 9.5 0 0 1 17 -4 a7.4 7.4 0 0 1 13 5 a5.6 5.6 0 0 1 3 11 Z", fill: c }))); };
 var nanaStars = function (h, a) { return a.map(function (p, i) { return h("circle", { key: "st" + i, cx: p[0], cy: p[1], r: p[2] || 0.9, fill: "#fff3c0", opacity: 0.85, style: i % 3 ? null : { animation: "bkLamp " + (1.6 + i * 0.2) + "s ease-in-out infinite" } }); }); };
-
-// ───── 🍋 柠檬小院：屋顶是一片柠檬园，晚上柠檬变成小灯 ─────
-var nanaLemonHouse = function (h, o) {
-  var B = "#2f74b8", BD = "#1f5590", BL = "#6aaede", Y = "#ffcd3c", YD = "#e2a11c", G = "#3f9a5c", GD = "#2a7346", GL = "#7cc47f", W = "#ffffff", on = o.lit && !o.dim, X = {}, np = { pointerEvents: "none" }, i;
-  X.back = h("g", { "data-k": "lmback", style: np }, nanaGlowDef(h), o.night ? [h("path", { key: "mo", d: "M252 -24 a10.5 10.5 0 1 0 9 15.6 a8.4 8.4 0 1 1 -9 -15.6 Z", fill: "#fff3c0" })].slice(0, o.bar ? 0 : 1).concat(nanaStars(h, [[16, 60], [28, 14, 1.2], [122, 4], [150, -14], [236, -6, 1.2], [262, 8], [340, 70], [352, 40, 1.2], [60, -20], [200, -28]])) : [nanaCloud(h, 24, 20, 0.8, 26, "rgba(255,255,255,0.9)", "c1"), nanaCloud(h, 340, 44, 0.72, 32, "rgba(255,255,255,0.9)", "c2"), nanaCloud(h, 118, -16, 0.6, 36, "rgba(255,255,255,0.85)", "c3")]);
-  // 一棵种在花砖盆里的柠檬树：(x) 是树干，m 是 1 或 -1（左右照镜子）
-  var tree = function (x, m, key) {   // 点一下树，掉三颗柠檬下来
-    var c = [[0, 6, 15], [-17, 17, 14], [17, 16, 14], [-26, 32, 12.4], [27, 31, 12.4], [-9, 27, 14], [10, 28, 14], [0, 40, 12], [-17, 42, 10], [18, 42, 10]], lf = [[-30, 20, 9, 200], [30, 18, 9, -20], [-37, 34, 9, 170], [38, 32, 9, 8], [-6, -3, 9, 240], [6, -3, 9, -60], [-24, 5, 8, 215], [25, 4, 8, -36], [-28, 46, 8, 140], [29, 45, 8, 40]];
-    return h("g", { key: key, "data-k": "lmtree", onClick: o.tapTree ? function (e) { o.tapTree(e, x); } : null, style: { pointerEvents: "auto", cursor: "pointer" }, transform: "translate(" + x + " 4) scale(" + m + " 1)" },
-      h("path", { d: "M-2.6 72 Q-1.6 56 -2 44 M2.6 72 Q1.8 56 2 44 M0 58 Q-8 48 -14 40 M0 56 Q8 48 14 40", fill: "none", stroke: "#8a6238", strokeWidth: 3.4, strokeLinecap: "round" }),
-      h("g", { style: { transformOrigin: "0px 60px", animation: "lmSway " + (m > 0 ? 6 : 7) + "s ease-in-out infinite" } },
-        lf.map(function (q, i) { return nanaLeaf(h, q[0] * 0.82, q[1], q[2] + 3, q[3], i % 2 ? G : GD, "lf" + i); }),
-        c.map(function (q, i) { return h("circle", { key: "c" + i, cx: q[0], cy: q[1], r: q[2], fill: i % 3 === 1 ? GD : i % 3 ? G : "#358a52" }); }),
-        [[-6, -2, 200], [8, 3, -30], [-20, 12, 190], [20, 10, -10], [-4, 14, 150], [-28, 26, 170], [28, 26, 10], [-14, 30, 200], [14, 32, -20], [2, 26, -80], [-2, 44, 160], [20, 44, 30], [-20, 42, 150]].map(function (q, i) { return nanaLeaf(h, q[0], q[1], 7.5, q[2], i % 2 ? GL : "#56ad68", "l" + i); }),
-        [[-15, 8, 1.05, 60], [5, 11, 1.1, 100], [25, 14, 1.05, 70], [-29, 34, 1.05, 110], [-9, 24, 1.1, 80], [1, 40, 1.1, 95], [32, 45, 0.95, 60], [-17, 47, 0.95, 90], [-1, -3, 0.95, 40]].map(function (q, i) { return nanaLemon(h, q[0], q[1], q[2], q[3], on, "lm" + i); })),
-      h("path", { d: "M-12 66 H12 L9.6 84 H-9.6 Z", fill: W }), h("path", { d: "M-12 66 H12 L11.4 70.6 H-11.4 Z", fill: B }));
-  };
-  // 屋顶：两棵柠檬树，中间一把蓝白条的阳伞，Nana 趴在花砖矮墙上往下看，旁边一壶柠檬水、一只小绿鸟
-  var seg = []; for (i = 0; i < 9; i++) { var a0 = 117 + i * 14; seg.push(h("path", { key: "ps" + i, d: "M180 -2 Q" + (180 + (a0 - 180) * 0.72) + " 2 " + a0 + " 27 a7 5 0 0 0 14 0 Q" + (180 + (a0 + 14 - 180) * 0.72) + " 2 180 -2 Z", fill: i % 2 ? W : "#3f8acb" })); }
-  var bulbs = []; for (i = 0; i <= 10; i++) { var u = i / 10, bx = 104 + u * 152, by = 33 + 4 * 9 * u * (1 - u); bulbs.push([bx, by]); }
-  X.ridge = h("g", { "data-k": "lmridge", style: np },
-    h("rect", { x: 178.8, y: 0, width: 2.4, height: 80, fill: "#c9a24a" }), seg, h("path", { d: "M117 27 Q135 2 180 -2 Q225 2 243 27", fill: "none", stroke: BD, strokeWidth: 0.7, opacity: 0.5 }), h("circle", { cx: 180, cy: -4, r: 2.6, fill: Y }),
-    on ? h("ellipse", { cx: 180, cy: 58, rx: 70, ry: 40, fill: "url(#czGlow)" }) : null,
-    h("path", { d: "M100 32 Q180 50 260 32", fill: "none", stroke: BD, strokeWidth: 0.7 }), bulbs.map(function (p, i) { return h("g", { key: "bu" + i }, on ? h("circle", { cx: p[0], cy: p[1] + 2.2, r: 8, fill: "url(#czGlow)" }) : null, h("circle", { cx: p[0], cy: p[1] + 2.2, r: 1.9, fill: on ? "#fff3b0" : [Y, BL, GL][i % 3] })); }),
-    h("g", { transform: "translate(161 57) scale(0.6)" }, nanaFigSvg(h, "lmn", nanaFigNana({ mood: "grin", show: "bust", arm: "peace" }))));
-  X.roof = h("g", { "data-k": "lmroof", style: np }, 
-    tree(66, 1, "t1"), tree(294, -1, "t2"),
-    h("rect", { x: 22, y: 75, width: 316, height: 4, rx: 1.4, fill: W }), h("rect", { x: 26, y: 79, width: 308, height: 14, fill: W }), nanaTiles(h, 26.4, 79.8, 22, 13.96, "tl"), h("rect", { x: 20, y: 94, width: 320, height: 5, rx: 1.4, fill: B }), h("rect", { x: 24, y: 99, width: 312, height: 2.4, fill: "rgba(30,60,90,0.18)" }),
-    // 矮墙上一壶柠檬水
-    h("g", { transform: "translate(218 62.4) scale(0.86)" }, h("path", { d: "M-2 11 v3 M2 11 v3", stroke: "#c98a2c", strokeWidth: 1.1 }), nanaBirdBody(h, "none"), nanaBirdHead(h, "rb")), h("g", { transform: "translate(200 74)" }, h("path", { d: "M-5 -13 H5 L4 0 H-4 Z", fill: "rgba(255,255,255,0.75)", stroke: BL, strokeWidth: 0.7 }), h("path", { d: "M-4.5 -9 H4.5 L4 0 H-4 Z", fill: "#ffe88a" }), nanaSlice(h, 0.6, -5, 2.6, 0, "js"), h("path", { d: "M5 -11 q4 1 3.4 5 q-0.6 3 -4 3", fill: "none", stroke: BL, strokeWidth: 1 }), h("path", { d: "M2 -13 L5 -19", stroke: G, strokeWidth: 1.1 })));
-  // 二楼：蓝色百叶窗，窗上一枝柠檬
-  X.wall = h("g", { "data-k": "lmwall", style: np },
-    [68, 236].map(function (x, i) { var cx = x + 28; return h("g", { key: "w" + i },
-      [x - 20, x + 59].map(function (sx, j) { var ls = []; for (var q = 0; q < 14; q++) ls.push(h("rect", { key: q, x: sx + 2.4, y: 115 + q * 5.2 + (q > 6 ? 2.6 : 0), width: 12.2, height: 2.6, rx: 0.6, fill: "#6aaede" })); return h("g", { key: "sh" + j }, h("rect", { x: sx, y: 111, width: 17, height: 80, rx: 1.6, fill: B, stroke: BD, strokeWidth: 0.7 }), ls); }),
-      h("path", { d: "M" + (x - 8) + " 106 Q" + cx + " 99 " + (x + 64) + " 106", fill: "none", stroke: "#8a6238", strokeWidth: 1.3, strokeLinecap: "round" }),
-      [-32, -25, -18, -11, -4, 4, 11, 18, 25, 32].map(function (d, k) { return nanaLeaf(h, cx + d, 103.4 + Math.abs(d) * 0.08, 8.5, k % 2 ? (d < 0 ? 200 : -20) : (d < 0 ? 150 : 30), k % 3 ? G : GL, "g" + k); }), [[-21, 107, 80], [-3, 105, 100], [17, 107, 70]].map(function (q, k) { return nanaLemon(h, cx + q[0], q[1], 0.86, q[2], on, "gl" + k); })); }));
-  X.brim = h("g", { "data-k": "lmbrim", style: np },
-    h("rect", { x: 30, y: 333, width: 300, height: 8, fill: B }), h("rect", { x: 30, y: 332, width: 300, height: 1.4, fill: W }), [[30, 0], [323, 1]].map(function (p) { return h("rect", { key: "cn" + p[1], x: p[0], y: 224, width: 7, height: 109, fill: W }); }),
-    h("rect", { x: 22, y: 208, width: 316, height: 3.6, rx: 1.2, fill: W }), nanaTiles(h, 24.6, 212, 26, 11.95, "tm"), h("rect", { x: 22, y: 223.4, width: 316, height: 2.4, fill: B }));
-  // 门：花砖拱、门楣上一片大柠檬
-  var arch = []; for (i = 0; i <= 12; i++) { var an = Math.PI * (1 - i / 12), ax = 220 + Math.cos(an) * 39, ay = 283 - Math.sin(an) * 39; arch.push(h("g", { key: "ar" + i, transform: "translate(" + ax + " " + ay + ") rotate(" + (90 - an * 180 / Math.PI) + ")" }, h("rect", { x: -4.9, y: -5, width: 9.8, height: 10, rx: 0.8, fill: W, stroke: "#cfe0ec", strokeWidth: 0.4 }), h("path", { d: "M0 -3.6 L3.4 0 L0 3.6 L-3.4 0 Z", fill: i % 2 ? BL : B }), h("circle", { r: 1.1, fill: Y }))); }
-  X.door = h("g", { "data-k": "lmdoor", style: np },
-    h("path", { d: "M175 341 V284 A45 45 0 0 1 265 284 V341 Z", fill: "#cfe0ec" }), [0, 1, 2, 3, 4].map(function (k) { return [181, 259].map(function (x) { return h("g", { key: x + "-" + k, transform: "translate(" + x + " " + (294 + k * 10.4) + ")" }, h("rect", { x: -5, y: -5, width: 10, height: 10, rx: 0.8, fill: W }), h("path", { d: "M0 -3.6 L3.4 0 L0 3.6 L-3.4 0 Z", fill: k % 2 ? B : BL }), h("circle", { r: 1.1, fill: Y })); }); }), arch,
-    h("path", { d: "M187 341 V282 A33 33 0 0 1 253 282 V341 Z", fill: BD }),
-    [-1, 1].map(function (m) { return h("g", { key: "dl" + m }, [0, 1, 2, 3].map(function (k) { return nanaLeaf(h, 220 + m * (10 + k * 7), 236 + k * k * 0.9, 9.5, m > 0 ? -28 + k * 22 : 208 - k * 22, k % 2 ? GL : G, "k" + k); })); }), nanaSlice(h, 220, 236.4, 9.4, on, "ds"));
-  // 门口两盆小柠檬
-  X.pots = [172, 262].map(function (px, j) { return h("g", { key: "pot" + j, style: np }, h("rect", { x: px + 6.2, y: 318, width: 1.6, height: 12, fill: "#8a6238" }), [[7, 311, 7.6], [2.4, 316, 5.6], [11.6, 316, 5.6]].map(function (c, k) { return h("circle", { key: k, cx: px + c[0], cy: c[1], r: c[2], fill: k ? GD : G }); }), [[5, 308, 0.62, 60], [10.4, 313, 0.62, 100], [3, 317.6, 0.62, 80]].map(function (q, k) { return nanaLemon(h, px + q[0], q[1], q[2], q[3], on, "p" + k); }), h("path", { d: "M" + (px - 0.4) + " 329 h14.8 l-1.6 13 h-11.6 Z", fill: W }), h("path", { d: "M" + (px + 0.6) + " 334 h12.8 l-0.5 4 h-11.8 Z", fill: B }), h("rect", { x: px - 1, y: 327.6, width: 16, height: 3, rx: 1, fill: BL })); });
-  // 地上：柠檬车（饭车来的时候让位），滚出来几颗
-  X.ground = h("g", { "data-k": "lmground", style: np },
-    h("path", { d: "M-700 353 h2200 v2.6 h-2200 Z", fill: o.night ? "#c5cfda" : W }), Array.apply(null, Array(44)).map(function (_, k) { return h("rect", { key: "pv" + k, x: -700 + k * 50, y: 356, width: 1, height: 19, fill: "rgba(60,90,110,0.14)" }); }),
-    [[134, 366.6, 20], [196, 364, 70], [213, 369.6, -14], [278, 363.4, 40]].map(function (q, k) { return nanaLemon(h, q[0], q[1], 0.8, q[2], on, "gr" + k); }), nanaLeaf(h, 146, 369, 8, -14, G, "ga"), nanaLeaf(h, 246, 367, 8, 16, GL, "gb"),
-    o.truck ? null : h("g", { "data-k": "lmcart" }, h("ellipse", { cx: 80, cy: 373, rx: 42, ry: 2.2, fill: "rgba(30,60,80,0.2)" }),
-      [[50, 343], [62, 340.6], [74, 342.4], [86, 340.4], [98, 343], [56, 336.6], [68, 334.6], [80, 335], [91, 336.6], [74, 329.6]].map(function (q, k) { return nanaLemon(h, q[0], q[1], 1.12, k * 47, 0, "ca" + k); }), nanaLeaf(h, 84, 331, 9, -30, G, "cl1"), nanaLeaf(h, 60, 333, 9, 210, GL, "cl2"),
-      h("path", { d: "M42 344.6 H107 L103 362 H46 Z", fill: G }), h("path", { d: "M43.4 351 H105.6 M44.8 356.6 H104.4", stroke: GD, strokeWidth: 0.8 }), h("rect", { x: 40, y: 343, width: 69, height: 3.4, rx: 1.4, fill: GL }), h("rect", { x: 58, y: 349, width: 33, height: 9.6, rx: 2, fill: "#fffbe6" }), h("text", { x: 74.5, y: 356, textAnchor: "middle", fontSize: 6, fontWeight: "bold", fill: BD, fontFamily: "'ZCOOL KuaiLe','PingFang SC',sans-serif" }, "随便拿"), h("path", { d: "M106 348 L121 341", stroke: "#8a6238", strokeWidth: 2.2, strokeLinecap: "round" }),
-      [57, 93].map(function (x, k) { return h("g", { key: "wh" + k }, h("circle", { cx: x, cy: 365.6, r: 7, fill: BD }), nanaSlice(h, x, 365.6, 5.8, 0, "ws" + k)); })));
-  // 水里：柠檬片泳圈，一只套着它的小黄鸭
-  X.water = h("g", { "data-k": "lmwater", style: np }, [[44, 398, 9.6, 0], [214, 410, 8, 1], [-60, 400, 9, 0], [420, 408, 8, 1]].map(function (q, k) { return h("g", { key: "sl" + k, style: { animation: "bfFloat " + (3 + k * 0.5) + "s ease-in-out infinite" } }, h("ellipse", { cx: q[0], cy: q[1] + 2.4, rx: q[2] * 1.7, ry: 3, fill: "rgba(20,60,90,0.18)" }), h("g", { transform: "translate(" + q[0] + " " + q[1] + ") scale(1.5 0.55)" }, nanaSlice(h, 0, 0, q[2], on, "s"))); }),
-    h("g", { transform: "translate(132 400)" }, h("g", { style: { animation: "bfFloat 2.8s ease-in-out infinite" } }, h("ellipse", { cx: 0, cy: 5, rx: 18, ry: 3, fill: "rgba(20,60,90,0.18)" }), h("g", { transform: "translate(0 2) scale(1.6 0.6)" }, nanaSlice(h, 0, 0, 10, on, "s")), h("path", { d: "M-10 -2 Q-12 -9 -7 -8 Q-2 -7 1 -9 L9 -8 Q11 1 2 2 H-3 Q-9 2 -10 -2 Z", fill: "#ffd84a" }), h("circle", { cx: 5, cy: -12, r: 6, fill: "#ffe06a" }), h("path", { d: "M10 -12.6 q5 0.4 5 2 q-2.4 1.4 -5.4 0.6 Z", fill: "#f58a3c" }), h("circle", { cx: 6.6, cy: -13.4, r: 0.95, fill: "#26332a" }), h("path", { d: "M-6 -4 Q-2 -7 2 -4 Q-1 -0.6 -6 -4 Z", fill: "#f2bd2c" }))));
-  X.boom = o.drop && o.drop[0] ? h("g", { key: "ld" + o.drop[0], "data-k": "lmdrop", style: np }, [[-20, 52, 40, 0], [6, 62, 100, 0.12], [22, 48, 70, 0.26]].map(function (q, k) { return h("g", { key: k, style: { animation: "lmDrop 1.7s linear " + q[3] + "s both" } }, nanaLemon(h, o.drop[1] + q[0], q[1], 1.1, q[2], on, "d")); })) : null;
-  return X;
-};
 
 // ───── ❄️ 雪国小站：Nana 的北海道。粉紫的天，屋顶上一池露天温泉，后面是札幌的电视塔和函馆山，门前停着裹雪的电车 ─────
 // 小雪鸟（银喉长尾山雀）：一团白，黑豆眼，围一条黄围巾
@@ -30265,9 +30181,7 @@ function BakerFacade(_refBF) {
   var SUN = skin === "sunset";
   var XMS = skin === "santa";   // 圣诞老人的小屋：在贝克街的房子上改
   var NYR = skin === "newyear";   // 新年小屋：也是在贝克街的房子上改，画法在 nanaNyHouse
-  var COZ = skin === "lemon" || skin === "hokkaido";   // 蓝黄绿：柠檬小院、雪国小站，画法和配色在 nanaCozyPal 往下
-  var _lmd = useState([0, 0]); var lmDrop = _lmd[0], setLmDrop = _lmd[1];   // 柠檬树：点了几次、点的是哪一棵
-  var tapLmTree = function (e, x) { if (e && e.stopPropagation) e.stopPropagation(); setLmDrop(function (d) { return [d[0] + 1, x]; }); };
+  var COZ = skin === "hokkaido";   // 蓝黄绿：雪国小站，画法和配色在 nanaCozyPal 往下
   var HKD = skin === "hokkaido";
   var OWN = XMS || NYR || COZ;           // 这两套有自己的屋顶、门和地面，贝克街原来的那些不画
   var XD = NYR || COZ ? 0 : nanaXmasDay();   // 圣诞的小摆件和礼物盒，新年小屋里都收起来
@@ -30994,7 +30908,7 @@ function BakerFacade(_refBF) {
   })();
   var nyD = NYR ? nanaNyDay() : null;
   var ny = NYR ? nanaNyHouse(h, { lit: lit, dim: dimAll, night: isNight || isDusk, truck: !!fzTruck, bar: barOn, side: SIDE, D: nyD, boom: nyBoom, tap: tapNyClock, tapWish: tapNyWish }) : null;
-  if (COZ) ny = (skin === "lemon" ? nanaLemonHouse : nanaHkHouse)(h, { lit: lit, dim: dimAll, night: isNight || isDusk, truck: !!fzTruck, bar: barOn, drop: lmDrop, tapTree: tapLmTree });
+  if (COZ) ny = nanaHkHouse(h, { lit: lit, dim: dimAll, night: isNight || isDusk, truck: !!fzTruck, bar: barOn });
   var building = h("svg", { viewBox: barOn ? "7 0 422 420" : "7 0 346 420", style: { width: "100%", display: "block", overflow: "visible" } },
     h("defs", null,
       h("linearGradient", { id: "bfWarm", x1: "0", y1: "0", x2: "0", y2: "1" }, h("stop", { offset: "0%", stopColor: "#ffe9b8" }), h("stop", { offset: "100%", stopColor: "#f0b65e" })),
@@ -31137,7 +31051,7 @@ function BakerFacade(_refBF) {
     // 「伦敦限定居民」恶搞蓝牌：帕丁顿时不时从牌子后面探头，牌子边上飘着打盹的 z；下面挂一块黄铜小牌「Nana 的伦敦 →」
     h("g", { onClick: goLondon, style: { cursor: "pointer" } },
       h("g", { style: { animation: (PLQ.street ? "bfPeekSide" : "bfPeek") + " 7s ease-in-out infinite" } },
-        OWN ? h("g", { transform: PLQ.street ? "translate(213.5 119) rotate(14) scale(0.86)" : "translate(203.5 106.5) scale(0.82)" }, COZ ? h("g", { transform: "translate(0 6)" }, (skin === "lemon" ? nanaBirdHead : nanaSnowBirdHead)(h)) : NYR ? h("g", { transform: "translate(0 6)" }, nanaNySheepHead(h)) : gbHead(0, 0)) : h("g", { transform: PLQ.street ? "translate(213.5 119) rotate(14) scale(0.86)" : "translate(203.5 106.5) scale(0.82)" },
+        OWN ? h("g", { transform: PLQ.street ? "translate(213.5 119) rotate(14) scale(0.86)" : "translate(203.5 106.5) scale(0.82)" }, COZ ? h("g", { transform: "translate(0 6)" }, nanaSnowBirdHead(h)) : NYR ? h("g", { transform: "translate(0 6)" }, nanaNySheepHead(h)) : gbHead(0, 0)) : h("g", { transform: PLQ.street ? "translate(213.5 119) rotate(14) scale(0.86)" : "translate(203.5 106.5) scale(0.82)" },
           h("circle", { cx: -5.2, cy: -4.2, r: 2.3, fill: "#9a6234" }), h("circle", { cx: 5.2, cy: -4.2, r: 2.3, fill: "#9a6234" }),
           h("circle", { cx: 0, cy: 0, r: 6.2, fill: "#a86d3a" }),
           h("ellipse", { cx: 0, cy: 2.4, rx: 3.3, ry: 2.4, fill: "#dcb88c" }), h("ellipse", { cx: 0, cy: 1.4, rx: 1.2, ry: 0.9, fill: "#2b1a10" }),
@@ -31150,7 +31064,7 @@ function BakerFacade(_refBF) {
         h("rect", { x: 148, y: 116, width: 64, height: 30, rx: 2, fill: "#fbfaf6", stroke: "#1a1a1a", strokeWidth: 1.2 }),
         h("rect", { x: 150.4, y: 118.4, width: 59.2, height: 25.2, rx: 1.2, fill: "none", stroke: "#1a1a1a", strokeWidth: 0.4 }),
         h("circle", { cx: 152.4, cy: 131, r: 0.8, fill: "#9aa0a6" }), h("circle", { cx: 207.6, cy: 131, r: 0.8, fill: "#9aa0a6" }),
-        h("circle", { cx: 212.4, cy: 127.5, r: 1.8, fill: COZ ? (skin === "hokkaido" ? "#ffffff" : "#6cb35a") : NYR ? "#fff3e4" : "#9a6234" }),
+        h("circle", { cx: 212.4, cy: 127.5, r: 1.8, fill: COZ ? "#ffffff" : NYR ? "#fff3e4" : "#9a6234" }),
         h("text", { x: 180, y: 123.4, textAnchor: "middle", fontSize: 2.6, fontWeight: "bold", fill: "#1a1a1a", fontFamily: "Helvetica,Arial,sans-serif", letterSpacing: 0.7 }, "CITY OF NANA"),
         h("text", { x: 175.5, y: 132.4, textAnchor: "middle", fontSize: 6.4, fontWeight: "bold", fill: "#1a1a1a", fontFamily: "Helvetica,Arial,sans-serif", letterSpacing: 0.3 }, "NANA ROAD"),
         h("text", { x: 203.2, y: 132.4, textAnchor: "middle", fontSize: 4.4, fontWeight: "bold", fill: "#c0392b", fontFamily: "Helvetica,Arial,sans-serif" }, "W1"),
@@ -31341,12 +31255,12 @@ function BakerFacade(_refBF) {
       h("polygon", { points: "264,260 278,260 271,265", fill: "#141821" })),
     // 有新信：帕丁顿从右边烟囱冒出来，3.6 秒飘到门口，把信投进邮筒，然后留在邮筒边轻轻晃着等
     newLetter && PADV === "fly" ? h("g", { style: { pointerEvents: "none", animation: "bfPadGo 3.6s ease-in-out forwards, bfPadWait 2.4s ease-in-out 3.6s infinite", opacity: 0 } },
-      h("g", { style: { filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.3))" } }, (COZ ? (skin === "lemon" ? nanaBirdFig : nanaSnowBirdFig)(h, "bfPadPost 4.5s ease-in-out forwards") : NYR ? nanaNySheepFig(h, "bfPadPost 4.5s ease-in-out forwards") : XMS ? santaFig("bfPadPost 4.5s ease-in-out forwards") : nanaPadBear(h, "bfPadPost 4.5s ease-in-out forwards"))),
+      h("g", { style: { filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.3))" } }, (COZ ? nanaSnowBirdFig(h, "bfPadPost 4.5s ease-in-out forwards") : NYR ? nanaNySheepFig(h, "bfPadPost 4.5s ease-in-out forwards") : XMS ? santaFig("bfPadPost 4.5s ease-in-out forwards") : nanaPadBear(h, "bfPadPost 4.5s ease-in-out forwards"))),
       h("text", { x: 2, y: -18, textAnchor: "middle", fontSize: 6, fill: "#e0607f", style: { animation: "bfPadHeart 5.2s ease-out forwards", opacity: 0 } }, "♥")) : null,
     // 另外两种等法：先照样从烟囱飞下来投信，投完这只飞行的帕丁顿淡出，换成「坐在邮筒顶上晃腿吃果酱三明治」或「靠着邮筒抬帽致意」
     newLetter && !COZ && PADV !== "fly" ? h("g", { style: { pointerEvents: "none" } },
       h("g", { style: { animation: "bfPadGo 3.6s ease-in-out forwards, bfPadHide .25s linear 4.3s forwards", opacity: 0 } },
-        h("g", { style: { filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.3))" } }, (COZ ? (skin === "lemon" ? nanaBirdFig : nanaSnowBirdFig)(h, "bfPadPost 4.5s ease-in-out forwards") : NYR ? nanaNySheepFig(h, "bfPadPost 4.5s ease-in-out forwards") : XMS ? santaFig("bfPadPost 4.5s ease-in-out forwards") : nanaPadBear(h, "bfPadPost 4.5s ease-in-out forwards"))))) : null,
+        h("g", { style: { filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.3))" } }, (COZ ? nanaSnowBirdFig(h, "bfPadPost 4.5s ease-in-out forwards") : NYR ? nanaNySheepFig(h, "bfPadPost 4.5s ease-in-out forwards") : XMS ? santaFig("bfPadPost 4.5s ease-in-out forwards") : nanaPadBear(h, "bfPadPost 4.5s ease-in-out forwards"))))) : null,
     // 🔔 安心：门边墙上伸出一根黑铁支架，挂着一只铜铃；有没听的留言，铃就自己摇、冒电波和音符
     h("g", { "data-k": "carebell", onClick: nanaGoCare, transform: "translate(12 0) translate(281 274) scale(0.7) translate(-281 -274)", style: { cursor: "pointer" } },
       h("rect", { x: 298, y: 270, width: 4, height: 9, rx: 1, fill: "#141821" }),
@@ -31499,9 +31413,9 @@ h("g", null,
     santaGround, ny && ny.ground,
     newLetter && COZ && PADV !== "fly" ? h("g", { style: { pointerEvents: "none" } },
       h("g", { style: { animation: "bfPadGo 3.6s ease-in-out forwards, bfPadHide .25s linear 4.3s forwards", opacity: 0 } },
-        h("g", { style: { filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.3))" } }, (COZ ? (skin === "lemon" ? nanaBirdFig : nanaSnowBirdFig)(h, "bfPadPost 4.5s ease-in-out forwards") : NYR ? nanaNySheepFig(h, "bfPadPost 4.5s ease-in-out forwards") : XMS ? santaFig("bfPadPost 4.5s ease-in-out forwards") : nanaPadBear(h, "bfPadPost 4.5s ease-in-out forwards"))))) : null,
+        h("g", { style: { filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.3))" } }, (COZ ? nanaSnowBirdFig(h, "bfPadPost 4.5s ease-in-out forwards") : NYR ? nanaNySheepFig(h, "bfPadPost 4.5s ease-in-out forwards") : XMS ? santaFig("bfPadPost 4.5s ease-in-out forwards") : nanaPadBear(h, "bfPadPost 4.5s ease-in-out forwards"))))) : null,
     // 送完信等着的帕丁顿（画在栏杆、邮筒、人行道后面，才不会被挡住）
-    newLetter && PADV !== "fly" ? h("g", { style: { pointerEvents: "none", opacity: 0, animation: "bfPadShow .35s ease-out 4.3s forwards" } }, COZ ? (skin === "lemon" ? nanaBirdSit : nanaSnowBirdSit)(h) : NYR ? nanaNySheepSit(h) : XMS ? santaSit() : (PADV === "sit" ? padSit() : padHat())) : null,
+    newLetter && PADV !== "fly" ? h("g", { style: { pointerEvents: "none", opacity: 0, animation: "bfPadShow .35s ease-out 4.3s forwards" } }, COZ ? nanaSnowBirdSit(h) : NYR ? nanaNySheepSit(h) : XMS ? santaSit() : (PADV === "sit" ? padSit() : padHat())) : null,
     // 日落皮肤：门口路边停一辆粉色小跑车（低矮的楔形车身，晚上亮车灯和一圈青色底灯）
     SUN ? h("g", { style: { pointerEvents: "none" } },
       lit ? h("ellipse", { cx: 236, cy: 374, rx: 40, ry: 2.6, fill: "#5ff3ff", opacity: 0.55, style: { filter: "blur(1.5px)" } }) : h("ellipse", { cx: 236, cy: 374, rx: 40, ry: 2.2, fill: "rgba(0,0,0,0.3)" }),
@@ -31670,7 +31584,7 @@ h("g", null,
       "@keyframes bfPadHeart{0%,84%{transform:translateY(0);opacity:0}88%{opacity:1}100%{transform:translateY(-8px);opacity:0}}" +
       "@keyframes bfLed{0%,100%{opacity:.4}50%{opacity:1}}" +
       "@keyframes nyEnv{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(4deg)}84%{transform:rotate(-4deg)}92%{transform:rotate(2deg)}}" +
-      "@keyframes lmSway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.2deg)}}@keyframes lmDrop{0%{transform:translateY(0);opacity:1;animation-timing-function:cubic-bezier(.5,0,.9,.6)}52%{transform:translateY(306px);opacity:1;animation-timing-function:ease-out}64%{transform:translateY(284px);animation-timing-function:ease-in}76%{transform:translateY(306px)}82%{transform:translateY(300px)}88%{transform:translateY(306px);opacity:1}100%{transform:translateY(306px);opacity:0}}@keyframes hkFire{0%,100%{transform:scale(1,1)}30%{transform:scale(.94,1.1)}60%{transform:scale(1.05,.93)}}@keyframes hkFall{0%{transform:translate(0,-26px);opacity:0}15%,80%{opacity:.95}100%{transform:translate(9px,40px);opacity:0}}@keyframes hkClinkL{0%,100%{transform:rotate(0)}40%{transform:translate(1.6px,-2px) rotate(13deg)}60%{transform:translate(.6px,-1px) rotate(7deg)}}@keyframes hkClinkR{0%,100%{transform:rotate(0)}40%{transform:translate(-1.6px,-2px) rotate(-13deg)}60%{transform:translate(-.6px,-1px) rotate(-7deg)}}@keyframes hkTing{0%,30%{opacity:0}42%,70%{opacity:1}100%{opacity:0}}@keyframes hkPop{0%,100%{transform:translateY(44px);opacity:0}4%,96%{opacity:1}13%,87%{transform:translateY(0)}}@keyframes hkOn{0%{opacity:0}100%{opacity:1}}@keyframes hkOff{0%{opacity:1}100%{opacity:0}}@keyframes hkAway{0%,97%,100%{opacity:1}5%,91%{opacity:0}}@keyframes hkBiteP{0%{opacity:0;transform:translate(0,0)}15%,85%{opacity:1}100%{opacity:0;transform:translate(-31px,-28px)}}@keyframes hkBiteN{0%{opacity:0;transform:translate(0,0)}15%,85%{opacity:1}100%{opacity:0;transform:translate(-7px,-28px)}}@keyframes lmFlap{0%,100%{transform:rotate(0)}50%{transform:rotate(-46deg)}}" +
+      "@keyframes hkFire{0%,100%{transform:scale(1,1)}30%{transform:scale(.94,1.1)}60%{transform:scale(1.05,.93)}}@keyframes hkFall{0%{transform:translate(0,-26px);opacity:0}15%,80%{opacity:.95}100%{transform:translate(9px,40px);opacity:0}}@keyframes hkClinkL{0%,100%{transform:rotate(0)}40%{transform:translate(1.6px,-2px) rotate(13deg)}60%{transform:translate(.6px,-1px) rotate(7deg)}}@keyframes hkClinkR{0%,100%{transform:rotate(0)}40%{transform:translate(-1.6px,-2px) rotate(-13deg)}60%{transform:translate(-.6px,-1px) rotate(-7deg)}}@keyframes hkTing{0%,30%{opacity:0}42%,70%{opacity:1}100%{opacity:0}}@keyframes hkPop{0%,100%{transform:translateY(44px);opacity:0}4%,96%{opacity:1}13%,87%{transform:translateY(0)}}@keyframes hkOn{0%{opacity:0}100%{opacity:1}}@keyframes hkOff{0%{opacity:1}100%{opacity:0}}@keyframes hkAway{0%,97%,100%{opacity:1}5%,91%{opacity:0}}@keyframes hkBiteP{0%{opacity:0;transform:translate(0,0)}15%,85%{opacity:1}100%{opacity:0;transform:translate(-31px,-28px)}}@keyframes hkBiteN{0%{opacity:0;transform:translate(0,0)}15%,85%{opacity:1}100%{opacity:0;transform:translate(-7px,-28px)}}@keyframes lmFlap{0%,100%{transform:rotate(0)}50%{transform:rotate(-46deg)}}" +
       "@keyframes nyBurst{0%{transform:scale(.08);opacity:0}8%{opacity:1}34%{transform:scale(1);opacity:1}58%{transform:scale(1.08) translateY(2px);opacity:0}100%{transform:scale(1.08);opacity:0}}@keyframes nyOnce{0%{transform:scale(.08);opacity:0}12%{opacity:1}50%{transform:scale(1);opacity:1}100%{transform:scale(1.12) translateY(4px);opacity:0}}" +
       "@keyframes nyBong{0%,100%{transform:rotate(0)}15%{transform:rotate(7deg) scale(1.05)}38%{transform:rotate(-5deg)}60%{transform:rotate(3deg)}80%{transform:rotate(-1.5deg)}}@keyframes nyDang{0%{transform:translateY(8px) scale(.5);opacity:0}18%{transform:translateY(0) scale(1.1);opacity:1}70%{opacity:1}100%{transform:translateY(-14px) scale(1);opacity:0}}" +
       "@keyframes nyFlip{0%{transform:scaleY(0)}100%{transform:scaleY(1)}}@keyframes nyHop{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-2.6px) rotate(-1.2deg)}60%{transform:translateY(0) rotate(.8deg)}}@keyframes nyLion{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}" +
